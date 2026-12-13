@@ -1634,91 +1634,142 @@ function drawItem(x,k,d,W,H){const P=PNT(x),{F,px,box,ell,ln,poly,dots}=P;
   else if(k==='c_junk'){F('#9a9a8a',cx-8,cy-2,5,5);F('#c9a54c',cx-1,cy-3,4,6);F('#b8332a',cx+5,cy-1,5,4)}
   else{F('#e2bb55',cx-5,cy-4,10,8);F('#3a2a1a',cx-1,cy-2,2,4)}
   if(k==='c_item'){F('#4fa0c0',4,H-8,W-8,2)}if(k==='c_wpn'){for(let i=6;i<W-6;i+=8)px(i,H-6,'#55594c')}return}
- if(d.c==='bag'){const c=d.col||'#5a6040',t=TQ(c),WEB='#2a2c24',BK='#1c1d17';
-  // 부드러운 천 몸통: 둥근 모서리 + 옆 볼록 + 아래 처짐, 법선 기반 5톤 음영
-  const soft=(x0,y0,w,h,col,o)=>{o=o||{};const tt=TQ(col),r=o.r||4,bul=o.bul||1.5,sag=o.sag||0;
-   for(let j=0;j<h;j++){const v=j/(h-1),cr=j<r?r-Math.sqrt(Math.max(0,r*r-(r-j-.5)**2)):j>h-1-r?r-Math.sqrt(Math.max(0,r*r-(j-(h-1-r)+.5)**2)):0,bl=bul*(1-Math.sin(PI*v));
-    const L=Math.round(x0+cr+bl),R_=Math.round(x0+w-1-cr-bl);for(let i=L;i<=R_;i++){const u=(i-(L+R_)/2)/Math.max(1,(R_-L)/2);let k=2;
-     if(u<-.82||v<.06)k=1;if(v<.03&&u<.6)k=0;if(u<-.93)k=0;if(u>.78)k=3;if(u>.93||v>.95)k=4;if(v>.86&&k<3)k=3;if(sag&&v>.6&&Math.abs(u)<.5&&((i*7+j*3)%11===0))k=3;px(i,y0+j,tt[k])}}};
+ if(d.c==='bag'){const c=d.col||'#5a6040',t=TQ(c),WEB='#2a2c24',BK='#181914';
+  const B4=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
+  const ch=(i,j)=>(((i*73856093)^(j*19349663))>>>0)%997/997;
+  // 3D 원통/쿠션 법선 기반 부드러운 5톤 베이어 디더 음영 + 코듀라 직물 질감 + 위장 지원
+  const soft=(x0,y0,w,h,col,o)=>{o=o||{};const tt=TQ(col),r=o.r||4,bul=o.bul||1.5,sag=o.sag||0,cm=o.camo||null;
+   for(let j=0;j<h;j++){const v=j/Math.max(1,h-1),ny=(v-.46)*1.55;
+    const cr=j<r?r-Math.sqrt(Math.max(0,r*r-(r-j-.5)**2)):j>h-1-r?r-Math.sqrt(Math.max(0,r*r-(j-(h-1-r)+.5)**2)):0,bl=bul*(1-Math.sin(PI*v));
+    const L=Math.round(x0+cr+bl),R_=Math.round(x0+w-1-cr-bl);if(R_<L)continue;
+    for(let i=L;i<=R_;i++){
+     const u=(i-(L+R_)/2)/Math.max(1,(R_-L)/2),nx=u*.92,nz=Math.sqrt(Math.max(.08,1-Math.min(.92,nx*nx*.55+ny*ny*.45)));
+     // 좌상단 자연광 (-0.42, -0.55, 0.72)
+     let lum=nx*-.42+ny*-.55+nz*.72;
+     // 직물 미세 주름 + 하단 처짐 음영
+     if(sag&&v>.58)lum-=Math.sin((u*2.4+v*1.8)*PI)*.06*(v-.5);
+     if(((i+j)&1)&&Math.abs(u)<.82)lum-=.025;
+     // 외곽 1px 어두운 봉제선 림 (플라스틱 베벨 방지)
+     const edge=(i===L||i===R_||j===0||j===h-1);
+     let tk;
+     if(edge)tk=(j===0&&u<.35)?2:4;
+     else{
+      const bayer=(B4[(j&3)*4+(i&3)]/16-.5)*.14;
+      const lv=lum+bayer;
+      tk=lv>.70?0:lv>.46?1:lv>.20?2:lv>-.02?3:4;
+     }
+     let pcol=tt[tk];
+     if(cm&&!edge){
+      if(cm==='emr'){const h_=ch(i>>1,j>>1);if(h_<.24)pcol=TQ('#2e3c22')[Math.min(4,tk+1)];else if(h_>.78)pcol=TQ('#747e54')[Math.max(0,tk-1)]}
+      else if(cm==='mc'){const h_=ch(i>>2,j>>2);if(h_<.22)pcol=TQ('#58623e')[tk];else if(h_<.42)pcol=TQ('#6e563c')[tk];else if(h_>.78)pcol=TQ('#b0a480')[Math.max(0,tk-1)]}
+     }
+     px(i,y0+j,pcol);
+    }}};
+  // 접촉 그림자(AO) 헬퍼: 덮개·주머니·스트랩 아래 자연스러운 음영
+  const ao=(x0,y0,w,h,al)=>{F(`rgba(6,8,5,${al||.38})`,x0,y0,w,h)};
+  const zip=(x0,y0,w,pullR)=>{F(BK,x0,y0,w,2);for(let i=x0+1;i<x0+w-1;i+=2)px(i,y0,'#6c7066');const px_=pullR?x0+w-3:x0+2;F('#c9a54c',px_,y0+1,2,2);F(BK,px_,y0+3,2,2)};
   const stitch=(x0,y0,x1,col)=>{for(let i=x0;i<=x1;i+=2)px(i,y0,col)};
-  const webRows=(x0,y0,w,n,col)=>{const tt=TQ(col);for(let r=0;r<n;r++){const y=y0+r*4;F(tt[3],x0,y,w,2);F(tt[2],x0,y,w,1);for(let i=x0+3;i<x0+w-2;i+=6)F(tt[4],i,y,1,2)}};
-  const buckle=(x0,y0)=>{F(BK,x0,y0,4,3);F('#55594c',x0+1,y0,2,1);px(x0+1,y0+1,BK);px(x0+2,y0+1,'#3a3c34')};
-  const fold=(x0,y0,len,col)=>{for(let j=0;j<len;j++)px(x0+((j/3|0)%2),y0+j,col)};
-  if(k==='bag1'){// 스캐브 숄더백: 대각 끈, 처진 몸통, 둥근 덮개
-   for(let i=0;i<=34;i++){const X=7+i,Y=Math.round(19-Math.sin(i/34*PI)*16);F('#4e3820',X,Y,1,3);px(X,Y,'#6a4e30');px(X,Y+2,'#2e2012')}
+  const webRows=(x0,y0,w,n,col)=>{const tt=TQ(col);for(let r=0;r<n;r++){const y=y0+r*4;ao(x0,y+2,w,1,.35);F(tt[3],x0,y,w,2);F(tt[1],x0,y,w,1);for(let i=x0+4;i<x0+w-3;i+=6)F(tt[4],i,y,1,2)}};
+  const buckle=(x0,y0)=>{ao(x0,y0+3,4,1,.45);F(BK,x0,y0,4,3);F('#666a5e',x0+1,y0,2,1);px(x0+1,y0+1,BK);px(x0+2,y0+1,'#46483e')};
+  const strapH=(x0,y0,w)=>{ao(x0,y0+2,w,1,.4);F(BK,x0,y0,w,2);F('#3a3e36',x0,y0,w,1);buckle((x0+w/2-2)|0,y0)};
+  if(k==='bag1'){// 스캐브 숄더백: 가죽 대각 끈 + 부드럽게 처진 천 몸통 + 덮개 그림자 + 황동 버클
+   for(let i=0;i<=34;i++){const X=7+i,Y=Math.round(19-Math.sin(i/34*PI)*16);F('#4e3820',X,Y,1,3);px(X,Y,'#785a38');px(X,Y+2,'#281c10')}
    soft(4,16,40,29,c,{r:6,bul:2,sag:1});
-   soft(5,14,38,15,shade(c,.06),{r:5,bul:1});for(let i=7;i<41;i++){const y=28+Math.round(Math.sin((i-7)/34*PI)*2);px(i,y,t[4]);px(i,y-1,t[3])}
-   stitch(9,17,39,t[1]);F('#4e3820',22,28,4,7);px(22,28,'#6a4e30');buckle(22,33);fold(12,33,8,t[3]);fold(34,34,7,t[3]);fold(20,38,5,t[3]);
-   F('#3a2a1a',3,22,3,6);F('#3a2a1a',42,22,3,6);px(9,40,t[0]);return}
-  if(k==='duffle'){for(let j=0;j<30;j++){const v=(j-14.5)/15,tq=TQ(c),kk=v<-.7?0:v<-.3?1:v>.75?4:v>.35?3:2;const cut=Math.round((1-Math.sqrt(Math.max(0,1-v*v)))*6);F(tq[kk],4+cut,10+j,W-8-cut*2,1)}
+   ao(6,28,36,3,.42);
+   soft(5,14,38,15,shade(c,.07),{r:5,bul:1});
+   stitch(8,27,39,t[1]);
+   ao(22,29,4,7,.35);F('#4e3820',22,27,4,8);F('#6e5030',22,27,1,8);buckle(22,33);
+   F('#3a2a1a',3,22,3,6);F('#3a2a1a',42,22,3,6);return}
+  if(k==='duffle'){for(let j=0;j<30;j++){const v=(j-14.5)/15,tq=TQ(c),kk=v<-.65?0:v<-.25?1:v>.7?4:v>.3?3:2;const cut=Math.round((1-Math.sqrt(Math.max(0,1-v*v)))*6);F(tq[kk],4+cut,10+j,W-8-cut*2,1)}
    for(const ex of[5,W-9])for(let j=0;j<24;j++){const v=(j-11.5)/12;if(Math.abs(v)<1){const cut=Math.round((1-Math.sqrt(1-v*v))*3);F(shade(c,-.25),ex+cut,13+j,4-cut,1)}}
-   F('#26281f',10,10,W-20,2);for(let i=12;i<W-12;i+=2)px(i,10,'#55594c');for(const sx of[20,W-24]){F('#1c1d17',sx,6,3,34);F('#3a3c34',sx,6,1,34)}for(let i=20;i<=W-22;i++){const y=6-Math.round(Math.sin((i-20)/(W-42)*PI)*4);F('#1c1d17',i,y,1,2)}
+   zip(10,10,W-20,1);for(const sx of[20,W-24]){ao(sx+3,6,1,34,.35);F('#1c1d17',sx,6,3,34);F('#3a3c34',sx,6,1,34)}for(let i=20;i<=W-22;i++){const y=6-Math.round(Math.sin((i-20)/(W-42)*PI)*4);F('#1c1d17',i,y,1,2)}
    F('#efe8cf',W/2-6,24,12,4);F('#c0392b',W/2-4,25,8,2);return}
   if(W<=48){for(const sx of[8,W-11]){F(WEB,sx,10,3,30);F('#3a3c34',sx,10,1,30)}for(let i=0;i<10;i++){const X=W/2-5+i,Y=3+Math.round(Math.abs(i-4.5)*.5);F(WEB,X,Y,1,2)}
-   soft(6,7,W-12,38,c,{r:7,bul:1.5,sag:1});soft(8,5,W-16,13,shade(c,.07),{r:5,bul:1});for(let i=10;i<W-10;i++){const y=16+Math.round(Math.sin((i-10)/(W-20)*PI)*2);px(i,y,t[4])}buckle(W/2-2,16);
-   webRows(11,21,W-22,2,shade(c,-.05));soft(11,29,W-22,13,shade(c,-.08),{r:4,bul:1});for(let i=13;i<W-13;i++)px(i,31,i%2?BK:'#55594c');soft(2,18,6,18,shade(c,-.12),{r:3,bul:.5});soft(W-8,18,6,18,shade(c,-.12),{r:3,bul:.5});return}
-  if(k==='bag4'){// 필그림 관광 배낭: 원본 고증 선명한 네온 보라(#76389c) + 밝은 시안 블루(#2888c8) + 은색 외부 프레임
+   soft(6,7,W-12,38,c,{r:7,bul:1.5,sag:1});ao(8,17,W-16,2,.42);
+   soft(8,5,W-16,13,shade(c,.07),{r:5,bul:1});buckle(W/2-2,16);
+   webRows(11,21,W-22,2,shade(c,-.05));ao(11,28,W-22,2,.38);
+   soft(11,29,W-22,13,shade(c,-.06),{r:4,bul:1});zip(13,31,W-26,1);
+   ao(8,19,1,16,.38);ao(W-9,19,1,16,.38);
+   soft(2,18,6,18,shade(c,-.1),{r:3,bul:.5});soft(W-8,18,6,18,shade(c,-.1),{r:3,bul:.5});return}
+  if(k==='bag4'){// 필그림 관광 배낭: 네온 보라 + 시안 블루 + 3D 원통 음영 + 데이지체인 & 번지코드 + 알루미늄 프레임
    const pc='#76389c',bc='#2888c8';
-   for(const sx of[8,W-11]){F('#a8b0b8',sx,5,2,H-10)}
+   for(const sx of[9,W-11]){F('#b6bec6',sx,4,2,H-8);F('#6c747c',sx+1,4,1,H-8)}
    soft(7,8,W-14,H-13,pc,{r:8,bul:2,sag:1});
-   soft(10,4,W-20,15,bc,{r:6,bul:1});for(let i=12;i<W-12;i++){const y=17+Math.round(Math.sin((i-12)/(W-24)*PI)*2);px(i,y,'#164a70')}
-   buckle(W/2-2,17);F('#f0d858',W/2-5,24,10,3);F('#2888c8',W/2-4,25,8,1);
-   soft(13,31,W-26,18,shade(pc,-.08),{r:5,bul:1});F('#1c1e24',15,34,W-30,2);
-   soft(2,18,7,24,bc,{r:3,bul:.5});soft(W-9,18,7,24,bc,{r:3,bul:.5});return}
-  if(k==='bag6'){// Mystery Ranch Blackjack 50: 원본 고증 멀티캠(MultiCam) 대형 전술 배낭 + 3단 압축 스트랩
-   const bc='#887c5a',ch=(i,j)=>(((i*73856093)^(j*19349663))>>>0)%997/997;
+   ao(9,18,W-18,3,.45);
+   soft(10,4,W-20,15,bc,{r:6,bul:1});stitch(13,17,W-14,'#6ec4f2');buckle(W/2-2,17);
+   // 중앙 데이지체인 + 노란 브랜드 패치 + 번지코드
+   F('#1a1c22',W/2-6,22,12,4);F('#f0d858',W/2-5,23,10,2);
+   ln(16,28,W-16,35,'#1c1e24');ln(W-16,28,16,35,'#1c1e24');
+   ao(13,31,W-26,2,.42);
+   soft(13,32,W-26,19,shade(pc,-.06),{r:5,bul:1});zip(15,35,W-30,1);
+   ao(8,19,2,22,.4);ao(W-10,19,2,22,.4);
+   soft(2,18,7,24,bc,{r:3,bul:.5});soft(W-9,18,7,24,bc,{r:3,bul:.5});
+   F(BK,2,25,7,2);F(BK,W-9,25,7,2);return}
+  if(k==='bag6'){// Mystery Ranch Blackjack 50: 멀티캠 + 시그니처 Y형 3-ZIP + 3단 압축 스트랩
    for(const sx of[8,W-11]){F('#4e4632',sx,8,3,H-16)}
-   soft(6,6,W-12,H-11,bc,{r:7,bul:1.5,sag:1});
-   for(let j=10;j<H-10;j+=2)for(let i=9;i<W-9;i+=2){const h=ch(i>>2,j>>2);if(h<.22)F('#58623e',i,j,2,2);else if(h<.42)F('#6a543a',i,j,2,2);else if(h>.8)F('#aba07c',i,j,2,2)}
-   soft(9,4,W-18,14,'#7a6e4e',{r:5,bul:1});F('#2e2a1e',11,16,W-22,2);
-   for(const y of[22,38,54]){if(y<H-12){F('#3a3424',6,y,W-12,3);F('#6a6044',6,y,W-12,1);buckle(W/2-2,y)}}
-   soft(2,20,6,26,'#6e6446',{r:3,bul:.5});soft(W-8,20,6,26,'#6e6446',{r:3,bul:.5});return}
-  if(k==='bag_raid'){// 6Sh118 레이드 대형 배낭(5×6): 원본 고증 러시아 EMR 디지털 플로라 위장 + 대형 파우치 + 매트 롤
-   const rc=c,top=10,bh=H-24,ch=(i,j)=>(((i*73856093)^(j*19349663))>>>0)%997/997;
+   soft(6,6,W-12,H-11,'#887c5a',{r:7,bul:1.5,sag:1,camo:'mc'});
+   ao(9,17,W-18,3,.42);
+   soft(9,4,W-18,14,'#7a6e4e',{r:5,bul:1,camo:'mc'});
+   // 미스터리 랜치 시그니처 Y-자 3-ZIP 지퍼
+   ln(12,17,W/2|0,27,BK);ln(W-12,17,W/2|0,27,BK);F(BK,(W/2|0)-1,27,2,H-36);
+   for(let y=29;y<H-12;y+=3)px(W/2|0,y,'#8c8468');
+   for(const y of[23,40,56]){if(y<H-12)strapH(7,y,W-14)}
+   ao(7,21,2,24,.4);ao(W-9,21,2,24,.4);
+   soft(2,20,6,26,'#6e6446',{r:3,bul:.5,camo:'mc'});soft(W-8,20,6,26,'#6e6446',{r:3,bul:.5,camo:'mc'});return}
+  if(k==='bag_raid'){// 6Sh118 레이드 대형 배낭(5×6): EMR 디지털 플로라 + 대형 파우치 + 그림자 + 매트 롤
+   const rc=c,top=10,bh=H-24;
    for(const sx of[10,W-13]){F(WEB,sx,top+4,3,bh-10)}
-   soft(9,top,W-18,bh,rc,{r:9,bul:2.5,sag:1});
-   for(let j=top+4;j<top+bh-4;j+=2)for(let i=12;i<W-12;i+=2){const h=ch(i>>1,j>>1);if(h<.25)F('#2e3a22',i,j,2,2);else if(h>.76)F('#6e7850',i,j,2,2)}
-   soft(16,3,W-32,14,shade(rc,.08),{r:6,bul:1});F(t[4],18,15,W-36,1);buckle(W/2-2,14);
-   for(const y of[top+18,top+36,top+52]){F(BK,10,y,W-20,3);F('#3a3c34',10,y,W-20,1);buckle(W/2-2,y)}
-   webRows(18,top+24,W-36,3,shade(rc,-.05));
-   soft(2,top+14,9,36,shade(rc,-.1),{r:4,bul:.5});soft(W-11,top+14,9,36,shade(rc,-.1),{r:4,bul:.5});
-   const ry=H-15;for(let j=0;j<12;j++){const v=(j-5.5)/6,tt=TQ('#6e623e'),kk=v<-.6?0:v<-.2?1:v>.7?4:v>.35?3:2;F(tt[kk],8,ry+j,W-16,1)}
-   for(const sx of[20,W-23]){F(BK,sx,ry-1,3,14);F('#3a3c34',sx,ry-1,1,14)}return}
-  if(k==='beta2'){// Beta 2 전투 배낭(5×5): 박스형 전술 팩 + 대형 벨크로 + 4측면 압축 버클
+   soft(9,top,W-18,bh,rc,{r:9,bul:2.5,sag:1,camo:'emr'});
+   ao(15,16,W-30,3,.45);
+   soft(16,3,W-32,14,shade(rc,.08),{r:6,bul:1,camo:'emr'});buckle(W/2-2,15);
+   webRows(18,top+10,W-36,3,shade(rc,-.05));
+   for(const y of[top+24,top+42,top+56])strapH(10,y,W-20);
+   ao(10,top+15,2,34,.42);ao(W-12,top+15,2,34,.42);
+   soft(2,top+14,9,36,shade(rc,-.08),{r:4,bul:.5,camo:'emr'});soft(W-11,top+14,9,36,shade(rc,-.08),{r:4,bul:.5,camo:'emr'});
+   F(BK,3,top+22,7,2);F(BK,W-10,top+22,7,2);
+   // 하단 말린 침낭 롤 (원통 음영 + 스트랩 눌림)
+   const ry=H-15;ao(8,ry-1,W-16,2,.45);
+   for(let j=0;j<12;j++){const v=(j-5.5)/6,tt=TQ('#6e623e'),kk=v<-.55?0:v<-.15?1:v>.65?4:v>.25?3:2;F(tt[kk],8,ry+j,W-16,1)}
+   for(const sx of[20,W-23]){ao(sx+3,ry,1,12,.4);F(BK,sx,ry-1,3,14);F('#3e4238',sx,ry-1,1,14)}return}
+  if(k==='beta2'){// Beta 2 전투 배낭(5×5): 클램쉘 지퍼 + 대형 벨크로 + 3D 몰리 + 4측면 버클
    soft(7,7,W-14,H-13,c,{r:6,bul:1.5,sag:1});
-   box(14,11,W-28,7,shade(c,-.16));F('#e2bb55',W/2-5,13,10,3);
+   ao(14,18,W-28,2,.38);box(14,11,W-28,7,shade(c,-.16));F('#e2bb55',W/2-5,13,10,3);
    webRows(14,22,W-28,4,shade(c,-.05));
-   soft(14,42,W-28,22,shade(c,-.08),{r:5,bul:1});F(BK,16,45,W-32,2);
-   for(const y of[20,44]){F(BK,4,y,6,3);F(BK,W-10,y,6,3);px(6,y+1,'#6a6e64');px(W-8,y+1,'#6a6e64')}return}
-  if(k==='bag5'){// T20 전술 배낭: 탄색 어반 데이팩 + 대각 지퍼
+   ao(14,41,W-28,3,.42);
+   soft(14,42,W-28,22,shade(c,-.06),{r:5,bul:1});zip(16,45,W-32,1);
+   for(const y of[20,44]){strapH(4,y,7);strapH(W-11,y,7)}return}
+  if(k==='bag5'){// T20 전술 배낭: 엄버 브라운 어반 데이팩 + 상단 포켓 + 스톰플랩 대각 지퍼 + 메시 포켓
    soft(7,7,W-14,H-12,c,{r:8,bul:1.5,sag:1});
-   soft(11,11,W-22,10,shade(c,.07),{r:4,bul:1});F(BK,13,14,W-26,1);
+   ao(11,21,W-22,2,.4);soft(11,10,W-22,11,shade(c,.06),{r:4,bul:1});zip(13,13,W-26,1);
    webRows(13,24,W-26,2,shade(c,-.06));
-   for(let i=0;i<22;i++){const x_=14+i,y_=35+(i>>1);if(x_<W-14&&y_<H-10)F(BK,x_,y_,2,1)}
-   soft(3,24,6,18,shade(c,-.14),{r:3,bul:.5});soft(W-9,24,6,18,shade(c,-.14),{r:3,bul:.5});return}
+   // 스톰플랩 대각 수납 포켓 + 파라코드 풀탭
+   ao(13,34,W-26,2,.38);soft(13,35,W-26,17,shade(c,-.07),{r:4,bul:1});
+   for(let i=0;i<18;i++){const x_=16+i,y_=38+(i>>1);if(x_<W-15&&y_<H-9){F(BK,x_,y_,2,2);if(i%2===0)px(x_,y_,'#8a7860')}}
+   F('#c9a54c',15,37,2,3);
+   ao(8,25,1,16,.38);ao(W-9,25,1,16,.38);
+   soft(3,24,6,18,shade(c,-.12),{r:3,bul:.5});soft(W-9,24,6,18,shade(c,-.12),{r:3,bul:.5});return}
   const big=k==='bag3'||k==='attack2'||k==='paratus',bw=W-12,top=big?10:8,bh=big?H-24:H-12;
-  // 어깨끈(뒤)과 손잡이
   for(const sx of[8,W-11]){F(WEB,sx,top+4,3,bh-10);F('#3a3c34',sx,top+4,1,bh-10)}
   for(let i=0;i<14;i++){const X=W/2-7+i,Y=2+Math.round(Math.abs(i-6.5)*.5);F(WEB,X,Y,1,2);px(X,Y,'#3a3c34')}
-  if(big){// 대형 산악 배낭: 위로 좁아지는 몸통, 조임끈 입구, 덮개, 침낭
+  if(big){// 대형 산악 배낭: 3D 원통 음영 + 덮개 그림자 + 압축 스트랩 + 침낭 롤
    soft(8,top,W-16,bh,c,{r:9,bul:2.5,sag:1});
-   soft(14,4,W-28,12,shade(c,.08),{r:5,bul:1});F(t[4],16,14,W-32,1);buckle(W/2-2,13);
-   for(let i=18;i<W-18;i+=3)px(i,6,t[1]);
-   for(const y of[top+16,top+34]){F(BK,9,y,W-18,2);F('#3a3c34',9,y,W-18,1);buckle(W/2-2,y-1)}
-   soft(16,top+22,W-32,24,shade(c,-.07),{r:6,bul:1});stitch(19,top+24,W-20,t[1]);F(BK,W/2-6,top+23,12,1);
-   soft(3,top+14,8,22,shade(c,-.1),{r:3,bul:.5});soft(W-11,top+14,8,22,shade(c,-.1),{r:3,bul:.5});
-   fold(14,top+48,9,t[3]);fold(W-16,top+46,10,t[3]);
-   const ry=H-14;for(let j=0;j<12;j++){const v=(j-5.5)/6,tt=TQ('#7a6a42'),kk=v<-.6?0:v<-.2?1:v>.7?4:v>.35?3:2;F(tt[kk],7,ry+j,W-14,1)}
-   for(let j=1;j<11;j++){px(6,ry+j,'#4e3e22');px(W-7,ry+j,'#4e3e22')}for(const sx of[16,W-19]){F(BK,sx,ry-1,3,14);F('#3a3c34',sx,ry-1,1,14)}
-   for(let i=9;i<W-9;i+=5)px(i,ry+6,'#5e4e2e');return}
-  // 전술 배낭: 볼록 몸통, 둥근 덮개, 몰리 웨빙, 앞주머니, 옆주머니
+   ao(13,15,W-26,3,.45);soft(14,4,W-28,12,shade(c,.08),{r:5,bul:1});buckle(W/2-2,14);
+   for(const y of[top+16,top+34])strapH(9,y,W-18);
+   ao(16,top+21,W-32,3,.42);soft(16,top+22,W-32,24,shade(c,-.06),{r:6,bul:1});zip(18,top+25,W-36,1);
+   ao(9,top+15,2,20,.4);ao(W-11,top+15,2,20,.4);
+   soft(3,top+14,8,22,shade(c,-.08),{r:3,bul:.5});soft(W-11,top+14,8,22,shade(c,-.08),{r:3,bul:.5});
+   const ry=H-14;ao(7,ry-1,W-14,2,.45);
+   for(let j=0;j<12;j++){const v=(j-5.5)/6,tt=TQ('#7a6a42'),kk=v<-.55?0:v<-.15?1:v>.65?4:v>.25?3:2;F(tt[kk],7,ry+j,W-14,1)}
+   for(const sx of[16,W-19]){ao(sx+3,ry,1,12,.4);F(BK,sx,ry-1,3,14);F('#3a3c34',sx,ry-1,1,14)}return}
+  // 전술 배낭: 3D 부드러운 음영 + 덮개 AO + 몰리 + 지퍼 앞주머니 + 옆주머니
   soft(6,top,bw,bh,c,{r:8,bul:2,sag:1});
-  soft(9,top-2,bw-6,16,shade(c,.07),{r:6,bul:1});for(let i=11;i<W-11;i++){const y=top+13+Math.round(Math.sin((i-11)/(W-22)*PI)*2);px(i,y,t[4]);px(i,y-1,t[3])}
-  stitch(13,top+1,W-14,t[1]);buckle(W/2-2,top+13);
+  ao(9,top+13,bw-6,3,.44);soft(9,top-2,bw-6,16,shade(c,.07),{r:6,bul:1});
+  stitch(12,top+11,W-13,t[1]);buckle(W/2-2,top+13);
   webRows(12,top+20,W-24,3,shade(c,-.05));
-  soft(13,top+32,W-26,18,shade(c,-.08),{r:5,bul:1,sag:1});for(let i=16;i<W-16;i++)px(i,top+35,i%2?BK:'#55594c');px(W-17,top+36,'#c9a54c');F(BK,W-17,top+37,1,3);
-  soft(2,top+18,7,24,shade(c,-.12),{r:3,bul:.5});soft(W-9,top+18,7,24,shade(c,-.12),{r:3,bul:.5});F(BK,2,top+24,7,1);F(BK,W-9,top+24,7,1);
-  fold(10,top+44,8,t[3]);fold(W-12,top+40,10,t[3]);px(11,top+16,t[0]);return}
+  ao(13,top+31,W-26,3,.42);soft(13,top+32,W-26,18,shade(c,-.06),{r:5,bul:1,sag:1});zip(15,top+35,W-30,1);
+  ao(7,top+19,2,22,.4);ao(W-9,top+19,2,22,.4);
+  soft(2,top+18,7,24,shade(c,-.1),{r:3,bul:.5});soft(W-9,top+18,7,24,shade(c,-.1),{r:3,bul:.5});
+  F(BK,2,top+25,7,2);F(BK,W-9,top+25,7,2);return}
  if(d.c==='sec'){const c=d.col,t=TQ(c);box(2,4,W-4,H-6,c);F(t[4],2,H-3,W-4,1);F(t[0],3,4,W-6,1);box(W/2-6,1,12,4,'#26281f');x.clearRect(W/2-4,2,8,2);
   // 코너 범퍼 + 보강 리브 + 금속 래치
   for(const[bx,by]of[[2,4],[W-6,4],[2,H-7],[W-6,H-7]])F('#1c1e1a',bx,by,4,4);
