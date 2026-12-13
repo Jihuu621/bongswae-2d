@@ -1981,7 +1981,7 @@ function resetInput(){for(const k in keys)keys[k]=false;mouse.down=mouse.right=f
 function focusGame(){try{window.focus();cv.focus({preventScroll:true})}catch(e){}}
 function openInv(c){resetInput();invOpen=true;if(c&&c.type==='body'||c&&c.type==='duffle')SND.zip();else SND.whoosh();$('#inv').classList.remove('open');void $('#inv').offsetWidth;$('#inv').classList.add('open');R.open=c||null;SEL=null;$('#inv').classList.remove('hide');renderInv()}
 function closeInv(){closeCtx();OPEN=null;resetInput();invOpen=false;if(R)R.open=null;SEL=null;$('#inv').classList.add('hide');if(state==='raid')focusGame()}
-$('#icls').onclick=closeInv;$('#mbtn').onclick=()=>{if(R)R.showMap=!R.showMap;focusGame()};$('#ibtn').onclick=()=>invOpen?closeInv():openInv();
+$('#icls').onclick=closeInv;$('#mbtn').onclick=()=>{if(R){R.showMap=!R.showMap;if(R.showMap)R.mapFloor=P.z||0}focusGame()};$('#ibtn').onclick=()=>invOpen?closeInv():openInv();
 
 // ---------- 화면 ----------
 const T=40,K=.4,TS=16;
@@ -3774,14 +3774,16 @@ addEventListener('resize',placeIdle);
 function stkDraw(S_){const st=$(S_===TL?'#stkL':'#stkR'),idl=$(S_===TL?'#idL':'#idR');if(S_.id===null){st.style.display='none';idl.style.display='block';st.className='stk';return}
  idl.style.display='none';st.style.display='block';st.style.left=S_.ox+'px';st.style.top=S_.oy+'px';const dx=S_.x-S_.ox,dy=S_.y-S_.oy,m=Math.min(1,hyp(dx,dy)/SR),a=Math.atan2(dy,dx);
  st.querySelector('i').style.transform=`translate(${Math.cos(a)*m*SR*.8}px,${Math.sin(a)*m*SR*.8}px)`;st.className='stk'+(S_===TL&&m>.92?' run':'')+(S_===TR&&m>.72?' shoot':'')}
-cv.addEventListener('touchstart',e=>{e.preventDefault();audioInit();if(!touchMode)setTouch(true);const live=new Set([...e.touches].map(t=>t.identifier));for(const S_ of [TL,TR])if(S_.id!==null&&!live.has(S_.id)){S_.id=null;stkDraw(S_)}
+cv.addEventListener('touchstart',e=>{e.preventDefault();audioInit();if(!touchMode)setTouch(true);
+ if(R&&R.showMap){const fls=[-1,0,1,2].filter(z=>R.minis&&R.minis[z]);if(fls.length>1){const cur=R.mapFloor!=null?R.mapFloor:(P.z||0);R.mapFloor=fls[(fls.indexOf(cur)+1)%fls.length];buzz(5)}return}
+ const live=new Set([...e.touches].map(t=>t.identifier));for(const S_ of [TL,TR])if(S_.id!==null&&!live.has(S_.id)){S_.id=null;stkDraw(S_)}
  for(const t of e.changedTouches){const S_=t.clientX<innerWidth*.45?TL:TR;if(S_.id!==null)continue;S_.id=t.identifier;S_.t0=performance.now();S_.ox=S_.x=t.clientX;S_.oy=S_.y=t.clientY;stkDraw(S_)}},{passive:false});
 cv.addEventListener('touchmove',e=>{e.preventDefault();for(const t of e.changedTouches)for(const S_ of [TL,TR])if(S_.id===t.identifier){S_.x=t.clientX;S_.y=t.clientY;const dx=S_.x-S_.ox,dy=S_.y-S_.oy,d=hyp(dx,dy);if(S_===TL&&d>SR*1.15){S_.ox=S_.x-dx/d*SR*1.15;S_.oy=S_.y-dy/d*SR*1.15}stkDraw(S_)}},{passive:false});
 const tend=e=>{for(const t of e.changedTouches)for(const S_ of [TL,TR])if(S_.id===t.identifier){if(S_===TR&&performance.now()-S_.t0<220&&hyp(S_.x-S_.ox,S_.y-S_.oy)<12&&P)P.tapFire=true;S_.id=null;stkDraw(S_)}};
 cv.addEventListener('touchend',tend);cv.addEventListener('touchcancel',tend);
 document.querySelectorAll('#touch .tb').forEach(b=>{b.addEventListener('touchstart',e=>{e.preventDefault();e.stopPropagation();audioInit();const k=b.dataset.k;
   if(k==='fire'){fireId=e.changedTouches[0].identifier;b.classList.add('on');return}
-  if(k==='inv'){invOpen?closeInv():openInv()}if(k==='map'){R.showMap=!R.showMap}if(k==='r')startReload();if(k==='g')throwNade();if(k==='light')toggleLight();if(k==='nvg')toggleNVG();if(k==='h')autoHeal();if(k==='q')cycleW();if(k==='ads'){tAds=!tAds;b.classList.toggle('pri',tAds)}buzz(5)},{passive:false});
+  if(k==='inv'){invOpen?closeInv():openInv()}if(k==='map'){R.showMap=!R.showMap;if(R.showMap)R.mapFloor=P.z||0}if(k==='r')startReload();if(k==='g')throwNade();if(k==='light')toggleLight();if(k==='nvg')toggleNVG();if(k==='h')autoHeal();if(k==='q')cycleW();if(k==='ads'){tAds=!tAds;b.classList.toggle('pri',tAds)}buzz(5)},{passive:false});
  if(b.dataset.k==='fire'){const up=e=>{for(const t of e.changedTouches)if(t.identifier===fireId){fireId=null;b.classList.remove('on')}};b.addEventListener('touchend',up);b.addEventListener('touchcancel',up)}});
 $('#tuse').addEventListener('touchstart',e=>{e.preventDefault();e.stopPropagation();interact();buzz(5)},{passive:false});$('#tuse').onclick=()=>interact();
 function buzz(ms){try{if(touchMode&&navigator.vibrate)navigator.vibrate(ms)}catch(e){}}
@@ -4381,7 +4383,7 @@ function render(){
   ux.drawImage(mc,mx0,my0,mw,mh);
   ux.textAlign='center';
   const fTabs=[[-1,'B','B1'],[0,'1','1F'],[1,'2','2F'],[2,'3','3F']].filter(([z])=>R.minis&&R.minis[z]).map(([z,k,lb])=>`${z===mf?'▶':''}[${k}] ${lb}${z===pz?'★':''}`).join('  ');
-  txt(`지도 · ${Z_NAME(mf)}   ${fTabs}   [M] 닫기`,uw/2,my0-12*DPR,'#f0c850');
+  txt(`지도 · ${Z_NAME(mf)}   ${fTabs}   ${touchMode?'(화면 탭: 층 전환)':'[M] 닫기'}`,uw/2,my0-12*DPR,'#f0c850');
   if(mf===0){
    if(R.mapB1){ux.strokeStyle='rgba(110,195,240,.35)';ux.lineWidth=2*DPR;ux.setLineDash([4*DPR,4*DPR]);ux.strokeRect(mx0+70*s,my0+24*s,12*s,106*s);ux.strokeRect(mx0+44*s,my0+72*s,26*s,10*s);ux.setLineDash([])}
    if(R.sniperZones)for(const sz of R.sniperZones){ux.fillStyle='rgba(50,110,230,.36)';ux.fillRect(mx0+sz.x*s,my0+sz.y*s,sz.w*s,sz.h*s)}
@@ -4431,7 +4433,7 @@ let hudT=0;function hudTouch(){const tp=$('#thp');tp.innerHTML=HPL.map(k=>{if(!k
  const tlt=$('#tlt'),tnvg=$('#tnvg');if(tlt){tlt.classList.toggle('hide',!wHasLight());tlt.classList.toggle('pri',hasLight())}if(tnvg){tnvg.classList.toggle('hide',!hHasNVG());tnvg.classList.toggle('pri',hasNVG())}
  let ne=null,nd=1e9;for(const e of R.exts){const d=hyp(e.px-P.x,e.py-P.y);if(d<nd){nd=d;ne=e}}const a=ne?Math.atan2(ne.py-P.y,ne.px-P.x):0,i=((Math.round(a/(PI/4))%8)+8)%8;
  const st=[];if(Object.keys(P.bleed).length)st.push('출혈 — 체력 아이콘 눌러 치료');if((P.hp.lleg<=0||P.hp.rleg<=0)&&P.pain<=0)st.push('다리 손상');
- $('#tinfo').innerHTML=(ne?`<span class="k">탈출 ${ARW[i]} ${ne.n} ${Math.round(nd/T)}m</span>`:'')+(st.length?`<br><span class="r">${st.join(' · ')}</span>`:'')+R.log.slice(-2).map(l=>`<br><span style="opacity:${Math.min(1,l.life)}">${l.t}</span>`).join('')}
+ $('#tinfo').innerHTML=`<span style="color:#f0c850">[${Z_NAME(P.z||0)}] ${zoneNameAt(P.x,P.y,P.z||0)}</span>`+(ne?` · <span class="k">탈출 ${ARW[i]} ${ne.n} ${Math.round(nd/T)}m</span>`:'')+(st.length?`<br><span class="r">${st.join(' · ')}</span>`:'')+R.log.slice(-2).map(l=>`<br><span style="opacity:${Math.min(1,l.life)}">${l.t}</span>`).join('')}
 function zoneNameAt(wx,wy,z){
  const tx=wx/T,ty=wy/T;
  if(z<0&&R.zonesB1){let bn='',bd=1e9;for(const[n,zx,zy]of R.zonesB1){const d=hyp(tx-zx,ty-zy);if(d<bd){bd=d;bn=n}}return bn||'지하 구역'}
