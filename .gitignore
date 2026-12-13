@@ -1,3 +1,4 @@
 토론방/
 .claude/
 *.bak
+node_modules/
