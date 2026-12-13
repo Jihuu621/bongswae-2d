@@ -221,6 +221,10 @@ const DB = {
   ak102: { n: 'AK-102 5.56 단축 소총', c: 'wpn', cal: '5.56', mag: 30, rpm: 650, auto: 1, spr: 2.0, rl: 2.4, vel: 1780, fam: 'm4', std: 'm_m4', ext: 'm_m4x', ms: ['muzzle', 'sight', 'grip', 'tac', 'stock'] },
   kedrb: { n: '케드르-B 소음 기관단총', c: 'wpn', cal: '9x18', mag: 30, rpm: 900, auto: 1, spr: 3.0, rl: 2.0, vel: 1020, sup: 1, fam: 'kedr', std: 'm_kedr', ms: ['sight', 'tac'] },
   m1911: { n: 'Colt M1911A1 .45 권총', c: 'wpn', cal: '.45', mag: 8, rpm: 450, auto: 0, spr: 2.7, rl: 1.6, vel: 1160, fam: 'deagle', std: 'm_deagle', ms: ['muzzle'] },
+  rpk74: { n: 'RPK-74M 경기관총', c: 'wpn', cal: '5.45', mag: 60, rpm: 650, auto: 1, spr: 2.3, rl: 3.1, vel: 1820, fam: 'ak', std: 'm_ak60', ext: 'm_ak60', ms: ['muzzle', 'sight', 'grip', 'tac', 'stock'] },
+  mp5k: { n: 'HK MP5K-N 초소형 SMG', c: 'wpn', cal: '9x19', mag: 30, rpm: 900, auto: 1, spr: 3.4, rl: 2.0, vel: 1180, fam: 'mp5', std: 'm_mp5', ext: 'm_mp5x', ms: ['sight', 'tac'] },
+  pp9: { n: 'PP-9 클린 기관단총', c: 'wpn', cal: '9x18', mag: 30, rpm: 1000, auto: 1, spr: 3.5, rl: 2.0, vel: 1080, fam: 'kedr', std: 'm_kedr', ms: ['sight', 'tac'] },
+  sr1mp: { n: 'SR-1MP 규르자 권총', c: 'wpn', cal: '9x19', mag: 15, rpm: 520, auto: 0, spr: 2.4, rl: 1.6, vel: 1240, fam: 'p226', std: 'm_p226', ext: 'm_p226x', ms: ['muzzle', 'sight', 'tac'], sl: ['dot', 'holo', 'dot2', 'kobra'] },
   // 탄창
   m_pm: { c: 'mag', cap: 8 }, m_g17: { c: 'mag', cap: 17 }, m_g33: { c: 'mag', cap: 33 },
   m_mp5: { c: 'mag', cap: 30 }, m_mp5x: { c: 'mag', cap: 50 }, m_ak: { c: 'mag', cap: 30 }, m_ak60: { c: 'mag', cap: 60 },
@@ -251,7 +255,7 @@ const DB = {
   // 방어구 · 헬멧 · 방탄판
   helm1: { c: 'armor', cls: 3, dur: 30 }, helm2: { c: 'armor', cls: 4, dur: 45 },
   kiver: { c: 'armor', cls: 3, dur: 36 }, ulach: { c: 'armor', cls: 4, dur: 52 }, ulach_t: { c: 'armor', cls: 4, dur: 52 },
-  fast: { c: 'armor', cls: 4, dur: 50 }, altyn: { c: 'armor', cls: 5, dur: 60 }, nvg_helm: { c: 'armor', cls: 4, dur: 42 }, ratnik: { c: 'armor', cls: 4, dur: 46 }, zsh1: { c: 'armor', cls: 4, dur: 45 }, bastion: { c: 'armor', cls: 4, dur: 58 }, exfil: { c: 'armor', cls: 4, dur: 56 }, airframe: { c: 'armor', cls: 4, dur: 54 }, caiman: { c: 'armor', cls: 4, dur: 50 }, tc800: { c: 'armor', cls: 4, dur: 48 }, lshz: { c: 'armor', cls: 4, dur: 62 }, killa_helm: { c: 'armor', cls: 5, dur: 58 }, tagilla_mask: { c: 'armor', cls: 5, dur: 45 },
+  fast: { c: 'armor', cls: 4, dur: 50 }, altyn: { c: 'armor', cls: 5, dur: 60 }, vulcan: { c: 'armor', cls: 6, dur: 55 }, nvg_helm: { c: 'armor', cls: 4, dur: 42 }, ratnik: { c: 'armor', cls: 4, dur: 46 }, zsh1: { c: 'armor', cls: 4, dur: 45 }, bastion: { c: 'armor', cls: 4, dur: 58 }, exfil: { c: 'armor', cls: 4, dur: 56 }, airframe: { c: 'armor', cls: 4, dur: 54 }, caiman: { c: 'armor', cls: 4, dur: 50 }, tc800: { c: 'armor', cls: 4, dur: 48 }, lshz: { c: 'armor', cls: 4, dur: 62 }, killa_helm: { c: 'armor', cls: 5, dur: 58 }, tagilla_mask: { c: 'armor', cls: 5, dur: 45 },
   paca: { c: 'armor', cls: 2, dur: 40 }, a6b2: { c: 'armor', cls: 2, dur: 32 }, zhuk: { c: 'armor', cls: 3, dur: 45 },
   kirasa: { c: 'armor', cls: 3, dur: 55 }, b23: { c: 'armor', cls: 4, dur: 50 }, a6b3: { c: 'armor', cls: 4, dur: 52 },
   a6b13: { c: 'armor', cls: 4, dur: 60 }, trooper: { c: 'armor', cls: 4, dur: 85 }, gzhel: { c: 'armor', cls: 5, dur: 70 }, korund: { c: 'armor', cls: 5, dur: 75 }, killa_armor: { c: 'armor', cls: 5, dur: 68 }, gen4: { c: 'armor', cls: 5, dur: 82 }, redut: { c: 'armor', cls: 5, dur: 80 }, zabralo: { c: 'armor', cls: 6, dur: 95 },
