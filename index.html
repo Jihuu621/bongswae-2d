@@ -120,6 +120,7 @@ button{transition:transform .08s,background .12s,filter .12s}button:hover:not(:d
 .it .n{position:absolute;left:3px;top:2px;text-shadow:1px 1px 0 #000,-1px 0 0 #000;font-size:12px;opacity:.9;white-space:nowrap}
 .it .c{position:absolute;right:3px;bottom:2px;text-shadow:1px 1px 0 #000,-1px 0 0 #000,0 -1px 0 #000;color:var(--ac)}
 .insb{position:absolute;left:3px;bottom:2px;color:var(--ac);text-shadow:1px 1px 0 #000,-1px 0 0 #000;font-size:12px;pointer-events:none}
+.qb{position:absolute;right:3px;top:2px;color:#f0c850;text-shadow:1px 1px 0 #000,-1px 0 0 #000;font-size:12px;font-weight:700;pointer-events:none}
 .slot .insb{top:2px;bottom:auto;left:4px}
 .it{cursor:grab;touch-action:none;overflow:hidden}.it .n{max-width:calc(100% - 4px);overflow:hidden;text-overflow:clip}.it.drag{opacity:.3}
 .slot.full{touch-action:none;cursor:grab}.slot.ok{box-shadow:inset 0 0 0 3px #8bc34a;background:#1f2e14}.slot.bad{box-shadow:inset 0 0 0 3px #d8473b}
@@ -188,7 +189,7 @@ body.dragging,body.dragging *{cursor:grabbing!important}
 #toast{position:fixed;left:50%;top:16%;transform:translateX(-50%);padding:6px 14px 10px;z-index:60;pointer-events:none;transition:opacity .2s}
 #touch{position:fixed;inset:0;pointer-events:none}
 #touch .tb{pointer-events:auto;width:58px;height:58px;padding:0;opacity:.9;touch-action:none}
-#tbar{position:absolute;left:0;right:0;top:0;padding:calc(4px + env(safe-area-inset-top)) 6px 4px;display:flex;align-items:center;gap:5px;background:rgba(10,11,8,.72);border-bottom:2px solid #060705;pointer-events:none}
+#tbar{position:absolute;left:0;right:0;top:0;padding:calc(4px + env(safe-area-inset-top)) 4px 4px;display:flex;flex-wrap:wrap;align-items:center;gap:4px;background:rgba(10,11,8,.72);border-bottom:2px solid #060705;pointer-events:none}
 #tbar .sp{flex:1}#ttm{color:var(--ac);font-size:12px;margin-left:4px}
 #touch .tb.chip{pointer-events:auto;width:auto;height:36px;min-height:36px;padding:2px 9px 5px;font-size:12px;display:flex;align-items:center;gap:4px}
 #twp img{height:14px}#twp b{color:#fff}
@@ -241,7 +242,7 @@ body.touch .act .info{flex-basis:140px}
 <div id="touch" class="hide">
  <div class="stk" id="stkL"><i></i></div><div class="stk" id="stkR"><b></b><i></i></div>
  <div class="stk idle" id="idL"></div><div class="stk idle" id="idR"></div>
- <div id="tbar"><button class="tb chip" data-k="h" id="thp" aria-label="치료"></button><b id="ttm"></b><span class="sp"></span><button class="tb chip" data-k="r" id="twp">장전</button><button class="tb chip" data-k="g">투척</button><button class="tb chip hide" data-k="light" id="tlt">전등</button><button class="tb chip hide" data-k="nvg" id="tnvg">야시</button><button class="tb chip" data-k="q">교체</button><button class="tb chip" data-k="inv">가방</button><button class="tb chip" data-k="map">지도</button></div>
+ <div id="tbar"><button class="tb chip" data-k="h" id="thp" aria-label="치료"></button><b id="ttm"></b><span class="sp"></span><button class="tb chip" data-k="r" id="twp">장전</button><button class="tb chip" data-k="g">투척</button><button class="tb chip hide" data-k="light" id="tlt">전등</button><button class="tb chip hide" data-k="nvg" id="tnvg">야시</button><button class="tb chip" data-k="q">교체</button><button class="tb chip" data-k="inv">가방</button><button class="tb chip" data-k="map">지도</button><button class="tb chip" data-k="pause" aria-label="일시정지">⏸</button></div>
  <div id="tinfo"></div>
  <button id="tuse" class="pri hide"></button>
 </div>
@@ -1983,7 +1984,7 @@ function gridEl(g,title){const cs=CS(),w=el('div','gw');if(title)w.append(el('h4
  gd.onclick=()=>{if(SEL){SEL=null;refresh()}};
  for(const e of g.items){const[iw,ih]=dims(e),d=DB[e.it.k];const ie=el('div','it'+(SEL&&SEL.e===e?' sel':'')+(LAST&&e.it===LAST?' new':''));
   Object.assign(ie.style,{left:e.x*cs+'px',top:e.y*cs+'px',width:iw*cs+'px',height:ih*cs+'px',backgroundColor:BG[d.c],backgroundImage:`url(${iconIt(e.it,e.r)}),radial-gradient(ellipse at 50% 30%,rgba(255,255,255,.09),rgba(0,0,0,.28))`});
-  if(iw*ih>1||d.c==='wpn')ie.append(el('span','n',d.s+(d.c==='wpn'&&modList(e.it).length?' +'+modList(e.it).length:'')));if(e.it.ins)ie.append(el('span','insb','보'));const lb=itemLabel(e.it);if(lb!=='')ie.append(el('span','c',String(lb)));ie._e=e;ie.oncontextmenu=ev=>{ev.preventDefault();ev.stopPropagation();openCtx({g,e},ev.clientX,ev.clientY)};let lp=0;ie.addEventListener('touchstart',ev=>{const t0=ev.touches[0],sx=t0.clientX,sy=t0.clientY;clearTimeout(lp);lp=setTimeout(()=>{if(DR&&DR.on)return;DR=null;noClick=true;setTimeout(()=>noClick=false,500);buzz(15);openCtx({g,e},sx,sy)},450)},{passive:true});ie.addEventListener('touchmove',()=>clearTimeout(lp),{passive:true});ie.addEventListener('touchend',()=>clearTimeout(lp));ie.onmouseenter=ev=>tipShow(e.it,ev);ie.onmousemove=tipMove;ie.onmouseleave=tipHide;ie.onpointerdown=ev=>dragStart(ev,{g,e},ie);
+  if(iw*ih>1||d.c==='wpn')ie.append(el('span','n',d.s+(d.c==='wpn'&&modList(e.it).length?' +'+modList(e.it).length:'')));if(e.it.ins)ie.append(el('span','insb','보'));if((e.it.fir||g.kind==='cont')&&QS.some(q=>!qDone(q.id)&&q.obs.some(o=>o.t==='give'&&o.k===e.it.k)))ie.append(el('span','qb','Q'));const lb=itemLabel(e.it);if(lb!=='')ie.append(el('span','c',String(lb)));ie._e=e;ie.oncontextmenu=ev=>{ev.preventDefault();ev.stopPropagation();openCtx({g,e},ev.clientX,ev.clientY)};let lp=0;ie.addEventListener('touchstart',ev=>{const t0=ev.touches[0],sx=t0.clientX,sy=t0.clientY;clearTimeout(lp);lp=setTimeout(()=>{if(DR&&DR.on)return;DR=null;noClick=true;setTimeout(()=>noClick=false,500);buzz(15);openCtx({g,e},sx,sy)},450)},{passive:true});ie.addEventListener('touchmove',()=>clearTimeout(lp),{passive:true});ie.addEventListener('touchend',()=>clearTimeout(lp));ie.onmouseenter=ev=>tipShow(e.it,ev);ie.onmousemove=tipMove;ie.onmouseleave=tipHide;ie.onpointerdown=ev=>dragStart(ev,{g,e},ie);
   ie.onclick=ev=>{ev.stopPropagation();if(ev.shiftKey||ev.ctrlKey){quick({g,e});return}const now=performance.now();if(touchMode&&lastTap.e===e&&now-lastTap.t<350){lastTap={};if(d.c==='bag'||d.c==='rig'||d.c==='sec'||d.c==='case'){openBag(e.it);return}if(state==='raid'&&d.c==='med'){startHeal(e.it);SEL=null;refresh()}else quick({g,e});return}lastTap={e,t:now};
    if(SEL&&SEL.e===e){SEL=null;refresh();return}
    
@@ -4039,7 +4040,7 @@ const tend=e=>{for(const t of e.changedTouches)for(const S_ of [TL,TR])if(S_.id=
 cv.addEventListener('touchend',tend);cv.addEventListener('touchcancel',tend);
 document.querySelectorAll('#touch .tb').forEach(b=>{b.addEventListener('touchstart',e=>{e.preventDefault();e.stopPropagation();audioInit();const k=b.dataset.k;
   if(k==='fire'){fireId=e.changedTouches[0].identifier;b.classList.add('on');return}
-  if(k==='inv'){invOpen?closeInv():openInv()}if(k==='map'){R.showMap=!R.showMap;if(R.showMap)R.mapFloor=P.z||0}if(k==='r')startReload();if(k==='g')throwNade();if(k==='light')toggleLight();if(k==='nvg')toggleNVG();if(k==='h')autoHeal();if(k==='q')cycleW();if(k==='ads'){tAds=!tAds;b.classList.toggle('pri',tAds)}buzz(5)},{passive:false});
+  if(k==='inv'){invOpen?closeInv():openInv()}if(k==='map'){R.showMap=!R.showMap;if(R.showMap)R.mapFloor=P.z||0}if(k==='pause'){pauseGame()}if(k==='r')startReload();if(k==='g')throwNade();if(k==='light')toggleLight();if(k==='nvg')toggleNVG();if(k==='h')autoHeal();if(k==='q')cycleW();if(k==='ads'){tAds=!tAds;b.classList.toggle('pri',tAds)}buzz(5)},{passive:false});
  if(b.dataset.k==='fire'){const up=e=>{for(const t of e.changedTouches)if(t.identifier===fireId){fireId=null;b.classList.remove('on')}};b.addEventListener('touchend',up);b.addEventListener('touchcancel',up)}});
 $('#tuse').addEventListener('touchstart',e=>{e.preventDefault();e.stopPropagation();interact();buzz(5)},{passive:false});$('#tuse').onclick=()=>interact();
 function buzz(ms){try{if(touchMode&&navigator.vibrate)navigator.vibrate(ms)}catch(e){}}
@@ -4702,7 +4703,7 @@ const hpd=$('#hpd');const HPL=[null,'head',null,'larm','thorax','rarm',null,'sto
 hpd.innerHTML=HPL.map(k=>k?`<div data-p="${k}"></div>`:'<span></span>').join('');
 const dirName=a=>['동','남동','남','남서','서','북서','북','북동'][((Math.round(a/(PI/4))%8)+8)%8];
 const ARW=['→','↘','↓','↙','←','↖','↑','↗'];
-const extTag=e=>e&&e.req==='cash'?' (₽5천)':e&&e.req==='flare'?' (신호탄)':e&&e.req==='key'?' (열쇠)':'';
+const extTag=e=>!e?'':e.req==='cash'?(e.paid?' (결제✓)':' (₽5천)'):e.req==='code'?(e.paid?' (개방✓)':' (열쇠)'):e.req==='flare'?(R&&R.flareT>0?' (안전✓)':' (신호탄)'):'';
 let hudT=0;function hudTouch(){const tp=$('#thp');tp.innerHTML=HPL.map(k=>{if(!k)return'<i></i>';const v=P.hp[k],r=v/MAXHP[k];return`<i class="${P.bleed[k]?'bl':''}" style="background:${P.hitAt&&R.time-(P.hitAt[k]||-9)<.3?'#fff':v<=0?'#111':r>.66?'#8bc34a':r>.33?'#e0b030':'#d8473b'}"></i>`}).join('');
  const urgentHeal=Object.keys(P.bleed).length||P.hp.head<MAXHP.head*.5||P.hp.thorax<MAXHP.thorax*.5;
  tp.style.outline=urgentHeal?'2px solid #ff4a3a':'';
