@@ -207,6 +207,11 @@ const DB = {
   sopmod: { n: 'M4A1 SOPMOD II', c: 'wpn', cal: '5.56', mag: 30, rpm: 800, auto: 1, spr: 1.5, rl: 2.2, vel: 1880, fam: 'm4', std: 'm_m4', ext: 'm_m4x', ms: ['muzzle', 'sight', 'grip', 'tac', 'stock'] },
   vpo209: { n: 'VPO-209 베프르 카빈', c: 'wpn', cal: '7.62x39', mag: 30, rpm: 380, auto: 0, spr: 2.4, rl: 2.6, vel: 1620, fam: 'akm', std: 'm_akm', ms: ['muzzle', 'sight', 'tac'] },
   pb: { n: 'PB 일체형 소음 권총', c: 'wpn', cal: '9x18', mag: 8, rpm: 420, auto: 0, spr: 3.0, rl: 1.6, vel: 1060, sup: 1, fam: 'pm', std: 'm_pm', ms: [] },
+  vpo215: { n: 'VPO-215 고르노스타이', c: 'wpn', cal: '7.62x39', mag: 4, rpm: 46, auto: 0, spr: .65, rl: 2.6, vel: 1900, fam: 'vpo215', std: 'm_vpo215', ms: ['muzzle', 'sight'] },
+  spear: { n: 'SIG MCX SPEAR 전투소총', c: 'wpn', cal: '7.62x51', mag: 20, rpm: 800, auto: 1, spr: 1.25, rl: 2.3, vel: 2040, fam: 'sr25', std: 'm_sr25', ms: ['muzzle', 'sight', 'grip', 'tac', 'stock'] },
+  sag545: { n: 'SAG AK-545 카빈', c: 'wpn', cal: '5.45', mag: 30, rpm: 460, auto: 0, spr: 1.4, rl: 2.4, vel: 1820, fam: 'ak', std: 'm_ak', ext: 'm_ak60', ms: ['muzzle', 'sight', 'grip', 'tac', 'stock'] },
+  mp443: { n: 'MP-443 그라치 권총', c: 'wpn', cal: '9x19', mag: 15, rpm: 500, auto: 0, spr: 2.9, rl: 1.6, vel: 1180, fam: 'p226', std: 'm_p226', ext: 'm_p226x', ms: ['tac'] },
+  saiga9: { n: '사이가-9 9x19 카빈', c: 'wpn', cal: '9x19', mag: 30, rpm: 440, auto: 0, spr: 2.1, rl: 2.2, vel: 1280, fam: 'pp19', std: 'm_pp19', ext: 'm_pp19x', ms: ['muzzle', 'sight', 'grip', 'tac', 'stock'] },
   // 탄창
   m_pm: { c: 'mag', cap: 8 }, m_g17: { c: 'mag', cap: 17 }, m_g33: { c: 'mag', cap: 33 },
   m_mp5: { c: 'mag', cap: 30 }, m_mp5x: { c: 'mag', cap: 50 }, m_ak: { c: 'mag', cap: 30 }, m_ak60: { c: 'mag', cap: 60 },
@@ -217,7 +222,7 @@ const DB = {
   m_vec: { c: 'mag', cap: 13 }, m_vec30: { c: 'mag', cap: 30 }, m_mk47: { c: 'mag', cap: 30 },
   m_sr25: { c: 'mag', cap: 20 }, m_p90: { c: 'mag', cap: 50 }, m_fn57: { c: 'mag', cap: 20 }, m_dvl: { c: 'mag', cap: 10 }, m_scarh: { c: 'mag', cap: 20 },
   m_akm: { c: 'mag', cap: 30 }, m_ump: { c: 'mag', cap: 25 }, m_deagle: { c: 'mag', cap: 8 }, m_kedr: { c: 'mag', cap: 30 }, m_m700: { c: 'mag', cap: 10 },
-  m_fal: { c: 'mag', cap: 20 }, m_fal50: { c: 'mag', cap: 50 }, m_mp9: { c: 'mag', cap: 30 }, m_tt: { c: 'mag', cap: 8 }, m_aug: { c: 'mag', cap: 30 }, m_ppsh71: { c: 'mag', cap: 71 }, m_pkm100: { c: 'mag', cap: 100 },
+  m_fal: { c: 'mag', cap: 20 }, m_fal50: { c: 'mag', cap: 50 }, m_mp9: { c: 'mag', cap: 30 }, m_tt: { c: 'mag', cap: 8 }, m_aug: { c: 'mag', cap: 30 }, m_ppsh71: { c: 'mag', cap: 71 }, m_pkm100: { c: 'mag', cap: 100 }, m_vpo215: { c: 'mag', cap: 4 },
   // 탄약
   a918: { c: 'ammo', dmg: 50, pen: 12 }, a918bp: { c: 'ammo', dmg: 44, pen: 28 }, a918sp7: { c: 'ammo', dmg: 77, pen: 2 },
   a919: { c: 'ammo', dmg: 54, pen: 20 }, a919ap: { c: 'ammo', dmg: 52, pen: 30 }, a919rip: { c: 'ammo', dmg: 102, pen: 2 },
@@ -237,7 +242,7 @@ const DB = {
   // 방어구 · 헬멧 · 방탄판
   helm1: { c: 'armor', cls: 3, dur: 30 }, helm2: { c: 'armor', cls: 4, dur: 45 },
   kiver: { c: 'armor', cls: 3, dur: 36 }, ulach: { c: 'armor', cls: 4, dur: 52 },
-  fast: { c: 'armor', cls: 4, dur: 50 }, altyn: { c: 'armor', cls: 5, dur: 60 }, nvg_helm: { c: 'armor', cls: 4, dur: 42 }, zsh1: { c: 'armor', cls: 4, dur: 45 }, bastion: { c: 'armor', cls: 4, dur: 58 }, exfil: { c: 'armor', cls: 4, dur: 56 }, airframe: { c: 'armor', cls: 4, dur: 54 }, tc800: { c: 'armor', cls: 4, dur: 48 }, lshz: { c: 'armor', cls: 4, dur: 62 }, killa_helm: { c: 'armor', cls: 5, dur: 58 }, tagilla_mask: { c: 'armor', cls: 5, dur: 45 },
+  fast: { c: 'armor', cls: 4, dur: 50 }, altyn: { c: 'armor', cls: 5, dur: 60 }, nvg_helm: { c: 'armor', cls: 4, dur: 42 }, zsh1: { c: 'armor', cls: 4, dur: 45 }, bastion: { c: 'armor', cls: 4, dur: 58 }, exfil: { c: 'armor', cls: 4, dur: 56 }, airframe: { c: 'armor', cls: 4, dur: 54 }, caiman: { c: 'armor', cls: 4, dur: 50 }, tc800: { c: 'armor', cls: 4, dur: 48 }, lshz: { c: 'armor', cls: 4, dur: 62 }, killa_helm: { c: 'armor', cls: 5, dur: 58 }, tagilla_mask: { c: 'armor', cls: 5, dur: 45 },
   paca: { c: 'armor', cls: 2, dur: 40 }, a6b2: { c: 'armor', cls: 2, dur: 32 }, zhuk: { c: 'armor', cls: 3, dur: 45 },
   kirasa: { c: 'armor', cls: 3, dur: 55 }, b23: { c: 'armor', cls: 4, dur: 50 }, a6b3: { c: 'armor', cls: 4, dur: 52 },
   a6b13: { c: 'armor', cls: 4, dur: 60 }, gzhel: { c: 'armor', cls: 5, dur: 70 }, korund: { c: 'armor', cls: 5, dur: 75 }, killa_armor: { c: 'armor', cls: 5, dur: 68 }, gen4: { c: 'armor', cls: 5, dur: 82 }, redut: { c: 'armor', cls: 5, dur: 80 }, zabralo: { c: 'armor', cls: 6, dur: 95 },
@@ -250,6 +255,7 @@ const DB = {
   osprey: { c: 'armor', cls: 3, dur: 55, ps: ['front', 'back'], dpl: 'pl_sapi' },
   m2_arm: { c: 'armor', cls: 2, dur: 45, ps: ['front', 'back'], dpl: 'pl_pe' },
   hexgrid: { c: 'armor', cls: 0, dur: 1, ps: ['front', 'back'], dpl: 'pl_esapi' },
+  slick_tan: { c: 'armor', cls: 0, dur: 1, ps: ['front', 'back'], dpl: 'pl_esapi' },
   pl_steel: { c: 'plate', cls: 4, dur: 50 }, pl_ar500: { c: 'plate', cls: 4, dur: 64 },
   pl_pe: { c: 'plate', cls: 4, dur: 58 }, pl_cer: { c: 'plate', cls: 5, dur: 44 },
   pl_sapi: { c: 'plate', cls: 5, dur: 56 }, pl_uhmw: { c: 'plate', cls: 5, dur: 50 }, pl_esapi: { c: 'plate', cls: 6, dur: 60 }, pl_granit: { c: 'plate', cls: 6, dur: 66 },
