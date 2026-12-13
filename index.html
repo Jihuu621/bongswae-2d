@@ -1903,7 +1903,7 @@ function splitSel(){const it=selItem(SEL);const h=Math.floor(it.n/2);const s=spo
 const SELLR=.35,SELLV=.3;
 function sellPrice(it){const d=DB[it.k];let v;if(d.c==='val')v=Math.floor(d.p*SELLV);else if(d.c==='cash')v=it.n;else if(d.st)v=Math.floor(d.p*SELLR*it.n);else{v=Math.floor(d.p*SELLR);if(d.c==='armor'&&!d.ps)v=Math.floor(v*(.3+.7*it.dur/d.dur));if(d.c==='plate')v=Math.floor(v*(.2+.8*it.dur/d.dur));if(d.ps)for(const p of Object.values(it.pl||{}))if(p)v+=sellPrice(p);if(d.c==='med'&&d.heal)v=Math.floor(v*it.hp/d.heal);if(d.c==='mag'&&it.cnt)for(const[k,n]of LD(it))v+=Math.floor(DB[k].p*SELLR*n);if(d.c==='wpn'){if(it.mg)v+=Math.floor(DB[it.mg].p*SELLR);if(it.mag)for(const[k,n]of LD(it))v+=Math.floor(DB[k].p*SELLR*n);for(const m of modList(it))v+=Math.floor(DB[m.k].p*SELLR)}}if(d.c==='bag'||d.c==='rig'||d.c==='sec'||d.c==='case')for(const e of it.grid.items)v+=sellPrice(e.it);return v}
 function sellSel(src){src=src||SEL;const it=selItem(src);const b=bestSell(it);if(!b)return toast('매입하는 상인이 없습니다');const v=b.p;removeSel(src);S.money+=v;SEL=null;toast(`${b.n}에게 ₽${fmt(v)}에 판매`);SND.sell();save();refresh()}
-function dropSel(src){src=src||SEL;const it=selItem(src);let pile=R.conts.find(c=>c.type==='pile'&&hyp(c.x-P.x,c.y-P.y)<45);if(!pile||!bagOK(pile.grid,it)||!spot(pile.grid,DB[it.k].w,DB[it.k].h)){pile={x:P.x,y:P.y,type:'pile',name:'바닥',grid:G(8,8,'cont'),searched:true,t:0};R.conts.push(pile)}
+function dropSel(src){src=src||SEL;const it=selItem(src),pz=P.z||0;let pile=R.conts.find(c=>c.type==='pile'&&(c.z||0)===pz&&hyp(c.x-P.x,c.y-P.y)<45);if(!pile||!bagOK(pile.grid,it)||!spot(pile.grid,DB[it.k].w,DB[it.k].h)){pile={x:P.x,y:P.y,z:pz,type:'pile',name:'바닥',grid:G(8,8,'cont'),searched:true,t:0};R.conts.push(pile)}
  if(addItem(pile.grid,it)){removeSel(src);SEL=null}refresh()}
 function itemInfo(it){const d=DB[it.k];switch(d.c){case'mag':return`${d.cal} · ${it.cnt}/${d.cap}발`+(it.cnt?` · ${LDtxt(it)}`:'')+` · ${Object.values(DB).filter(x=>x.fam===d.fam&&x.c==='wpn').map(x=>x.s).join('/')} 호환`;
  case'wpn':return`${d.cal} · ${d.int?'내장 '+d.mag+'발':it.mg?DB[it.mg].s+' 탄창':'탄창 없음'} · ${d.auto?'자동':'반자동'} ${d.rpm}RPM`+(it.at?` · 장전: ${DB[it.at].n} ${it.mag}발`:'')+(modList(it).length?` · 부착: ${modList(it).map(m=>DB[m.k].s).join(', ')}`:(d.ms?' · 부착물 가능':''));
@@ -1912,11 +1912,11 @@ function itemInfo(it){const d=DB[it.k];switch(d.c){case'mag':return`${d.cal} · 
  case'case':return`수납 ${d.gw}×${d.gh}${d.acc?' · '+d.acc.map(c=>({ammo:'탄약',mag:'탄창',med:'의약품',val:'귀중품',cash:'현금',plate:'방탄판',wpn:'무기',mod:'부착물'})[c]).join('·')+' 전용':' · 모든 물품'}`+(it.grid.items.length?` · 내용물 ${it.grid.items.length}개`:'');
   case'plate':return`방탄판 ${d.cls}등급 · 내구도 ${Math.ceil(it.dur)}/${d.dur}`;
   case'rig':return`전술 리그 · 수납 ${d.gw}×${d.gh}`+(it.grid.items.length?` · 내용물 ${it.grid.items.length}개`:'');
-  case'nade':return d.nt==='frag'?`파편 수류탄 · 피해 ${d.dmg} · 반경 ${Math.round(d.rad/40)}m · 신관 ${d.fuse}초`:d.nt==='flash'?`섬광탄 · 적 실명 4.5초 · 신관 ${d.fuse}초`:`연막탄 · 시야 차단 ${d.dur}초 · 신관 ${d.fuse}초`;
-  case'key':return`잠긴 문 열쇠 · 남은 사용 ${it.u}/${d.uses}회`;
+  case'nade':return d.nt==='frag'?`파편 수류탄 · 피해 ${d.dmg} · 반경 ${Math.round(d.rad/40)}m · 신관 ${d.fuse}초`:d.nt==='flash'?`섬광탄 · 적 실명 4.5초 · 신관 ${d.fuse}초`:d.nt==='flare'?`신호탄 · Mira Ave 저격 60초 해제 · G키 투척`:`연막탄 · 시야 차단 ${d.dur}초 · 신관 ${d.fuse}초`;
+  case'key':return`잠긴 문 열쇠 · 남은 사용 ${it.u}/${d.uses}회`+(d.ds?` · ${d.ds}`:'');
   case'bag':return`수납 ${d.gw}×${d.gh}`+(it.grid.items.length?` · 내용물 ${it.grid.items.length}개`:'');
  case'med':return[d.bleed&&'지혈',d.heal&&`회복 ${Math.ceil(it.hp)}`,d.fix&&`부위 복구 ${it.u}회`,d.pain&&`진통 ${d.pain}초 ${it.u}회`].filter(Boolean).join(' · ')+` · ${d.t}초`;
- case'cash':return`₽${fmt(it.n)}`;default:return`판매가 ₽${fmt(d.p)}`}}
+ case'cash':return`₽${fmt(it.n)}`;default:{const qn=QS.some(q=>!qDone(q.id)&&q.obs.some(o=>o.t==='give'&&o.k===it.k));return`판매가 ₽${fmt(d.p)}`+(it.fir?' · ✔ 레이드 획득':'')+(qn?' · ★ 퀘스트 필요':'')}}}
 function itemLabel(it){const d=DB[it.k];if(d.st)return it.n>=10000?Math.floor(it.n/1000)+'k':it.n;if(d.c==='wpn')return isMagW(it)&&!it.mg?'—':(it.at?it.mag:0)+'/'+magCap(it);if(d.c==='mag')return it.cnt;if(d.c==='armor')return d.ps?Object.values(it.pl||{}).filter(Boolean).length+'판':Math.ceil(it.dur);if(d.c==='med')return d.heal?Math.ceil(it.hp):it.u;if(d.c==='bag'||d.c==='rig'||d.c==='case')return it.grid.items.length?'●':'';if(d.c==='key')return it.u;if(d.c==='plate')return Math.ceil(it.dur);return''}
 
 // ---------- 보조 ----------
@@ -4635,7 +4635,7 @@ function render(){
   }
  }
  {const o=w?wst(w):null,spr=w?(DB[w.k].spr*(P.ads?o.ads:o.hip)*(P.moving?o.move:1)*(touchMode?1.3:1)+P.recoil):3;let mx,my,show=true;
-  if(touchMode){const tg=P.lock&&!P.lock.dead&&P.lock.vis?P.lock:null;show=!!tg||stick(TR).m>.18;if(tg){mx=UX(tg.x);my=UY(tg.y);const bs=16*DPR,bl=6*DPR;ux.fillStyle='rgba(255,90,74,.9)';for(const[sx,sy]of[[-1,-1],[1,-1],[-1,1],[1,1]]){ux.fillRect(mx+sx*bs-(sx<0?0:2*DPR),my+sy*bs-(sy<0?0:bl),2*DPR,bl);ux.fillRect(mx+sx*bs-(sx<0?0:bl),my+sy*bs-(sy<0?0:2*DPR),bl,2*DPR)}}else{mx=UX(P.x+Math.cos(P.a)*260);my=UY(P.y+Math.sin(P.a)*260)}}else{mx=Math.round((mouse.x-VX)*DPR);my=Math.round((mouse.y-VY)*DPR)}
+  if(touchMode){const tg=P.lock&&!P.lock.dead&&P.lock.vis?P.lock:null;show=!!tg||stick(TR).m>.18;if(tg){mx=UX(tg.x);my=UY(tg.y)-zOffOf(tg.z||0)*U;const bs=16*DPR,bl=6*DPR;ux.fillStyle='rgba(255,90,74,.9)';for(const[sx,sy]of[[-1,-1],[1,-1],[-1,1],[1,1]]){ux.fillRect(mx+sx*bs-(sx<0?0:2*DPR),my+sy*bs-(sy<0?0:bl),2*DPR,bl);ux.fillRect(mx+sx*bs-(sx<0?0:bl),my+sy*bs-(sy<0?0:2*DPR),bl,2*DPR)}}else{mx=UX(P.x+Math.cos(P.a)*260);my=UY(P.y+Math.sin(P.a)*260)-pzy*U}}else{mx=Math.round((mouse.x-VX)*DPR);my=Math.round((mouse.y-VY)*DPR)}
   if(show&&!paused&&!invOpen&&!R.showMap)reticle(mx,my,Math.round(2+spr*1.2),o?o.xh:'none',P.ads,R.hitT>0,o&&o.laser)}
  for(const f of R.ft){const k_=1-f.t/.8,yy=UY(f.y)-k_*28*DPR;ux.globalAlpha=Math.min(1,f.t*3);ux.font=`700 ${f.s==='헤드샷'?fs:Math.round(fs*.9)}px Galmuri11,monospace`;txt(f.s,UX(f.x)+(f.s==='헤드샷'?0:8*DPR),yy,f.c);ux.globalAlpha=1}ux.font=`${fs}px Galmuri11,monospace`;
  if(R.killT>0){ux.fillStyle=`rgba(255,80,60,${R.killT*.25})`;ux.fillRect(0,0,uw,uh)}
