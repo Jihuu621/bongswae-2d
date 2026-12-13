@@ -859,6 +859,12 @@ class RaidRoom {
     }
   }
 
+  posAt(p, ms) {
+    const h = p.hist, t = Date.now() - ms;
+    if (h) for (let i = h.length - 1; i >= 0; i--) if (h[i][0] <= t) return [h[i][1], h[i][2]];
+    return [p.tx, p.ty];
+  }
+
   updBullets(dt) {
     const B = this.R.bullets;
     for (let i = B.length - 1; i >= 0; i--) {
@@ -873,10 +879,16 @@ class RaidRoom {
           this.hitEnemy(e, DB[b.am], b); dead = true; break;
         }
         if (!dead) {
+          // 랙 보상: 최신 좌표 + 0.1초 전 + 0.2초 전 위치 중 하나라도 맞으면 피격(쏜 사람이 본 화면 기준)
           for (const p of this.players) {
-            if (p.dead || p === b.src || (p.x - b.x) ** 2 + (p.y - b.y) ** 2 >= (p.r + 1) ** 2) continue;
+            if (p.dead || p === b.src) continue;
             if (b.src && !this.hostile(b.src, p)) continue;
+            const rr = (p.r + 3) ** 2;
+            let hit = (p.tx - b.x) ** 2 + (p.ty - b.y) ** 2 < rr;
+            if (!hit) for (const ms of [100, 200]) { const q = this.posAt(p, ms); if ((q[0] - b.x) ** 2 + (q[1] - b.y) ** 2 < rr) { hit = true; break; } }
+            if (!hit) continue;
             p.conn.send({ t: 'h', am: b.am, vx: b.vx, vy: b.vy, pn: b.pn, wn: b.wn });
+            if (b.src && b.src.net && b.src.conn) b.src.conn.send({ t: 'hc' });
             dead = true; break;
           }
         }
@@ -977,6 +989,7 @@ class RaidRoom {
       case 'u':
         if (!p.dead) {
           p.tx = +m.x || 0; p.ty = +m.y || 0; p.ta = +m.a || 0;
+          { const nw = Date.now(); (p.hist = p.hist || []).push([nw, p.tx, p.ty]); while (p.hist.length > 1 && nw - p.hist[0][0] > 400) p.hist.shift(); }
           p.moving = !!m.mv; p.w = { k: m.k || null };
           if (m.d) Object.assign(p, { look: m.d.look || p.look, arm: m.d.arm, helm: m.d.helm, bag: m.d.bag });
         }
