@@ -1564,37 +1564,85 @@ function drawItem(x,k,d,W,H){const P=PNT(x),{F,px,box,ell,ln,poly,dots}=P;
   molle(cx-12,16,24,2,c);
   for(let i=0;i<3;i++){box(cx-13+i*9,25,8,9,shade(c,-.14));F(t[4],cx-12+i*9,27,6,1);px(cx-9+i*9,28,'#9a9a8a')}
   box(cx-13,36,26,4,shade(c,-.2));F('#9a9a8a',cx-4,12,8,3);F('#efe8cf',cx-3,13,6,1);return}
- if(d.c==='rig'){const c=d.col||'#4a5236',t=TQ(c),cx=W/2|0;
-  const sh=Math.max(5,Math.round(W*.18)),sw=Math.max(4,Math.round(W*.11));
-  // H-하네스 어깨끈 + D링 + 흉부 스트랩
-  box(sh,2,sw,Math.round(H*.42),c);box(W-sh-sw,2,sw,Math.round(H*.42),c);
-  F(t[0],sh+1,2,sw-2,1);F(t[0],W-sh-sw+1,2,sw-2,1);
-  F('#1e201a',sh,Math.round(H*.18),sw,2);F('#1e201a',W-sh-sw,Math.round(H*.18),sw,2);
-  px(sh+1,Math.round(H*.18),'#9a9e94');px(W-sh-sw+1,Math.round(H*.18),'#9a9e94');
-  F('#1c1e18',sh+sw,Math.round(H*.25),W-(sh+sw)*2,2);box(cx-2,Math.round(H*.23),4,4,'#2c2e26');
-  const bodyY=Math.round(H*.34),bodyH=H-bodyY-3;
-  if(k==='rig1'){// 스캐브 조끼: 중앙 지퍼 분할형 + 하단 대형 주머니 2개 + 가슴 주머니
-   box(4,bodyY-4,cx-5,bodyH+4,c);box(cx+1,bodyY-4,cx-5,bodyH+4,c);
-   F('#1a1c18',cx-1,bodyY-4,2,bodyH+4);for(let j=bodyY-2;j<H-4;j+=3)px(cx-1,j,'#7a7e74');
-   box(6,bodyY+8,cx-9,Math.max(8,bodyH-11),shade(c,-.12));box(cx+3,bodyY+8,cx-9,Math.max(8,bodyH-11),shade(c,-.12));
-   F(t[4],7,bodyY+10,cx-11,1);F(t[4],cx+4,bodyY+10,cx-11,1);
-   box(6,bodyY,cx-10,6,shade(c,-.08));return}
-  // 전술 체스트 리그 몸통 (측면 유틸리티 파우치 + 중앙 탄창 파우치)
-  box(3,bodyY,W-6,bodyH,c);F(t[0],4,bodyY,W-8,1);F(t[4],3,bodyY+bodyH-1,W-6,1);
-  if(k==='rig_br'){// 블랙록: 상단 어드민 벨크로 + 4열 탄창 파우치 + 양측 유틸리티 포켓
-   box(cx-10,bodyY-3,20,8,shade(c,.08));F('#141614',cx-8,bodyY-1,16,3);F('#e2bb55',cx-3,bodyY,6,1);
-   for(let i=0;i<4;i++){const mx_=8+i*8;box(mx_,bodyY+8,7,bodyH-10,shade(c,-.14));F('#3a3e38',mx_+1,bodyY+9,5,1);F('#141614',mx_+1,bodyY+12,5,1);px(mx_+3,bodyY+13,'#c9a54c')}
-   box(3,bodyY+6,5,bodyH-8,shade(c,-.08));box(W-8,bodyY+6,5,bodyH-8,shade(c,-.08));return}
-  if(k==='rig_1961'){// LBT-1961A: 중앙 분할 버클 + 4연 더블 탄창 + 양측 라디오 파우치
-   F('#1c1e18',cx-1,bodyY,2,bodyH);box(cx-3,bodyY+4,6,4,'#262820');
-   for(const mx_ of [9,16,cx+2,cx+9]){box(mx_,bodyY+5,6,bodyH-8,shade(c,-.12));F(t[4],mx_+1,bodyY+8,4,1);px(mx_+2,bodyY+9,'#c9a54c')}
-   box(3,bodyY+2,5,bodyH-4,shade(c,-.18));box(W-8,bodyY+2,5,bodyH-4,shade(c,-.18));return}
-  // 아지무트 및 일반 다열 체스트 리그
+ if(d.c==='rig'){const c=d.col||'#4a5236',t=TQ(c),cx=W/2|0,B4=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
+  const ao=(x0,y0,w,h,al)=>{F(`rgba(6,8,5,${al||.4})`,x0,y0,w,h)};
+  // 3D 원통형 볼록 파우치 (좌상단 자연광 + 덮개 그림자 + 풀탭)
+  const pouch=(x0,y0,pw,ph,col,fh)=>{
+   const tt=TQ(col),fl=fh||Math.max(4,Math.round(ph*.3));
+   ao(x0+1,y0+ph,pw,2,.45);ao(x0+pw,y0+1,1,ph,.35);
+   for(let j=0;j<ph;j++){
+    const v=j/Math.max(1,ph-1),botCut=(j===ph-1)?1:0;
+    for(let i=botCut;i<pw-botCut;i++){
+     const u=(i-(pw-1)/2)/Math.max(1,(pw-1)/2),nx=u*.95,nz=Math.sqrt(Math.max(.1,1-nx*nx*.65));
+     let lum=nx*-.45+(v-.45)*-.35+nz*.75;
+     const edge=(i===botCut||i===pw-1-botCut||j===0||j===ph-1);
+     const lv=lum+(B4[(j&3)*4+(i&3)]/16-.5)*.14;
+     const tk=edge?4:(lv>.68?0:lv>.44?1:lv>.18?2:lv>-.04?3:4);
+     px(x0+i,y0+j,tt[tk]);
+    }
+   }
+   // 덮개(플랩) + 아래 접촉 그림자 + 버클/스냅
+   ao(x0+1,y0+fl,pw-2,2,.5);
+   for(let j=0;j<fl;j++)for(let i=0;i<pw;i++){
+    const edge=(i===0||i===pw-1||j===0||j===fl-1);
+    const u=(i-(pw-1)/2)/Math.max(1,(pw-1)/2);
+    const tk=edge?(j===0?1:4):(u<-.25?1:u>.4?3:2);
+    px(x0+i,y0+j,TQ(shade(col,.06))[tk]);
+   }
+   px(x0+(pw>>1),y0+fl-2,'#d4b258');
+  };
+  // 곡선형 해부학 어깨 하네스 + 패드 + D링 + 흉부 버클
+  const sh=Math.max(5,Math.round(W*.18)),sw=Math.max(4,Math.round(W*.11)),bodyY=Math.round(H*.34),bodyH=H-bodyY-3;
+  for(let j=2;j<bodyY+4;j++){
+   const bend=Math.round(Math.sin((j-2)/Math.max(1,bodyY)*PI*.8)*2);
+   for(const side of [-1,1]){
+    const sx=side<0?(sh+bend):(W-sh-sw-bend);
+    for(let i=0;i<sw;i++)px(sx+i,j,t[i===0?1:i===sw-1?4:i===1?2:3]);
+   }
+  }
+  const dy=Math.round(H*.17);
+  F('#1a1c16',sh+1,dy,sw,2);F('#1a1c16',W-sh-sw-1,dy,sw,2);
+  px(sh+2,dy,'#9ea298');px(W-sh-sw,dy,'#9ea298');
+  // 흉부 스트랩 & 버클
+  ao(sh+sw,Math.round(H*.26)+2,W-(sh+sw)*2,1,.35);
+  F('#1c1e18',sh+sw,Math.round(H*.26),W-(sh+sw)*2,2);box(cx-2,Math.round(H*.24),4,4,'#32362c');px(cx-1,Math.round(H*.25),'#7a7e74');
+  // 3D 원통 음영 몸통 베이스 (평평한 판때기 제거)
+  const rigBody=(x0,y0,bw,bh,col,split)=>{
+   const tt=TQ(col);
+   for(let j=0;j<bh;j++){
+    const v=j/Math.max(1,bh-1),tap=j<4?(4-j):j>bh-3?1:0;
+    for(let i=tap;i<bw-tap;i++){
+     if(split&&Math.abs(x0+i-cx)<1)continue;
+     const u=(i-(bw-1)/2)/Math.max(1,(bw-1)/2),nx=u*.85,nz=Math.sqrt(Math.max(.12,1-nx*nx*.55));
+     const lum=nx*-.42+(v-.45)*-.4+nz*.72+(B4[(j&3)*4+(i&3)]/16-.5)*.13;
+     const edge=(i===tap||i===bw-1-tap||j===0||j===bh-1);
+     px(x0+i,y0+j,tt[edge?(j===0?1:4):(lum>.66?0:lum>.42?1:lum>.18?2:lum>-.04?3:4)]);
+    }
+   }
+  };
+  if(k==='rig1'){// 스캐브 조끼: 둥근 분할형 몸통 + 중앙 지퍼 + 입체 하단 주머니 2개 + 가슴 주머니
+   rigBody(4,bodyY-4,W-8,bodyH+4,c,1);
+   F('#1a1c18',cx-1,bodyY-4,2,bodyH+4);for(let j=bodyY-2;j<H-4;j+=3)px(cx-1,j,'#8a8e84');
+   pouch(6,bodyY+7,cx-8,Math.max(9,bodyH-10),shade(c,-.08),4);
+   pouch(cx+2,bodyY+7,cx-8,Math.max(9,bodyH-10),shade(c,-.08),4);
+   pouch(6,bodyY-1,cx-9,7,shade(c,-.04),3);return}
+  rigBody(3,bodyY,W-6,bodyH,c,k==='rig_1961');
+  if(k==='rig_br'){// 블랙록: 어드민 벨크로 + 4연 볼록 탄창 파우치 + 양측 유틸리티 파우치
+   ao(cx-10,bodyY+5,20,2,.45);box(cx-10,bodyY-3,20,8,shade(c,.08));F('#181a1c',cx-8,bodyY-1,16,3);F('#e2bb55',cx-3,bodyY,6,1);
+   for(let i=0;i<4;i++)pouch(8+i*8,bodyY+8,7,bodyH-10,shade(c,-.1),5);
+   pouch(2,bodyY+6,5,bodyH-8,shade(c,-.06),4);pouch(W-7,bodyY+6,5,bodyH-8,shade(c,-.06),4);return}
+  if(k==='rig_1961'){// LBT-1961A: 중앙 분할 버클 + 4연 볼록 더블 탄창 + 양측 라디오 파우치
+   F('#1a1c18',cx-1,bodyY,2,bodyH);box(cx-3,bodyY+5,6,4,'#2c302e');px(cx-1,bodyY+6,'#8a908c');
+   for(const mx_ of [9,16,cx+2,cx+9])pouch(mx_,bodyY+5,6,bodyH-8,shade(c,-.08),5);
+   pouch(2,bodyY+2,6,bodyH-4,shade(c,-.14),5);pouch(W-8,bodyY+2,6,bodyH-4,shade(c,-.14),5);return}
+  // 은행리그, 트라이톤, 아지무트: 볼록 3D 탄창 파우치 + 번지코드 + 허리벨트
   const np=W>=48?4:3,pad=W>=48?6:4,pw=Math.floor((W-pad*2-2)/np)-1;
-  for(let i=0;i<np;i++){const px0=pad+1+i*(pw+1),py0=bodyY+5,ph=Math.max(8,bodyH-8);
-   box(px0,py0,pw,ph,shade(c,-.13));F(t[1],px0+1,py0,pw-2,1);F(t[4],px0+1,py0+4,pw-2,1);px(px0+(pw>>1),py0+5,'#c9a54c');
-   F('#22241e',px0+2,py0-2,pw-4,2)}
-  if(k==='rig_azimut'){F('#24261e',3,bodyY+bodyH-4,W-6,3);box(cx-3,bodyY+bodyH-4,6,3,'#3e4236')}
+  for(let i=0;i<np;i++){
+   const px0=pad+1+i*(pw+1),py0=bodyY+4,ph=Math.max(9,bodyH-7);
+   pouch(px0,py0,pw,ph,shade(c,-.08),Math.max(4,Math.round(ph*.32)));
+   F('#1a1c18',px0+2,py0-2,pw-4,2);
+  }
+  if(k==='rig_azimut'){ao(3,bodyY+bodyH-5,W-6,1,.45);F('#24261e',3,bodyY+bodyH-4,W-6,3);box(cx-3,bodyY+bodyH-4,6,3,'#464a3e')}
   return}
  if(d.c==='nade'){if(k==='f1'){box(6,1,4,3,'#9a9e98');F('#c9a54c',10,2,3,2);F('#26281f',5,3,6,2);ell(8,10,5,5,'#4a5a32');for(let j=7;j<=13;j+=2)F(TQ('#4a5a32')[4],4,j,8,1);for(let i=5;i<=11;i+=3)F(TQ('#4a5a32')[4],i,6,1,8);px(6,7,'#7a8a58');return}
   if(k==='m67'){box(6,1,4,3,'#9a9e98');F('#e2bb55',10,2,3,2);F('#26281f',5,3,6,2);ell(8,10,5.2,5,'#3d4f2a');F('#e2bb55',4,10,8,1);px(6,7,'#6e8452');return}
@@ -1613,18 +1661,29 @@ function drawItem(x,k,d,W,H){const P=PNT(x),{F,px,box,ell,ln,poly,dots}=P;
   box(7,12,18,7,shade(c,-.24));F('#efe8cf',9,14,14,1);F(isEs||isGran?'#e2bb55':'#c8c4b0',9,16,10,1);
   if(isEs||isGran)F('#e2bb55',11,4,10,1);return}
  if(d.c==='case'){const c=d.col,t=TQ(c);
-  if(k==='c_wallet'){box(2,3,12,10,c);F(t[3],2,8,12,1);F(t[1],3,4,10,1);box(10,6,4,4,shade(c,-.2));px(12,8,BRS);for(let i=3;i<13;i+=2)px(i,11,t[4]);return}
-  if(k==='c_keytool'){box(3,5,10,9,c);F(t[0],4,5,8,1);F(t[4],3,13,10,1);ell(8,3,2.5,2.5,'#c9a54c');px(8,3,'#0b0c08');F('#c9a54c',5,8,6,1);px(6,10,'#e2bb55');px(9,10,'#9ab0c8');return}
-  if(k==='c_inject'){box(2,2,12,12,c);F(t[0],3,2,10,1);F(t[4],2,13,12,1);F('#1e2620',4,4,8,8);F('#6ee088',6,5,2,6);F('#c8f8d0',6,6,1,3);F('#e2bb55',9,5,2,6);F('#9a9e98',13,6,2,4);return}
-  if(k==='c_sicc'){box(2,3,W-4,H-5,c);F(t[0],3,3,W-6,1);F(t[4],2,H-3,W-4,1);for(let i=4;i<W-4;i+=2)px(i,4,'#5a5e54');box(6,7,W-12,4,'#1a1c18');F('#e2bb55',9,8,6,2);F('#c99a3c',W-4,6,2,4);return}
-  if(k==='c_val'){for(let j=4;j<30;j++){const w=j<8?8+(j-4):12;F(t[2],(16-w)/2|0,j,w,1);px((16-w)/2|0,j,t[1]);px(((16-w)/2|0)+w-1,j,t[3])}F(t[4],2,29,12,1);F('#26281f',6,2,4,3);for(let i=3;i<13;i+=2)px(i,10,'#c9a54c');F('#e2bb55',6,15,4,4);F('#8a6420',7,16,2,2);return}
-  box(2,3,W-4,H-5,c);F(t[4],2,H-3,W-4,1);F(t[0],3,3,W-6,1);
-  const lid=Math.min(8,(H/3)|0);F(t[3],3,3+lid,W-6,1);F(t[1],3,4+lid,W-6,1);
-  box(W/2-5,1,10,3,'#26281f');x.clearRect(W/2-3,2,6,1);
-  for(const lx_ of[5,W-9]){box(lx_,lid+1,4,4,'#9a9a8a');px(lx_+1,lid+2,'#c8cabf')}
-  if(k==='c_thicc'||k==='c_thiccw'){for(let i=12;i<W-12;i+=10)F(t[3],i,lid+5,2,H-lid-11);F(k==='c_thicc'?'#4fa0c0':'#e2bb55',5,H-8,W-10,2)}
+  if(k==='c_wallet'){box(2,3,12,10,c);F(t[0],3,3,10,1);F(t[3],2,8,12,2);F(t[4],2,12,12,1);box(10,6,4,4,shade(c,-.2));px(12,8,BRS);for(let i=3;i<13;i+=2)px(i,11,t[4]);return}
+  if(k==='c_keytool'){box(3,5,10,9,c);F(t[0],4,5,8,1);F(t[3],3,12,10,2);F(t[4],3,13,10,1);ell(8,3,2.5,2.5,'#c9a54c');px(8,3,'#0b0c08');F('#c9a54c',5,8,6,1);px(6,10,'#e2bb55');px(9,10,'#9ab0c8');return}
+  if(k==='c_inject'){box(2,2,12,12,c);F(t[0],3,2,10,1);F(t[3],2,11,12,2);F(t[4],2,13,12,1);F('#141a16',4,4,8,7);F('#6ee088',6,5,2,5);F('#c8f8d0',6,6,1,2);F('#e2bb55',9,5,2,5);F('#9a9e98',13,6,2,4);return}
+  if(k==='c_sicc'){box(2,3,W-4,H-5,c);F(t[0],3,3,W-6,1);F(t[3],2,H-5,W-4,2);F(t[4],2,H-3,W-4,1);for(let i=4;i<W-4;i+=2)px(i,4,'#5a5e54');box(6,7,W-12,4,'#1a1c18');F('#e2bb55',9,8,6,2);F('#c99a3c',W-4,6,2,4);return}
+  if(k==='c_val'){for(let j=4;j<30;j++){const w=j<8?8+(j-4):12;F(t[2],(16-w)/2|0,j,w,1);px((16-w)/2|0,j,t[1]);px(((16-w)/2|0)+w-1,j,t[3])}F(t[3],2,27,12,2);F(t[4],2,29,12,1);F('#26281f',6,2,4,3);for(let i=3;i<13;i+=2)px(i,10,'#c9a54c');F('#e2bb55',6,15,4,4);F('#8a6420',7,16,2,2);return}
+  // 2.5D 입체 하드케이스: 밝은 상단 덮개면 + 깊은 이음새 + 우측/하단 3px 입체 두께 + 리브 음영
+  const lid=Math.min(9,Math.max(5,(H*.28)|0));
+  box(2,3,W-4,H-5,c);
+  F(t[1],3,3,W-6,lid);F(t[0],3,3,W-6,2);
+  F(t[3],W-4,4,2,H-7);F(t[3],2,H-5,W-4,3);F(t[4],2,H-3,W-4,1);
+  // 덮개 개폐 이음새(오목 그림자 + 하단 하이라이트)
+  F(t[4],2,3+lid,W-4,2);F(t[1],3,5+lid,W-6,1);
+  // 상단 손잡이 + 아래 그림자
+  F('rgba(0,0,0,.35)',W/2-5,4,10,1);box(W/2-5,1,10,3,'#26281f');F('#4c5044',W/2-4,1,8,1);x.clearRect(W/2-3,2,6,1);
+  // 코너 범퍼(4모서리 입체 보호캡)
+  for(const[bx,by]of[[2,3],[W-5,3],[2,H-6],[W-5,H-6]]){F(t[4],bx,by,3,3);px(bx,by,t[2])}
+  // 금속 래치 + 아래 그림자
+  for(const lx_ of[6,W-10]){F('rgba(0,0,0,.4)',lx_,lid+5,4,1);box(lx_,lid+1,4,4,'#9a9e96');F('#dcded6',lx_+1,lid+1,2,1);F('#4c5048',lx_+1,lid+3,2,1)}
+  // 보강 리브 (밝은 좌측 + 어두운 우측으로 입체감)
+  if(W>=48){for(let i=12;i<W-12;i+=10){F(t[1],i,lid+7,1,H-lid-14);F(t[3],i+1,lid+7,1,H-lid-14)}}
+  if(k==='c_thicc'||k==='c_thiccw'){F(k==='c_thicc'?'#4fa0c0':'#e2bb55',6,H-8,W-12,2)}
   const cx=W/2|0,cy=(H/2|0)+3,ic=k==='c_ammo'?'#c99a3c':k==='c_mag'?'#55594c':k==='c_med'?'#c0392b':k==='c_money'?'#5aa040':k==='c_plate'?'#8a8a72':k==='c_wpn'||k==='c_thiccw'?'#6c7064':k==='c_junk'?'#c9a54c':k==='c_nade'?'#e2bb55':'#e2bb55';
-  if(k==='c_med'){F(ic,cx-1,cy-4,3,9);F(ic,cx-4,cy-1,9,3)}
+  if(k==='c_med'){F('rgba(0,0,0,.35)',cx-3,cy,9,3);F(ic,cx-1,cy-4,3,9);F(ic,cx-4,cy-1,9,3)}
   else if(k==='c_ammo'){for(let i=-1;i<=1;i++){F('#c99a3c',cx+i*4-1,cy-2,3,6);F('#e8c060',cx+i*4-1,cy-4,3,2);px(cx+i*4,cy-5,'#e8c060')}}
   else if(k==='c_mag'){for(let i=-1;i<=1;i++)F(ic,cx+i*4-1,cy-4,3,9)}
   else if(k==='c_money'){F(ic,cx-6,cy-3,12,6);ell(cx,cy,2,2,'#2f6a22',1)}
@@ -1633,7 +1692,7 @@ function drawItem(x,k,d,W,H){const P=PNT(x),{F,px,box,ell,ln,poly,dots}=P;
   else if(k==='c_wpn'||k==='c_thiccw'){F(ic,cx-14,cy-1,28,3);F(ic,cx-4,cy+2,3,4);F(ic,cx-14,cy-2,6,5)}
   else if(k==='c_junk'){F('#9a9a8a',cx-8,cy-2,5,5);F('#c9a54c',cx-1,cy-3,4,6);F('#b8332a',cx+5,cy-1,5,4)}
   else{F('#e2bb55',cx-5,cy-4,10,8);F('#3a2a1a',cx-1,cy-2,2,4)}
-  if(k==='c_item'){F('#4fa0c0',4,H-8,W-8,2)}if(k==='c_wpn'){for(let i=6;i<W-6;i+=8)px(i,H-6,'#55594c')}return}
+  if(k==='c_item'){F('#4fa0c0',6,H-8,W-12,2)}if(k==='c_wpn'){for(let i=6;i<W-6;i+=8)px(i,H-6,'#55594c')}return}
  if(d.c==='bag'){const c=d.col||'#5a6040',t=TQ(c),WEB='#2a2c24',BK='#181914';
   const B4=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
   const ch=(i,j)=>(((i*73856093)^(j*19349663))>>>0)%997/997;
@@ -1770,13 +1829,16 @@ function drawItem(x,k,d,W,H){const P=PNT(x),{F,px,box,ell,ln,poly,dots}=P;
   ao(7,top+19,2,22,.4);ao(W-9,top+19,2,22,.4);
   soft(2,top+18,7,24,shade(c,-.1),{r:3,bul:.5});soft(W-9,top+18,7,24,shade(c,-.1),{r:3,bul:.5});
   F(BK,2,top+25,7,2);F(BK,W-9,top+25,7,2);return}
- if(d.c==='sec'){const c=d.col,t=TQ(c);box(2,4,W-4,H-6,c);F(t[4],2,H-3,W-4,1);F(t[0],3,4,W-6,1);box(W/2-6,1,12,4,'#26281f');x.clearRect(W/2-4,2,8,2);
-  // 코너 범퍼 + 보강 리브 + 금속 래치
-  for(const[bx,by]of[[2,4],[W-6,4],[2,H-7],[W-6,H-7]])F('#1c1e1a',bx,by,4,4);
-  box(6,8,W-12,H-14,shade(c,-.1));for(let j=10;j<H-9;j+=4)F(t[3],8,j,W-16,1);
-  for(const[lx_,ly_]of[[4,8],[4,H-14],[W-7,8],[W-7,H-14]]){box(lx_,ly_,3,6,'#9a9a8a');px(lx_+1,ly_+2,'#dcdcd2')}
-  box(W/2-6,H/2-5,12,10,'#e2bb55');F('#8a6420',W/2-5,H/2+4,10,1);F('#fff2b0',W/2-5,H/2-4,10,1);
-  // 알파/베타/감마/카파 5×5 픽셀 문양
+ if(d.c==='sec'){const c=d.col,t=TQ(c);
+  // 2.5D 펠리컨 보안 컨테이너: 상단 밝은 면 + 우측/하단 3px 입체 두께 + 오목 패널 + 양각 리브 + 그림자
+  box(2,4,W-4,H-6,c);F(t[1],3,4,W-6,4);F(t[0],3,4,W-6,2);
+  F(t[3],W-4,5,2,H-8);F(t[3],2,H-5,W-4,3);F(t[4],2,H-3,W-4,1);
+  F('rgba(0,0,0,.35)',W/2-6,5,12,1);box(W/2-6,1,12,4,'#26281f');F('#4c5044',W/2-5,1,10,1);x.clearRect(W/2-4,2,8,2);
+  for(const[bx,by]of[[2,4],[W-6,4],[2,H-7],[W-6,H-7]]){F('#1c1e1a',bx,by,4,4);px(bx+1,by+1,'#4a4e46')}
+  box(6,8,W-12,H-15,shade(c,-.12));F(t[4],6,8,W-12,1);F(t[1],7,H-8,W-14,1);
+  for(let j=11;j<H-10;j+=4){F(t[1],8,j,W-16,1);F(t[3],8,j+1,W-16,1)}
+  for(const[lx_,ly_]of[[4,8],[4,H-15],[W-7,8],[W-7,H-15]]){F('rgba(0,0,0,.4)',lx_,ly_+6,3,1);box(lx_,ly_,3,6,'#9a9e96');px(lx_+1,ly_+1,'#eceee6');px(lx_+1,ly_+4,'#4a4e46')}
+  F('rgba(0,0,0,.45)',W/2-5,H/2+5,12,2);box(W/2-6,H/2-5,12,10,'#e2bb55');F('#8a6420',W/2-5,H/2+4,10,1);F('#fff2b0',W/2-5,H/2-4,10,1);
   const ox=(W/2|0)-2,oy=(H/2|0)-2,G_={sc_alpha:['01101','10010','10010','10010','01101'],sc_beta:['11100','10010','11100','10010','11100'],sc_gamma:['10001','10001','01010','00100','00100'],sc_kappa:['10010','10100','11000','10100','10010']}[k];
   if(G_)G_.forEach((r,j)=>{for(let i=0;i<5;i++)if(r[i]==='1')px(ox+i,oy+j,'#2a1c0a')});
   if(k==='sc_kappa'){F('#c0392b',7,H-10,W-14,2)}if(k==='sc_gamma'){F('#8bc34a',7,H-10,W-14,2)}return}
