@@ -3094,25 +3094,28 @@ function buildWorld(){
    b.roofC=rc;b.roofX=b.x*TS;b.roofY=b.y*TS-b.roofH;
   }
  }
- // 상층 바닥 오프스크린 베이크 (2F = R.bg2, 3F = R.bg3)
+ // 상층 바닥 오프스크린 지연 베이크 (실제 타일 bbox 크기로만 할당해 모바일 VRAM 대폭 절감)
  const bakeUpper=(Mz,texArr,zVal)=>{
   if(!Mz)return null;
-  let any=false;for(let i=0;i<W*H;i++)if(Mz[i]){any=true;break}
-  if(!any)return null;
-  const cu=mkC(W*TS,H*TS),gu=cu.getContext('2d');gu.imageSmoothingEnabled=false;
+  let xMin=W,yMin=H,xMax=-1,yMax=-1;
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(Mz[id(x,y)]){if(x<xMin)xMin=x;if(x>xMax)xMax=x;if(y<yMin)yMin=y;if(y>yMax)yMax=y}
+  if(xMax<xMin)return null;
+  const pad=2,bx0=Math.max(0,xMin-pad),by0=Math.max(0,yMin-pad),bx1=Math.min(W-1,xMax+pad),by1=Math.min(H-1,yMax+pad);
+  const ox_=bx0*TS,oy_=by0*TS,cw=(bx1-bx0+1)*TS,ch=(by1-by0+1)*TS;
+  const cu=mkC(cw,ch),gu=cu.getContext('2d');gu.imageSmoothingEnabled=false;
   gu.fillStyle='rgba(4,6,4,.44)';
-  for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(Mz[id(x,y)])gu.fillRect(x*TS+7,y*TS+9,TS,TS);
+  for(let y=by0;y<=by1;y++)for(let x=bx0;x<=bx1;x++)if(Mz[id(x,y)])gu.fillRect(x*TS-ox_+7,y*TS-oy_+9,TS,TS);
   const bmZ=R.bldMap&&R.bldMap[zVal];
-  for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+  for(let y=by0;y<=by1;y++)for(let x=bx0;x<=bx1;x++){
    const k=id(x,y);if(Mz[k]!==2)continue;
    const st=bmZ&&bmZ[k]?bStyleById[bmZ[k]]:null;
    const uTex=st==='lab'?TX.lab:st==='wood'?TX.floor:st==='office'?TX.office:texArr;
-   gu.drawImage(uTex[R.var[k]&1],x*TS,y*TS);
+   gu.drawImage(uTex[R.var[k]&1],x*TS-ox_,y*TS-oy_);
   }
   // 상층 실내 천장 조명 풀
   if(R.blds)for(const b of R.blds){
    if(b.fl<zVal+1)continue;
-   const cx_=(b.x+b.w*.5)*TS,cy_=(b.y+b.h*.5)*TS,lr=Math.min(b.w,b.h)*TS*.42;
+   const cx_=(b.x+b.w*.5)*TS-ox_,cy_=(b.y+b.h*.5)*TS-oy_,lr=Math.min(b.w,b.h)*TS*.42;
    const lg=gu.createRadialGradient(cx_,cy_,2,cx_,cy_,lr);
    lg.addColorStop(0,b.fStyle==='lab'?'rgba(175,235,250,.15)':'rgba(255,236,188,.11)');
    lg.addColorStop(1,'rgba(0,0,0,0)');
@@ -3120,7 +3123,7 @@ function buildWorld(){
   }
   for(const lk of R.links){
    if(lk.toZ!==zVal&&lk.fromZ!==zVal)continue;
-   const sx=lk.x*TS,sy=lk.y*TS,down=(lk.toZ===zVal);
+   const sx=lk.x*TS-ox_,sy=lk.y*TS-oy_,down=(lk.toZ===zVal);
    gu.fillStyle='#1a1b16';gu.fillRect(sx+1,sy+1,TS-2,TS*2-2);
    for(let i=0;i<7;i++){gu.fillStyle=i<2?'#48463c':i<5?'#34322a':'#22211c';gu.fillRect(sx+2,sy+3+i*4,TS-4,3)}
    gu.fillStyle='#8c7e58';gu.fillRect(sx+1,sy+1,1,TS*2-2);gu.fillRect(sx+TS-2,sy+1,1,TS*2-2);
@@ -3128,35 +3131,38 @@ function buildWorld(){
    if(down){gu.fillRect(sx+7,sy+TS+6,2,3);gu.fillRect(sx+6,sy+TS+8,4,1);gu.fillRect(sx+7,sy+TS+9,2,1)}
    else{gu.fillRect(sx+7,sy+5,2,1);gu.fillRect(sx+6,sy+6,4,1);gu.fillRect(sx+7,sy+7,2,3)}
   }
-  return cu;
+  return{c:cu,x:ox_,y:oy_};
  };
- R.bg2=bakeUpper(R.map2,TX.floor2,1);
- R.bg3=bakeUpper(R.map3,TX.floor3,2);
- // 지하(B1) 오프스크린 베이크 (R.bgB1)
- if(R.mapB1){
-  const MB=R.mapB1,cb=mkC(W*TS,H*TS),gb=cb.getContext('2d');gb.imageSmoothingEnabled=false;
-  gb.fillStyle='#090b0e';gb.fillRect(0,0,cb.width,cb.height);
-  for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+ R.bakeBg2=()=>bakeUpper(R.map2,TX.floor2,1);
+ R.bakeBg3=()=>bakeUpper(R.map3,TX.floor3,2);
+ R.bakeBgB1=()=>{
+  if(!R.mapB1)return null;
+  const MB=R.mapB1;let xMin=W,yMin=H,xMax=-1,yMax=-1;
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(MB[id(x,y)]){if(x<xMin)xMin=x;if(x>xMax)xMax=x;if(y<yMin)yMin=y;if(y>yMax)yMax=y}
+  if(xMax<xMin)return null;
+  const pad=2,bx0=Math.max(0,xMin-pad),by0=Math.max(0,yMin-pad),bx1=Math.min(W-1,xMax+pad),by1=Math.min(H-1,yMax+pad);
+  const ox_=bx0*TS,oy_=by0*TS,cw=(bx1-bx0+1)*TS,ch=(by1-by0+1)*TS;
+  const cb=mkC(cw,ch),gb=cb.getContext('2d');gb.imageSmoothingEnabled=false;
+  gb.fillStyle='#090b0e';gb.fillRect(0,0,cw,ch);
+  for(let y=by0;y<=by1;y++)for(let x=bx0;x<=bx1;x++){
    const k=id(x,y),v=MB[k];if(v===0||v===1)continue;
-   gb.drawImage((v===3?TX.roadB1:TX.floorB1)[R.var[k]&1],x*TS,y*TS);
+   gb.drawImage((v===3?TX.roadB1:TX.floorB1)[R.var[k]&1],x*TS-ox_,y*TS-oy_);
   }
-  // 지하 차선 & 비상등 풀
   gb.strokeStyle='rgba(190,165,65,.32)';gb.lineWidth=1.5;gb.setLineDash([7,7]);
-  gb.beginPath();gb.moveTo(76*TS,26*TS);gb.lineTo(76*TS,128*TS);gb.stroke();gb.setLineDash([]);
+  gb.beginPath();gb.moveTo(76*TS-ox_,26*TS-oy_);gb.lineTo(76*TS-ox_,128*TS-oy_);gb.stroke();gb.setLineDash([]);
   for(let y=32;y<=124;y+=16){
-   const lx_=76*TS,ly_=y*TS,rg=gb.createRadialGradient(lx_,ly_,2,lx_,ly_,46);
+   const lx_=76*TS-ox_,ly_=y*TS-oy_,rg=gb.createRadialGradient(lx_,ly_,2,lx_,ly_,46);
    rg.addColorStop(0,'rgba(240,196,95,.18)');rg.addColorStop(1,'rgba(240,196,95,0)');
    gb.fillStyle=rg;gb.beginPath();gb.arc(lx_,ly_,46,0,PI*2);gb.fill();
   }
-  // 지하 계단/램프 출구 자연광 그라데이션
   for(const lk of R.links){
    if(lk.fromZ!==-1)continue;
-   const sx=lk.x*TS+8,sy=lk.y*TS+12,rg=gb.createRadialGradient(sx,sy,4,sx,sy,44);
+   const sx=lk.x*TS+8-ox_,sy=lk.y*TS+12-oy_,rg=gb.createRadialGradient(sx,sy,4,sx,sy,44);
    rg.addColorStop(0,'rgba(160,210,240,.28)');rg.addColorStop(1,'rgba(160,210,240,0)');
    gb.fillStyle=rg;gb.beginPath();gb.arc(sx,sy,44,0,PI*2);gb.fill();
   }
-  R.bgB1=cb;
- }
+  return{c:cb,x:ox_,y:oy_};
+ };
  R.bg=c;buildGeo(R)}
 function drawLink25D(lk,ox,oy,forZ){
  const sx=lk.x*TS+ox,sy=lk.y*TS+oy;
@@ -4200,9 +4206,10 @@ function render(){
  }
  const bucketByRow=list=>{const mp=new Map();list.sort((a,b)=>a.y-b.y);for(const it of list){const ty=it.y/T|0;if(ty<y0-1||ty>yEnd)continue;let a=mp.get(ty);if(!a){a=[];mp.set(ty,a)}a.push(it.fn)}return mp};
 
- if(pz<0&&R.bgB1&&R.mapB1){
+ if(pz<0&&R.mapB1){
+  if(!R.bgB1&&R.bakeBgB1)R.bgB1=R.bakeBgB1();
   // ===== 지하(B1) 전용 렌더링 =====
-  blitClip(R.bgB1,ox,oy);
+  if(R.bgB1)blitClip(R.bgB1.c,ox+R.bgB1.x,oy+R.bgB1.y);
   // 지하 비상등(경광등) 펄스 조명 풀 (로드롤러 램프 · 탱크로리 · 3계단)
   {const pulse=.14+.09*Math.sin(R.time*3.2);for(const[bx_,by_,col]of[[74*TS,25*TS,'240,145,45'],[52*TS,76*TS,'225,65,55'],[47*TS,48*TS,'240,165,60'],[53*TS,108*TS,'240,165,60'],[91*TS,104*TS,'240,165,60']]){const gx_=bx_+ox,gy_=by_+oy;if(gx_<-60||gy_<-60||gx_>LW+60||gy_>LH+60)continue;const lg=lx.createRadialGradient(gx_,gy_,2,gx_,gy_,44);lg.addColorStop(0,`rgba(${col},${pulse})`);lg.addColorStop(1,`rgba(${col},0)`);lx.fillStyle=lg;lx.beginPath();lx.arc(gx_,gy_,44,0,PI*2);lx.fill()}}
   if(R.links)for(const lk of R.links)if(lk.fromZ===-1||lk.toZ===-1)drawLink25D(lk,ox,oy,-1);
@@ -4277,9 +4284,10 @@ function render(){
   blitClip(R.outerRoof,ox,oy);
   // 2F 레이어 (pz >= 1이면 전체 렌더, pz === 0이면 창문 너머 보이는 2F 엔티티만)
   const rows1=bucketByRow(entsByZ[1]);
-  if(pz>=1&&R.bg2&&R.map2){
+  if(pz>=1&&R.map2){
+   if(!R.bg2&&R.bakeBg2)R.bg2=R.bakeBg2();
    lx.fillStyle='rgba(8,10,14,.26)';lx.fillRect(0,0,LW,LH);
-   blitClip(R.bg2,ox,oy-ZOFF);
+   if(R.bg2)blitClip(R.bg2.c,ox+R.bg2.x,oy+R.bg2.y-ZOFF);
    for(const b of R.blood){if((b.z||0)!==1)continue;const bx=X(b.x),by=Y(b.y)-ZOFF;if(bx<-2||by<-2||bx>LW||by>LH)continue;lx.fillStyle=b.c;lx.fillRect(bx,by,b.s,b.s)}
    for(const c of R.cas){if((c.z||0)!==1)continue;const cx=X(c.x),cy=Y(c.y)-ZOFF;if(cx<0||cy<0||cx>LW||cy>LH)continue;lx.fillStyle=c.sh?'#b8332a':'#d8a840';lx.fillRect(cx,cy,c.t<.35?1:2,1)}
    const M2=R.map2;
@@ -4295,9 +4303,10 @@ function render(){
   }
   // 3F 레이어 (Capital Insight 3F)
   const rows2=bucketByRow(entsByZ[2]);
-  if(pz>=2&&R.bg3&&R.map3){
+  if(pz>=2&&R.map3){
+   if(!R.bg3&&R.bakeBg3)R.bg3=R.bakeBg3();
    lx.fillStyle='rgba(8,10,14,.24)';lx.fillRect(0,0,LW,LH);
-   blitClip(R.bg3,ox,oy-ZOFF*2);
+   if(R.bg3)blitClip(R.bg3.c,ox+R.bg3.x,oy+R.bg3.y-ZOFF*2);
    for(const b of R.blood){if((b.z||0)!==2)continue;const bx=X(b.x),by=Y(b.y)-ZOFF*2;if(bx<-2||by<-2||bx>LW||by>LH)continue;lx.fillStyle=b.c;lx.fillRect(bx,by,b.s,b.s)}
    for(const c of R.cas){if((c.z||0)!==2)continue;const cx=X(c.x),cy=Y(c.y)-ZOFF*2;if(cx<0||cy<0||cx>LW||cy>LH)continue;lx.fillStyle=c.sh?'#b8332a':'#d8a840';lx.fillRect(cx,cy,c.t<.35?1:2,1)}
    const M3=R.map3;
