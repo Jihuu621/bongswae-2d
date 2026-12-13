@@ -1273,7 +1273,8 @@ class RaidRoom {
       const q = this.randWalk(rp.x / T | 0, rp.y / T | 0, 4, 0);
       if (q) R.enemies.push(this.mkEnemy('raider', q.x, q.y));
     }
-    if (cfg.easy && Math.random() < .35) {
+    // 그라운드 제로 보스 '콜론타이' 비활성화 (사용자 요청)
+    if (false && cfg.easy && Math.random() < .35) {
       const bz = Math.random() < .5 ? 1 : 0;
       const bp = this.randWalkZ(94, 102, 10, 400, bz) || this.randWalkZ(52, 144, 10, 400, bz);
       if (bp) {

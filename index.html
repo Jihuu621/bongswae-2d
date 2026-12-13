@@ -2017,7 +2017,7 @@ const cv=$('#cv'),lx=cv.getContext('2d'),ui=$('#ui'),ux=ui.getContext('2d'),fog=
 let DPR=1,PX=3,LW=0,LH=0,VW=1,VH=1,VX=0,VY=0;const VA=16/9;
 function resize(){DPR=Math.min(2,devicePixelRatio||1);const A=innerWidth>=innerHeight?VA:1/VA;VW=Math.round(Math.min(innerWidth,innerHeight*A));VH=Math.round(VW/A);VX=Math.round((innerWidth-VW)/2);VY=Math.round((innerHeight-VH)/2);
  const lb=$('#lb');lb.style.left=VX+'px';lb.style.top=VY+'px';lb.style.width=VW+'px';lb.style.height=VH+'px';cv.style.left=VX+'px';cv.style.top=VY+'px';ui.style.left=VX+'px';ui.style.top=VY+'px';
- PX=Math.max(1,Math.round(Math.max(VW,VH)*DPR/760));LW=Math.ceil(VW*DPR/PX)+3;LH=Math.ceil(VH*DPR/PX)+3;
+ PX=Math.max(1,Math.round(Math.max(VW,VH)*DPR/(touchMode?520:760)));LW=Math.ceil(VW*DPR/PX)+3;LH=Math.ceil(VH*DPR/PX)+3;
  cv.width=fog.width=LW;cv.height=fog.height=LH;cv.style.width=LW*PX/DPR+'px';cv.style.height=LH*PX/DPR+'px';ui.width=Math.round(VW*DPR);ui.height=Math.round(VH*DPR);ui.style.width=VW+'px';ui.style.height=VH+'px';
  lx.imageSmoothingEnabled=false;if(state==='hideout'){const cw=CS()+'|'+(innerWidth<700)+'|'+(innerWidth<760);if(cw!==resize._cw){resize._cw=cw;clearTimeout(resize._t);resize._t=setTimeout(refresh,120)}}}
 addEventListener('resize',resize);
@@ -2046,14 +2046,23 @@ const TX={grass:[0,1,2,3].map(v=>tex(16,16,P_=>{P_('#3a4a28',0,0,16,16);noise(P_
 const CANOPY=(()=>{const c=mkC(30,30),x=c.getContext('2d');for(let y=0;y<30;y++)for(let i=0;i<30;i++){const d=hyp(i-14.5,y-14.5);if(d<13.5){x.fillStyle=d<6&&sr()<.5?'#3e5c2c':sr()<.15?'#1e2e16':i+y<24&&sr()<.35?'#3a5428':'#2a3e1e';x.fillRect(i,y,1,1)}}outline(c,'#10170b');return c})();
 const CANOPY_D=(()=>{const c=mkC(30,30),x=c.getContext('2d');x.drawImage(CANOPY,0,0);const id=x.getImageData(0,0,30,30);for(let y=0;y<30;y++)for(let i=0;i<30;i++)if((i+y)&1)id.data[(y*30+i)*4+3]=0;x.putImageData(id,0,0);return c})();
 const DITHER_C=[1,2,3].map(lvl=>{const c=mkC(4,4),x=c.getContext('2d'),B=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5],thr=lvl===1?12:lvl===2?8:4;x.fillStyle='#fff';for(let y=0;y<4;y++)for(let i=0;i<4;i++)if(B[y*4+i]<thr)x.fillRect(i,y,1,1);return c});
-let ROOF_SCR=null,ROOF_SX=null;
+let ROOF_SCR=null,ROOF_SX=null,DITHER_PAT=null;
+function blitClip(src,ox,oy){
+ if(!src)return;
+ const sx=Math.max(0,-ox),sy=Math.max(0,-oy);
+ const ex=Math.min(src.width,LW-ox),ey=Math.min(src.height,LH-oy);
+ const sw=ex-sx,sh=ey-sy;if(sw<=0||sh<=0)return;
+ lx.drawImage(src,sx,sy,sw,sh,ox+sx,oy+sy,sw,sh);
+}
 function drawDithered(src,dx,dy,lvl){
- if(lvl<=0){lx.drawImage(src,dx,dy);return}
+ if(lvl<=0){blitClip(src,dx,dy);return}
  if(lvl>=4)return;
- if(!ROOF_SCR||ROOF_SCR.width<src.width||ROOF_SCR.height<src.height){ROOF_SCR=mkC(Math.max(src.width,ROOF_SCR?ROOF_SCR.width:256),Math.max(src.height,ROOF_SCR?ROOF_SCR.height:256));ROOF_SX=ROOF_SCR.getContext('2d');ROOF_SX.imageSmoothingEnabled=false}
- const sx=ROOF_SX;sx.globalCompositeOperation='source-over';sx.clearRect(0,0,src.width,src.height);sx.drawImage(src,0,0);
- sx.globalCompositeOperation='destination-in';sx.fillStyle=sx.createPattern(DITHER_C[lvl-1],'repeat');sx.fillRect(0,0,src.width,src.height);
- sx.globalCompositeOperation='source-over';lx.drawImage(ROOF_SCR,0,0,src.width,src.height,dx,dy,src.width,src.height);
+ const sx0=Math.max(0,-dx),sy0=Math.max(0,-dy),sw=Math.min(src.width,LW-dx)-sx0,sh=Math.min(src.height,LH-dy)-sy0;
+ if(sw<=0||sh<=0)return;
+ if(!ROOF_SCR||ROOF_SCR.width<sw||ROOF_SCR.height<sh){ROOF_SCR=mkC(Math.max(sw,ROOF_SCR?ROOF_SCR.width:256),Math.max(sh,ROOF_SCR?ROOF_SCR.height:256));ROOF_SX=ROOF_SCR.getContext('2d');ROOF_SX.imageSmoothingEnabled=false;DITHER_PAT=DITHER_C.map(c=>ROOF_SX.createPattern(c,'repeat'))}
+ const sx=ROOF_SX;sx.globalCompositeOperation='source-over';sx.clearRect(0,0,sw,sh);sx.drawImage(src,sx0,sy0,sw,sh,0,0,sw,sh);
+ sx.globalCompositeOperation='destination-in';sx.fillStyle=DITHER_PAT[lvl-1];sx.fillRect(0,0,sw,sh);
+ sx.globalCompositeOperation='source-over';lx.drawImage(ROOF_SCR,0,0,sw,sh,dx+sx0,dy+sy0,sw,sh);
 }
 // 캐릭터 스프라이트
 const SPR={};const WSP=new Map();function whiteOf(c){let w=WSP.get(c);if(w)return w;w=mkC(c.width,c.height);const x=w.getContext('2d');x.drawImage(c,0,0);x.globalCompositeOperation='source-in';x.fillStyle='#fff';x.fillRect(0,0,w.width,w.height);WSP.set(c,w);return w}
@@ -2382,7 +2391,7 @@ function genMap(){const W=84,H=84,m=new Uint8Array(W*H);R.W=W;R.H=H;R.map=m;cons
  for(let i=0;i<18;i++){const r=pick(R.rooms);const x=r.x+ri(0,r.w-1),y=r.y+ri(0,r.h-1);if(m[id(x,y)]===2&&!used.has(x+','+y)){used.add(x+','+y);const g=G(8,8,'cont');fill(g,Math.random()<.5?LT.crate:LT.duffle,1);R.conts.push({x:(x+rnd(.2,.8))*T,y:(y+rnd(.2,.8))*T,type:'pile',name:'바닥',grid:g,searched:true,t:0})}}
  placeDoors(m,W,H,used);
  R.var=new Uint8Array(W*H);for(let i=0;i<W*H;i++)R.var[i]=Math.random()*256|0}
-const MAPCFG={gz:{n:'그라운드 제로',d:'도심 · 다층(B1~3F) · 25분 · 탈출 6곳 · 보스 출현',scav:9,raider:0,pmc:[2],limit:25*60,easy:1},ruin:{n:'폐허 도시',d:'무작위 지형 · 레이더 출몰 · 18분',scav:11,raider:1,pmc:[2,2],limit:18*60,easy:0}};
+const MAPCFG={gz:{n:'그라운드 제로',d:'도심 · 다층(B1~3F) · 25분 · 탈출 6곳',scav:9,raider:0,pmc:[2],limit:25*60,easy:1},ruin:{n:'폐허 도시',d:'무작위 지형 · 레이더 출몰 · 18분',scav:11,raider:1,pmc:[2,2],limit:18*60,easy:0}};
 function genGZ(){const S=2,W=70*S,H=92*S,m=new Uint8Array(W*H).fill(6);R.W=W;R.H=H;R.map=m;R.rooms=[];const id=(x,y)=>y*W+x;
  const M2=new Uint8Array(W*H),M3=new Uint8Array(W*H),MB=new Uint8Array(W*H);
  const BM0=new Uint8Array(W*H),BM1=new Uint8Array(W*H),BM2=new Uint8Array(W*H);
@@ -3501,8 +3510,8 @@ function startRaid(scav){
  }
  for(let si=0;si<(R.cfg.pmc||[]).length;si++){const sp_=randWalk(null,null,0,1500);if(!sp_)continue;const pc=PMC_BODY[si%PMC_BODY.length];for(let m=0;m<R.cfg.pmc[si];m++){const q=randWalk(sp_.x/T|0,sp_.y/T|0,3,0)||sp_;R.enemies.push(mkEnemy('pmc',q.x,q.y,'sq'+si,{body:pc[0],glove:pc[1],band:pc[2]}))}}
  const rp=R.cfg.raider&&randWalk(null,null,0,1500);if(rp)for(let i=0;i<ri(1,2);i++){const q=randWalk(rp.x/T|0,rp.y/T|0,4,0);if(q)R.enemies.push(mkEnemy('raider',q.x,q.y))}
- // 그라운드 제로 보스 '콜론타이' + 경호원 1명 (35% 출현, 엠파이어/캐피털 구역)
- if(R.cfg.easy&&!R.mp&&Math.random()<.35){
+ // 그라운드 제로 보스 '콜론타이' 비활성화 (사용자 요청)
+ if(false&&R.cfg.easy&&!R.mp&&Math.random()<.35){
   const bz=Math.random()<.5?1:0,bp=randWalkZ(94,102,10,400,bz)||randWalkZ(52,144,10,400,bz);
   if(bp){R.enemies.push(mkEnemy('boss',bp.x,bp.y,'boss',null,bp.z||0));const bg=randWalkZ(bp.x/T|0,bp.y/T|0,4,0,bp.z||0);if(bg)R.enemies.push(mkEnemy('raider',bg.x,bg.y,'boss',null,bg.z||0))}
  }
@@ -3721,9 +3730,9 @@ function castRay(x,y,a,max,z){
  for(let d=0;d<max;d+=6)if(opqZ(x+c*d,y+s*d,zz))return d+4;return max;
 }
 function visPoly(ox,oy,a0,a1,maxR,z,full){
- const angs=[],span=full?PI*2:(a1-a0),nUni=full?64:Math.max(36,Math.ceil(span/.045));
+ const angs=[],span=full?PI*2:(a1-a0),nUni=touchMode?(full?36:44):(full?64:Math.max(36,Math.ceil(span/.045)));
  for(let i=0;i<=nUni;i++)angs.push(a0+span*i/nUni);
- const gc=R&&R.geoC;
+ const gc=!touchMode&&R&&R.geoC;
  if(gc){
   const zz=z||0,gr=(gc.layers&&gc.layers[zz])||(zz?gc.g1:gc.g0);
   if(gr){
@@ -3733,7 +3742,7 @@ function visPoly(ox,oy,a0,a1,maxR,z,full){
    const seenV=new Set(),r2=maxR*maxR;
    const addV=(vx,vy)=>{
     const dx=vx-ox,dy=vy-oy;if(dx*dx+dy*dy>r2)return;
-    const k=(vx|0)+','+(vy|0);if(seenV.has(k))return;seenV.add(k);
+    const k=((vx|0)*65536)+(vy|0);if(seenV.has(k))return;seenV.add(k);
     let a=Math.atan2(dy,dx);
     if(full){a=((a-a0)%(PI*2)+PI*2)%(PI*2)+a0;angs.push(a-.0007,a,a+.0007)}
     else{
@@ -3796,7 +3805,7 @@ cv.addEventListener('contextmenu',e=>e.preventDefault());
 function cycleW(){const L=['primary','primary2','secondary'].filter(x=>S.eq[x]);if(L.length<2)return;swapTo(L[(L.indexOf(P.wi)+1)%L.length])}
 function swapTo(sl){if(!S.eq[sl]||P.wi===sl)return;P.wi=sl;P.rel=0;P.cool=.4}
 const SR=60;let fireId=null;
-function setTouch(on){touchMode=on;document.body.classList.toggle('touch',on);if(state==='raid')$('#touch').classList.toggle('hide',!on);placeIdle()}
+function setTouch(on){const ch=touchMode!==on;touchMode=on;document.body.classList.toggle('touch',on);if(state==='raid')$('#touch').classList.toggle('hide',!on);if(ch&&state==='raid')resize();placeIdle()}
 function placeIdle(){const l=$('#idL'),r=$('#idR'),pt=innerHeight>innerWidth,dx=pt?innerWidth*.25:Math.max(110,innerWidth*.16),y=innerHeight-(pt?115:110);l.style.left=dx+'px';l.style.top=y+'px';r.style.left=innerWidth-dx+'px';r.style.top=y+'px'}
 addEventListener('resize',placeIdle);
 function stkDraw(S_){const st=$(S_===TL?'#stkL':'#stkR'),idl=$(S_===TL?'#idL':'#idR');if(S_.id===null){st.style.display='none';idl.style.display='block';st.className='stk';return}
@@ -4193,7 +4202,7 @@ function render(){
 
  if(pz<0&&R.bgB1&&R.mapB1){
   // ===== 지하(B1) 전용 렌더링 =====
-  lx.drawImage(R.bgB1,ox,oy);
+  blitClip(R.bgB1,ox,oy);
   // 지하 비상등(경광등) 펄스 조명 풀 (로드롤러 램프 · 탱크로리 · 3계단)
   {const pulse=.14+.09*Math.sin(R.time*3.2);for(const[bx_,by_,col]of[[74*TS,25*TS,'240,145,45'],[52*TS,76*TS,'225,65,55'],[47*TS,48*TS,'240,165,60'],[53*TS,108*TS,'240,165,60'],[91*TS,104*TS,'240,165,60']]){const gx_=bx_+ox,gy_=by_+oy;if(gx_<-60||gy_<-60||gx_>LW+60||gy_>LH+60)continue;const lg=lx.createRadialGradient(gx_,gy_,2,gx_,gy_,44);lg.addColorStop(0,`rgba(${col},${pulse})`);lg.addColorStop(1,`rgba(${col},0)`);lx.fillStyle=lg;lx.beginPath();lx.arc(gx_,gy_,44,0,PI*2);lx.fill()}}
   if(R.links)for(const lk of R.links)if(lk.fromZ===-1||lk.toZ===-1)drawLink25D(lk,ox,oy,-1);
@@ -4225,7 +4234,7 @@ function render(){
   }
  }else{
   // ===== 지상(1F / 2F / 3F) 2.5D 렌더링 =====
-  if(R.bg)lx.drawImage(R.bg,ox,oy);
+  blitClip(R.bg,ox,oy);
   if(R.links)for(const lk of R.links)if(lk.fromZ===0||lk.toZ===0)drawLink25D(lk,ox,oy,0);
   for(const b of R.blood){if((b.z||0)!==0)continue;const bx=X(b.x),by=Y(b.y);if(bx<-2||by<-2||bx>LW||by>LH)continue;lx.fillStyle=b.c;lx.fillRect(bx,by,b.s,b.s)}
   for(const c of R.cas){if((c.z||0)!==0)continue;const cx=X(c.x),cy=Y(c.y);if(cx<0||cy<0||cx>LW||cy>LH)continue;lx.fillStyle=c.sh?'#b8332a':'#d8a840';lx.fillRect(cx,cy,c.t<.35?1:2,1)}
@@ -4265,12 +4274,12 @@ function render(){
     drawDithered(b.roofC,rx,ry,lvl);
    }
   }
-  if(R.outerRoof)lx.drawImage(R.outerRoof,ox,oy);
+  blitClip(R.outerRoof,ox,oy);
   // 2F 레이어 (pz >= 1이면 전체 렌더, pz === 0이면 창문 너머 보이는 2F 엔티티만)
   const rows1=bucketByRow(entsByZ[1]);
   if(pz>=1&&R.bg2&&R.map2){
    lx.fillStyle='rgba(8,10,14,.26)';lx.fillRect(0,0,LW,LH);
-   lx.drawImage(R.bg2,ox,oy-ZOFF);
+   blitClip(R.bg2,ox,oy-ZOFF);
    for(const b of R.blood){if((b.z||0)!==1)continue;const bx=X(b.x),by=Y(b.y)-ZOFF;if(bx<-2||by<-2||bx>LW||by>LH)continue;lx.fillStyle=b.c;lx.fillRect(bx,by,b.s,b.s)}
    for(const c of R.cas){if((c.z||0)!==1)continue;const cx=X(c.x),cy=Y(c.y)-ZOFF;if(cx<0||cy<0||cx>LW||cy>LH)continue;lx.fillStyle=c.sh?'#b8332a':'#d8a840';lx.fillRect(cx,cy,c.t<.35?1:2,1)}
    const M2=R.map2;
@@ -4288,7 +4297,7 @@ function render(){
   const rows2=bucketByRow(entsByZ[2]);
   if(pz>=2&&R.bg3&&R.map3){
    lx.fillStyle='rgba(8,10,14,.24)';lx.fillRect(0,0,LW,LH);
-   lx.drawImage(R.bg3,ox,oy-ZOFF*2);
+   blitClip(R.bg3,ox,oy-ZOFF*2);
    for(const b of R.blood){if((b.z||0)!==2)continue;const bx=X(b.x),by=Y(b.y)-ZOFF*2;if(bx<-2||by<-2||bx>LW||by>LH)continue;lx.fillStyle=b.c;lx.fillRect(bx,by,b.s,b.s)}
    for(const c of R.cas){if((c.z||0)!==2)continue;const cx=X(c.x),cy=Y(c.y)-ZOFF*2;if(cx<0||cy<0||cx>LW||cy>LH)continue;lx.fillStyle=c.sh?'#b8332a':'#d8a840';lx.fillRect(cx,cy,c.t<.35?1:2,1)}
    const M3=R.map3;
@@ -4336,7 +4345,7 @@ function render(){
  const cutVis=(pts,max,al,cone)=>{
   const rg=fx.createRadialGradient(px_,py_,0,px_,py_,max*K);
   rg.addColorStop(0,`rgba(0,0,0,${al})`);rg.addColorStop(.8,`rgba(0,0,0,${al})`);rg.addColorStop(1,'rgba(0,0,0,0)');
-  fx.fillStyle=rg;fx.shadowColor=`rgba(0,0,0,${al})`;fx.shadowBlur=4;
+  fx.fillStyle=rg;if(!touchMode){fx.shadowColor=`rgba(0,0,0,${al})`;fx.shadowBlur=4}else fx.shadowBlur=0;
   fx.beginPath();
   if(cone)fx.moveTo(px_,py_);
   for(let i=0;i<pts.length;i++){const[qx,qy]=fPt(pts[i][0],pts[i][1],max);if(!cone&&i===0)fx.moveTo(qx,qy);else fx.lineTo(qx,qy)}
