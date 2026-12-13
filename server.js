@@ -153,12 +153,71 @@ const DB = {
   mosin: { n: '모신나강 소총', c: 'wpn', cal: '7.62R', mag: 5, rpm: 45, auto: 0, spr: .5, rl: 3.6, vel: 2100, int: 1, ms: ['muzzle', 'sight'] },
   sv98: { n: 'SV-98 볼트액션 저격소총', c: 'wpn', cal: '7.62R', mag: 10, rpm: 48, auto: 0, spr: .35, rl: 3, vel: 2200, fam: 'sv98', std: 'm_sv98', ms: ['muzzle', 'sight'] },
   svd: { n: 'SVD 저격소총', c: 'wpn', cal: '7.62R', mag: 10, rpm: 220, auto: 0, spr: .8, rl: 2.8, vel: 2100, fam: 'svd', std: 'm_svd', ext: 'm_svdx', ms: ['muzzle', 'sight', 'tac', 'stock'] },
+  vss: { n: 'VSS 빈토레즈 소음 저격소총', c: 'wpn', cal: '9x39', mag: 10, rpm: 900, auto: 1, spr: 1.6, rl: 2.3, vel: 1150, sup: 1, fam: 'vss', std: 'm_vss', ext: 'm_vss20', ms: ['sight', 'grip', 'tac'] },
+  mp7: { n: 'HK MP7A1 기관단총', c: 'wpn', cal: '4.6', mag: 20, rpm: 950, auto: 1, spr: 2.4, rl: 2.1, vel: 1450, fam: 'mp7', std: 'm_mp7', ext: 'm_mp7x', ms: ['muzzle', 'sight', 'tac'] },
+  sks: { n: 'OP-SKS 반자동 카빈', c: 'wpn', cal: '7.62x39', mag: 20, rpm: 360, auto: 0, spr: 1.5, rl: 2.6, vel: 1750, fam: 'sks', std: 'm_sks20', ms: ['muzzle', 'sight', 'tac'] },
+  vector: { n: 'KRISS Vector .45 기관단총', c: 'wpn', cal: '.45', mag: 13, rpm: 1100, auto: 1, spr: 2.1, rl: 2.0, vel: 1150, fam: 'vec', std: 'm_vec', ext: 'm_vec30', ms: ['muzzle', 'sight', 'grip', 'tac', 'stock'] },
+  mk47: { n: 'CMMG Mk47 뮤턴트', c: 'wpn', cal: '7.62x39', mag: 30, rpm: 650, auto: 1, spr: 1.8, rl: 2.5, vel: 1780, fam: 'mk47', std: 'm_mk47', ms: ['muzzle', 'sight', 'grip', 'tac', 'stock'] },
+  sr25: { n: 'Knight SR-25 지정사수소총', c: 'wpn', cal: '7.62x51', mag: 20, rpm: 300, auto: 0, spr: .95, rl: 2.6, vel: 2050, fam: 'sr25', std: 'm_sr25', ms: ['muzzle', 'sight', 'grip', 'tac', 'stock'] },
+  p90: { n: 'FN P90 기관단총', c: 'wpn', cal: '5.7', mag: 50, rpm: 900, auto: 1, spr: 2.2, rl: 2.5, vel: 1500, fam: 'p90', std: 'm_p90', ms: ['muzzle', 'sight', 'tac'] },
+  fn57: { n: 'FN Five-seveN 권총', c: 'wpn', cal: '5.7', mag: 20, rpm: 520, auto: 0, spr: 2.1, rl: 1.6, vel: 1400, fam: 'fn57', std: 'm_fn57', ms: ['muzzle', 'sight', 'tac'], sl: ['dot', 'holo', 'dot2', 'kobra'] },
+  dvl: { n: 'DVL-10 소음 저격소총', c: 'wpn', cal: '7.62x51', mag: 10, rpm: 55, auto: 0, spr: .25, rl: 2.9, vel: 2250, sup: 1, fam: 'dvl', std: 'm_dvl', ms: ['sight', 'tac'] },
+  hk416: { n: 'HK416A5 돌격소총', c: 'wpn', cal: '5.56', mag: 30, rpm: 850, auto: 1, spr: 1.7, rl: 2.3, vel: 1860, fam: 'm4', std: 'm_m4', ext: 'm_m4x', ms: ['muzzle', 'sight', 'grip', 'tac', 'stock'] },
+  asval: { n: 'AS VAL 특수소총', c: 'wpn', cal: '9x39', mag: 20, rpm: 900, auto: 1, spr: 1.8, rl: 2.2, vel: 1150, sup: 1, fam: 'vss', std: 'm_vss20', ext: 'm_vss20', ms: ['sight', 'grip', 'tac'] },
+  scarh: { n: 'FN SCAR-H 전투소총', c: 'wpn', cal: '7.62x51', mag: 20, rpm: 625, auto: 1, spr: 1.3, rl: 2.6, vel: 1980, fam: 'scarh', std: 'm_scarh', ms: ['muzzle', 'sight', 'grip', 'tac', 'stock'] },
+  mp155: { n: 'MP-155 울티마 산탄총', c: 'wpn', cal: '12g', mag: 8, rpm: 280, auto: 0, spr: 4.8, rl: 2.7, vel: 980, pel: 8, int: 1, ms: ['muzzle', 'sight', 'tac'], sl: ['dot', 'holo', 'dot2', 'kobra'] },
+  akm: { n: 'AKM 7.62 돌격소총', c: 'wpn', cal: '7.62x39', mag: 30, rpm: 600, auto: 1, spr: 2.3, rl: 2.6, vel: 1720, fam: 'akm', std: 'm_akm', ms: ['muzzle', 'sight', 'grip', 'tac', 'stock'] },
+  ump45: { n: 'HK UMP45 기관단총', c: 'wpn', cal: '.45', mag: 25, rpm: 600, auto: 1, spr: 2.6, rl: 2.2, vel: 1100, fam: 'ump', std: 'm_ump', ms: ['muzzle', 'sight', 'grip', 'tac'] },
+  m1a: { n: 'Springfield M1A 반자동 소총', c: 'wpn', cal: '7.62x51', mag: 20, rpm: 320, auto: 0, spr: 1.1, rl: 2.7, vel: 2020, fam: 'sr25', std: 'm_sr25', ms: ['muzzle', 'sight', 'tac'] },
+  deagle: { n: '데저트 이글 .45 권총', c: 'wpn', cal: '.45', mag: 8, rpm: 300, auto: 0, spr: 2.4, rl: 1.8, vel: 1280, fam: 'deagle', std: 'm_deagle', ms: ['sight', 'tac'], sl: ['dot', 'holo', 'dot2', 'kobra'] },
+  rsass: { n: 'Remington R11 RSASS', c: 'wpn', cal: '7.62x51', mag: 20, rpm: 340, auto: 0, spr: .75, rl: 2.5, vel: 2120, fam: 'sr25', std: 'm_sr25', ms: ['muzzle', 'sight', 'grip', 'tac', 'stock'] },
+  mpx: { n: 'SIG MPX 기관단총', c: 'wpn', cal: '9x19', mag: 30, rpm: 850, auto: 1, spr: 2.3, rl: 2.1, vel: 1260, fam: 'mp5', std: 'm_mp5', ext: 'm_mp5x', ms: ['muzzle', 'sight', 'grip', 'tac', 'stock'] },
+  ak103: { n: 'AK-103 7.62 돌격소총', c: 'wpn', cal: '7.62x39', mag: 30, rpm: 600, auto: 1, spr: 2.0, rl: 2.5, vel: 1740, fam: 'akm', std: 'm_akm', ms: ['muzzle', 'sight', 'grip', 'tac', 'stock'] },
+  kedr: { n: 'PP-91 케드르 기관단총', c: 'wpn', cal: '9x18', mag: 30, rpm: 900, auto: 1, spr: 3.4, rl: 2.0, vel: 1050, fam: 'kedr', std: 'm_kedr', ms: ['sight', 'tac'] },
+  mdr556: { n: 'DT MDR 5.56 불펍 소총', c: 'wpn', cal: '5.56', mag: 30, rpm: 650, auto: 1, spr: 1.6, rl: 2.3, vel: 1820, fam: 'm4', std: 'm_m4', ext: 'm_m4x', ms: ['muzzle', 'sight', 'grip', 'tac'] },
+  mdr762: { n: 'DT MDR 7.62 불펍 소총', c: 'wpn', cal: '7.62x51', mag: 20, rpm: 650, auto: 1, spr: 1.25, rl: 2.4, vel: 1980, fam: 'sr25', std: 'm_sr25', ms: ['muzzle', 'sight', 'grip', 'tac'] },
+  m700: { n: 'Remington M700 저격소총', c: 'wpn', cal: '7.62x51', mag: 10, rpm: 50, auto: 0, spr: .22, rl: 2.8, vel: 2280, fam: 'm700', std: 'm_m700', ms: ['muzzle', 'sight', 'tac'] },
+  g18c: { n: '글록 18C 자동권총', c: 'wpn', cal: '9x19', mag: 17, rpm: 1200, auto: 1, spr: 4.2, rl: 1.7, vel: 1150, fam: 'g', std: 'm_g17', ext: 'm_g33', ms: ['muzzle', 'sight', 'tac'], sl: ['dot', 'holo', 'dot2', 'kobra'] },
+  fal: { n: 'DS Arms SA-58 FAL', c: 'wpn', cal: '7.62x51', mag: 20, rpm: 700, auto: 1, spr: 1.4, rl: 2.7, vel: 1960, fam: 'fal', std: 'm_fal', ext: 'm_fal50', ms: ['muzzle', 'sight', 'grip', 'tac', 'stock'] },
+  mp9: { n: 'B&T MP9-N 기관단총', c: 'wpn', cal: '9x19', mag: 30, rpm: 1100, auto: 1, spr: 2.8, rl: 1.9, vel: 1220, fam: 'mp9', std: 'm_mp9', ms: ['muzzle', 'sight', 'tac'] },
+  t5000: { n: 'Orsis T-5000M 저격소총', c: 'wpn', cal: '7.62x51', mag: 10, rpm: 52, auto: 0, spr: .2, rl: 2.7, vel: 2300, fam: 'm700', std: 'm_m700', ms: ['muzzle', 'sight', 'tac'] },
+  tt: { n: 'TT-33 토카레프 권총', c: 'wpn', cal: '9x19', mag: 8, rpm: 460, auto: 0, spr: 3.1, rl: 1.5, vel: 1240, fam: 'tt', std: 'm_tt', ms: ['muzzle'] },
+  aug: { n: 'Steyr AUG A3 불펍 소총', c: 'wpn', cal: '5.56', mag: 30, rpm: 700, auto: 1, spr: 1.7, rl: 2.3, vel: 1860, fam: 'aug', std: 'm_aug', ms: ['muzzle', 'sight', 'tac'] },
+  g36: { n: 'HK G36 돌격소총', c: 'wpn', cal: '5.56', mag: 30, rpm: 750, auto: 1, spr: 1.85, rl: 2.4, vel: 1840, fam: 'm4', std: 'm_m4', ext: 'm_m4x', ms: ['muzzle', 'sight', 'grip', 'tac'] },
+  ppsh: { n: 'PPSh-41 기관단총', c: 'wpn', cal: '9x19', mag: 71, rpm: 1000, auto: 1, spr: 3.6, rl: 2.9, vel: 1220, fam: 'ppsh', std: 'm_ppsh71', ms: [] },
+  m870: { n: 'Remington M870 산탄총', c: 'wpn', cal: '12g', mag: 7, rpm: 88, auto: 0, spr: 5.2, rl: 2.8, vel: 970, pel: 8, int: 1, ms: ['muzzle', 'sight', 'tac'], sl: ['dot', 'holo', 'dot2', 'kobra'] },
+  ak12: { n: 'AK-12 5.45 돌격소총', c: 'wpn', cal: '5.45', mag: 30, rpm: 700, auto: 1, spr: 1.9, rl: 2.4, vel: 1780, fam: 'ak', std: 'm_ak', ext: 'm_ak60', ms: ['muzzle', 'sight', 'grip', 'tac', 'stock'] },
+  scarl: { n: 'FN SCAR-L 5.56 돌격소총', c: 'wpn', cal: '5.56', mag: 30, rpm: 650, auto: 1, spr: 1.6, rl: 2.3, vel: 1840, fam: 'm4', std: 'm_m4', ext: 'm_m4x', ms: ['muzzle', 'sight', 'grip', 'tac', 'stock'] },
+  rd704: { n: 'RD-704 7.62 전술 카빈', c: 'wpn', cal: '7.62x39', mag: 30, rpm: 600, auto: 1, spr: 1.75, rl: 2.4, vel: 1760, fam: 'akm', std: 'm_akm', ms: ['muzzle', 'sight', 'grip', 'tac', 'stock'] },
+  m9a3: { n: 'Beretta M9A3 권총', c: 'wpn', cal: '9x19', mag: 15, rpm: 510, auto: 0, spr: 2.6, rl: 1.6, vel: 1200, fam: 'p226', std: 'm_p226', ext: 'm_p226x', ms: ['muzzle', 'sight', 'tac'], sl: ['dot', 'holo', 'dot2', 'kobra'] },
+  tx15: { n: 'Lone Star TX-15 DML', c: 'wpn', cal: '5.56', mag: 30, rpm: 450, auto: 0, spr: 1.1, rl: 2.3, vel: 1920, fam: 'm4', std: 'm_m4', ext: 'm_m4x', ms: ['muzzle', 'sight', 'grip', 'tac', 'stock'] },
+  stm9: { n: 'STM-9 9x19 카빈', c: 'wpn', cal: '9x19', mag: 17, rpm: 480, auto: 0, spr: 1.6, rl: 2.0, vel: 1320, fam: 'g', std: 'm_g17', ext: 'm_g33', ms: ['muzzle', 'sight', 'grip', 'tac', 'stock'] },
+  ak74m: { n: 'AK-74M 돌격소총', c: 'wpn', cal: '5.45', mag: 30, rpm: 650, auto: 1, spr: 2.1, rl: 2.5, vel: 1760, fam: 'ak', std: 'm_ak', ext: 'm_ak60', ms: ['muzzle', 'sight', 'grip', 'tac', 'stock'] },
+  m45a1: { n: 'Colt M45A1 .45 권총', c: 'wpn', cal: '.45', mag: 8, rpm: 440, auto: 0, spr: 2.5, rl: 1.6, vel: 1180, fam: 'deagle', std: 'm_deagle', ms: ['muzzle', 'sight', 'tac'], sl: ['dot', 'holo', 'dot2', 'kobra'] },
+  pkm: { n: 'PKM 7.62R 경기관총', c: 'wpn', cal: '7.62R', mag: 100, rpm: 650, auto: 1, spr: 2.6, rl: 4.2, vel: 2050, fam: 'pkm', std: 'm_pkm100', ms: ['sight', 'tac'] },
+  rfb: { n: 'Kel-Tec RFB 불펍 소총', c: 'wpn', cal: '7.62x51', mag: 20, rpm: 360, auto: 0, spr: 1.2, rl: 2.5, vel: 1980, fam: 'sr25', std: 'm_sr25', ms: ['muzzle', 'sight', 'tac'] },
+  sr2m: { n: 'SR-2M 베레스크 기관단총', c: 'wpn', cal: '9x19', mag: 30, rpm: 950, auto: 1, spr: 2.5, rl: 2.0, vel: 1240, fam: 'mp9', std: 'm_mp9', ms: ['muzzle', 'sight', 'tac'] },
+  pl15: { n: 'PL-15 레베데프 권총', c: 'wpn', cal: '9x19', mag: 15, rpm: 540, auto: 0, spr: 2.4, rl: 1.5, vel: 1220, fam: 'p226', std: 'm_p226', ext: 'm_p226x', ms: ['muzzle', 'sight', 'tac'], sl: ['dot', 'holo', 'dot2', 'kobra'] },
+  ak101: { n: 'AK-101 5.56 돌격소총', c: 'wpn', cal: '5.56', mag: 30, rpm: 650, auto: 1, spr: 1.9, rl: 2.5, vel: 1860, fam: 'm4', std: 'm_m4', ext: 'm_m4x', ms: ['muzzle', 'sight', 'grip', 'tac', 'stock'] },
+  ak104: { n: 'AK-104 7.62 단축 소총', c: 'wpn', cal: '7.62x39', mag: 30, rpm: 600, auto: 1, spr: 2.2, rl: 2.4, vel: 1680, fam: 'akm', std: 'm_akm', ms: ['muzzle', 'sight', 'grip', 'tac', 'stock'] },
+  sa58_osw: { n: 'SA-58 OSW 단축 전투소총', c: 'wpn', cal: '7.62x51', mag: 20, rpm: 700, auto: 1, spr: 1.7, rl: 2.5, vel: 1900, fam: 'fal', std: 'm_fal', ext: 'm_fal50', ms: ['muzzle', 'sight', 'grip', 'tac', 'stock'] },
+  mp153: { n: 'MP-153 반자동 산탄총', c: 'wpn', cal: '12g', mag: 8, rpm: 220, auto: 0, spr: 5.4, rl: 2.9, vel: 960, pel: 8, int: 1, ms: ['muzzle', 'sight', 'tac'], sl: ['dot', 'holo', 'dot2', 'kobra'] },
+  usp45: { n: 'HK USP .45 전술 권총', c: 'wpn', cal: '.45', mag: 8, rpm: 480, auto: 0, spr: 2.3, rl: 1.5, vel: 1200, fam: 'deagle', std: 'm_deagle', ms: ['muzzle', 'sight', 'tac'], sl: ['dot', 'holo', 'dot2', 'kobra'] },
+  ak105: { n: 'AK-105 5.45 단축 소총', c: 'wpn', cal: '5.45', mag: 30, rpm: 650, auto: 1, spr: 2.2, rl: 2.4, vel: 1680, fam: 'ak', std: 'm_ak', ext: 'm_ak60', ms: ['muzzle', 'sight', 'grip', 'tac', 'stock'] },
+  sopmod: { n: 'M4A1 SOPMOD II', c: 'wpn', cal: '5.56', mag: 30, rpm: 800, auto: 1, spr: 1.5, rl: 2.2, vel: 1880, fam: 'm4', std: 'm_m4', ext: 'm_m4x', ms: ['muzzle', 'sight', 'grip', 'tac', 'stock'] },
+  vpo209: { n: 'VPO-209 베프르 카빈', c: 'wpn', cal: '7.62x39', mag: 30, rpm: 380, auto: 0, spr: 2.4, rl: 2.6, vel: 1620, fam: 'akm', std: 'm_akm', ms: ['muzzle', 'sight', 'tac'] },
+  pb: { n: 'PB 일체형 소음 권총', c: 'wpn', cal: '9x18', mag: 8, rpm: 420, auto: 0, spr: 3.0, rl: 1.6, vel: 1060, sup: 1, fam: 'pm', std: 'm_pm', ms: [] },
   // 탄창
   m_pm: { c: 'mag', cap: 8 }, m_g17: { c: 'mag', cap: 17 }, m_g33: { c: 'mag', cap: 33 },
   m_mp5: { c: 'mag', cap: 30 }, m_mp5x: { c: 'mag', cap: 50 }, m_ak: { c: 'mag', cap: 30 }, m_ak60: { c: 'mag', cap: 60 },
   m_m4: { c: 'mag', cap: 30 }, m_m4x: { c: 'mag', cap: 60 }, m_svd: { c: 'mag', cap: 10 }, m_svdx: { c: 'mag', cap: 20 },
   m_p226: { c: 'mag', cap: 15 }, m_p226x: { c: 'mag', cap: 20 }, m_pp19: { c: 'mag', cap: 30 }, m_pp19x: { c: 'mag', cap: 40 },
   m_sv98: { c: 'mag', cap: 10 }, m_aps: { c: 'mag', cap: 20 },
+  m_vss: { c: 'mag', cap: 10 }, m_vss20: { c: 'mag', cap: 20 }, m_mp7: { c: 'mag', cap: 20 }, m_mp7x: { c: 'mag', cap: 40 }, m_sks20: { c: 'mag', cap: 20 },
+  m_vec: { c: 'mag', cap: 13 }, m_vec30: { c: 'mag', cap: 30 }, m_mk47: { c: 'mag', cap: 30 },
+  m_sr25: { c: 'mag', cap: 20 }, m_p90: { c: 'mag', cap: 50 }, m_fn57: { c: 'mag', cap: 20 }, m_dvl: { c: 'mag', cap: 10 }, m_scarh: { c: 'mag', cap: 20 },
+  m_akm: { c: 'mag', cap: 30 }, m_ump: { c: 'mag', cap: 25 }, m_deagle: { c: 'mag', cap: 8 }, m_kedr: { c: 'mag', cap: 30 }, m_m700: { c: 'mag', cap: 10 },
+  m_fal: { c: 'mag', cap: 20 }, m_fal50: { c: 'mag', cap: 50 }, m_mp9: { c: 'mag', cap: 30 }, m_tt: { c: 'mag', cap: 8 }, m_aug: { c: 'mag', cap: 30 }, m_ppsh71: { c: 'mag', cap: 71 }, m_pkm100: { c: 'mag', cap: 100 },
   // 탄약
   a918: { c: 'ammo', dmg: 50, pen: 12 }, a918bp: { c: 'ammo', dmg: 44, pen: 28 }, a918sp7: { c: 'ammo', dmg: 77, pen: 2 },
   a919: { c: 'ammo', dmg: 54, pen: 20 }, a919ap: { c: 'ammo', dmg: 52, pen: 30 }, a919rip: { c: 'ammo', dmg: 102, pen: 2 },
@@ -169,33 +228,46 @@ const DB = {
   a556: { c: 'ammo', dmg: 54, pen: 31 }, a556ap: { c: 'ammo', dmg: 42, pen: 53 }, a556hp: { c: 'ammo', dmg: 79, pen: 7 }, a556m856: { c: 'ammo', dmg: 52, pen: 38 },
   a762: { c: 'ammo', dmg: 81, pen: 42 }, a762bs: { c: 'ammo', dmg: 72, pen: 70 }, a762snb: { c: 'ammo', dmg: 75, pen: 62 },
   a762ps: { c: 'ammo', dmg: 80, pen: 52 }, a762t: { c: 'ammo', dmg: 82, pen: 41 },
+  a939sp5: { c: 'ammo', dmg: 68, pen: 38 }, a939bp: { c: 'ammo', dmg: 58, pen: 55 },
+  a46fmj: { c: 'ammo', dmg: 43, pen: 40 }, a46ap: { c: 'ammo', dmg: 35, pen: 53 },
+  a762x39ps: { c: 'ammo', dmg: 57, pen: 35 }, a762x39bp: { c: 'ammo', dmg: 58, pen: 47 },
+  a45fmj: { c: 'ammo', dmg: 72, pen: 25 }, a45ap: { c: 'ammo', dmg: 66, pen: 38 },
+  a762x51m80: { c: 'ammo', dmg: 80, pen: 41 }, a762x51m61: { c: 'ammo', dmg: 70, pen: 64 },
+  a57l191: { c: 'ammo', dmg: 58, pen: 33 }, a57ss190: { c: 'ammo', dmg: 49, pen: 42 },
   // 방어구 · 헬멧 · 방탄판
   helm1: { c: 'armor', cls: 3, dur: 30 }, helm2: { c: 'armor', cls: 4, dur: 45 },
   kiver: { c: 'armor', cls: 3, dur: 36 }, ulach: { c: 'armor', cls: 4, dur: 52 },
-  fast: { c: 'armor', cls: 4, dur: 50 }, altyn: { c: 'armor', cls: 5, dur: 60 }, nvg_helm: { c: 'armor', cls: 4, dur: 42 },
+  fast: { c: 'armor', cls: 4, dur: 50 }, altyn: { c: 'armor', cls: 5, dur: 60 }, nvg_helm: { c: 'armor', cls: 4, dur: 42 }, zsh1: { c: 'armor', cls: 4, dur: 45 }, bastion: { c: 'armor', cls: 4, dur: 58 }, exfil: { c: 'armor', cls: 4, dur: 56 }, airframe: { c: 'armor', cls: 4, dur: 54 }, tc800: { c: 'armor', cls: 4, dur: 48 }, lshz: { c: 'armor', cls: 4, dur: 62 }, killa_helm: { c: 'armor', cls: 5, dur: 58 }, tagilla_mask: { c: 'armor', cls: 5, dur: 45 },
   paca: { c: 'armor', cls: 2, dur: 40 }, a6b2: { c: 'armor', cls: 2, dur: 32 }, zhuk: { c: 'armor', cls: 3, dur: 45 },
   kirasa: { c: 'armor', cls: 3, dur: 55 }, b23: { c: 'armor', cls: 4, dur: 50 }, a6b3: { c: 'armor', cls: 4, dur: 52 },
-  a6b13: { c: 'armor', cls: 4, dur: 60 }, gzhel: { c: 'armor', cls: 5, dur: 70 }, korund: { c: 'armor', cls: 5, dur: 75 }, redut: { c: 'armor', cls: 5, dur: 80 },
+  a6b13: { c: 'armor', cls: 4, dur: 60 }, gzhel: { c: 'armor', cls: 5, dur: 70 }, korund: { c: 'armor', cls: 5, dur: 75 }, killa_armor: { c: 'armor', cls: 5, dur: 68 }, gen4: { c: 'armor', cls: 5, dur: 82 }, redut: { c: 'armor', cls: 5, dur: 80 }, zabralo: { c: 'armor', cls: 6, dur: 95 },
   slick: { c: 'armor', cls: 0, dur: 1, ps: ['front', 'back'], dpl: 'pl_sapi' },
   jpc: { c: 'armor', cls: 0, dur: 1, ps: ['front', 'back'], dpl: 'pl_pe' },
   avs: { c: 'armor', cls: 2, dur: 40, ps: ['front', 'back'], dpl: 'pl_cer' },
   tv110: { c: 'armor', cls: 0, dur: 1, ps: ['front', 'back'], dpl: 'pl_steel' },
   thor: { c: 'armor', cls: 4, dur: 70, ps: ['front', 'back'], dpl: 'pl_esapi' },
   cpc: { c: 'armor', cls: 3, dur: 45, ps: ['front', 'back'], dpl: 'pl_ar500' },
+  osprey: { c: 'armor', cls: 3, dur: 55, ps: ['front', 'back'], dpl: 'pl_sapi' },
+  m2_arm: { c: 'armor', cls: 2, dur: 45, ps: ['front', 'back'], dpl: 'pl_pe' },
+  hexgrid: { c: 'armor', cls: 0, dur: 1, ps: ['front', 'back'], dpl: 'pl_esapi' },
   pl_steel: { c: 'plate', cls: 4, dur: 50 }, pl_ar500: { c: 'plate', cls: 4, dur: 64 },
   pl_pe: { c: 'plate', cls: 4, dur: 58 }, pl_cer: { c: 'plate', cls: 5, dur: 44 },
-  pl_sapi: { c: 'plate', cls: 5, dur: 56 }, pl_uhmw: { c: 'plate', cls: 5, dur: 50 }, pl_esapi: { c: 'plate', cls: 6, dur: 60 },
+  pl_sapi: { c: 'plate', cls: 5, dur: 56 }, pl_uhmw: { c: 'plate', cls: 5, dur: 50 }, pl_esapi: { c: 'plate', cls: 6, dur: 60 }, pl_granit: { c: 'plate', cls: 6, dur: 66 },
   // 부착물 (AI 키트용)
   dot: { c: 'mod', mt: 'sight' }, s2: { c: 'mod', mt: 'sight' }, comp: { c: 'mod', mt: 'muzzle' },
   sup: { c: 'mod', mt: 'muzzle' }, grip: { c: 'mod', mt: 'grip' }, laser: { c: 'mod', mt: 'tac' },
   // 투척물
   f1: { c: 'nade', nt: 'frag', fuse: 2.6, rad: 190, dmg: 190 },
+  rgd5: { c: 'nade', nt: 'frag', fuse: 3.5, rad: 205, dmg: 200 },
+  m67: { c: 'nade', nt: 'frag', fuse: 4.2, rad: 235, dmg: 230 },
+  vog25: { c: 'nade', nt: 'frag', fuse: 1.8, rad: 175, dmg: 185 },
   flashg: { c: 'nade', nt: 'flash', fuse: 1.9, rad: 230 },
-  smokeg: { c: 'nade', nt: 'smoke', fuse: 2.0, rad: 155, dur: 14 }
+  smokeg: { c: 'nade', nt: 'smoke', fuse: 2.0, rad: 155, dur: 14 },
+  flare_g: { c: 'nade', nt: 'flare', fuse: 1.0, rad: 240, dur: 60 }
 };
 
-const CAL_AMMO = { '9x18': 'a918', '9x19': 'a919', '12g': 'a12', '5.45': 'a545', '5.56': 'a556', '7.62R': 'a762' };
-const CAL_AP = { '9x18': 'a918', '9x19': 'a919ap', '12g': 'a12s', '5.45': 'a545bp', '5.56': 'a556', '7.62R': 'a762' };
+const CAL_AMMO = { '9x18': 'a918', '9x19': 'a919', '12g': 'a12', '5.45': 'a545', '5.56': 'a556', '7.62R': 'a762', '9x39': 'a939sp5', '4.6': 'a46fmj', '7.62x39': 'a762x39ps', '.45': 'a45fmj', '7.62x51': 'a762x51m80', '5.7': 'a57l191' };
+const CAL_AP = { '9x18': 'a918', '9x19': 'a919ap', '12g': 'a12s', '5.45': 'a545bp', '5.56': 'a556ap', '7.62R': 'a762bs', '9x39': 'a939bp', '4.6': 'a46ap', '7.62x39': 'a762x39bp', '.45': 'a45ap', '7.62x51': 'a762x51m61', '5.7': 'a57ss190' };
 const MAPCFG = {
   gz: { n: '그라운드 제로', scav: 7, raider: 0, pmc: [2], limit: 25 * 60, easy: 1 },
   ruin: { n: '폐허 도시', scav: 11, raider: 1, pmc: [2, 2], limit: 18 * 60, easy: 0 }
@@ -230,7 +302,7 @@ const ET = {
   scav: {
     n: '스캐브', fac: 'scav', hp: { head: 35, thorax: 85, body: 330 }, spr: 12, react: [1.1, 1.7], sight: 560, turn: 2.6,
     kit() {
-      const k = wsel([['pm', 2], ['toz', 3], ['mosin', 2], ['mp5', 1], ['ak', 1.2]])[0], w = mk(k);
+      const k = wsel([['pm', 2], ['toz', 3], ['mosin', 2], ['sks', 1.5], ['mp5', 1], ['ak', 1.2]])[0], w = mk(k);
       w.at = CAL_AMMO[DB[k].cal]; w.mag = magCap(w);
       return { w, arm: Math.random() < .3 ? mk(wsel([['paca', 3], ['a6b2', 2], ['zhuk', .5]])[0]) : null, helm: Math.random() < .2 ? mk('helm1') : null, bag: Math.random() < .3 ? 'bag1' : null, rolls: ri(1, 3), rich: 0 };
     }
@@ -238,7 +310,7 @@ const ET = {
   raider: {
     n: '레이더', fac: 'raider', hp: { head: 35, thorax: 85, body: 380 }, spr: 6.5, react: [.6, .95], sight: 720, turn: 4,
     kit() {
-      const k = wsel([['ak', 3], ['m4', 2], ['svd', .6], ['mp5', 1]])[0], w = mk(k);
+      const k = wsel([['ak', 3], ['m4', 2], ['mp7', 1.2], ['vss', .8], ['svd', .6], ['mp5', 1]])[0], w = mk(k);
       w.at = CAL_AP[DB[k].cal]; if (DB[k].ext && Math.random() < .3) w.mg = DB[k].ext;
       for (const mk_ of ['dot', 's2', 'comp', 'sup', 'grip', 'laser'].sort(() => Math.random() - .5).slice(0, ri(1, 2))) {
         const m = mk(mk_); if (compat(w, m) && !w.mods[DB[mk_].mt]) w.mods[DB[mk_].mt] = m;
@@ -250,7 +322,7 @@ const ET = {
   pmc: {
     n: 'PMC', fac: 'pmc', hp: { head: 35, thorax: 85, body: 380 }, spr: 5.5, react: [.5, .85], sight: 800, turn: 5,
     kit() {
-      const k = wsel([['m4', 3], ['ak', 3], ['mp5', 1.5], ['svd', .6]])[0], w = mk(k);
+      const k = wsel([['m4', 3], ['ak', 3], ['mp7', 1.2], ['vss', .7], ['sks', .8], ['mp5', 1.5], ['svd', .6]])[0], w = mk(k);
       w.at = Math.random() < .35 ? CAL_AP[DB[k].cal] : CAL_AMMO[DB[k].cal];
       if (DB[k].ext && Math.random() < .35) w.mg = DB[k].ext;
       for (const mk_ of ['dot', 's2', 'comp', 'sup', 'grip', 'laser'].sort(() => Math.random() - .5).slice(0, ri(1, 3))) {
@@ -258,6 +330,15 @@ const ET = {
       }
       w.mag = magCap(w);
       return { w, arm: armP(wsel([['b23', 3], ['gzhel', 1.5], ['a6b13', 1], ['korund', .4], ['avs', .6], ['jpc', .5], ['tv110', .5], ['slick', .4]])[0]), helm: mk(Math.random() < .75 ? 'helm2' : 'helm1'), bag: Math.random() < .75 ? (Math.random() < .4 ? 'bag3' : 'bag2') : null, rolls: ri(2, 4), rich: 1 };
+    }
+  },
+  boss: {
+    n: '보스 콜론타이', fac: 'raider', hp: { head: 65, thorax: 160, body: 680 }, spr: 4.8, react: [.45, .75], sight: 780, turn: 5.5,
+    kit() {
+      const k = Math.random() < .6 ? 'rpk' : 'pp19', w = mk(k);
+      w.at = CAL_AP[DB[k].cal]; if (DB[k].ext) w.mg = DB[k].ext;
+      w.mag = magCap(w);
+      return { w, arm: armP(Math.random() < .6 ? 'korund' : 'a6b13'), helm: mk(Math.random() < .5 ? 'altyn' : 'bastion'), bag: 'bag3', rolls: 5, rich: 1 };
     }
   }
 };
@@ -330,77 +411,453 @@ function genMap(R) {
 }
 
 function genGZ(R) {
-  const W = 70, H = 92, m = new Uint8Array(W * H).fill(6);
-  R.W = W; R.H = H; R.map = m; R.rooms = [];
-  const id = (x, y) => y * W + x;
-  const F = (x, y, w, h, v) => { for (let yy = y; yy < y + h; yy++) for (let xx = x; xx < x + w; xx++) if (xx > 0 && yy > 0 && xx < W - 1 && yy < H - 1) m[id(xx, yy)] = v; };
-  for (const r of [[8, 2, 48, 5], [29, 2, 7, 40], [31, 40, 7, 49], [2, 14, 5, 60], [6, 14, 23, 3], [6, 34, 23, 4], [6, 52, 25, 4], [6, 70, 25, 4], [37, 52, 30, 4], [37, 66, 24, 3], [24, 88, 42, 3], [56, 12, 4, 40], [61, 56, 5, 35], [36, 6, 24, 6], [36, 24, 2, 3], [36, 44, 2, 3]]) F(...r, 3);
-  F(38, 12, 18, 39, 0); F(38, 30, 18, 2, 3); F(46, 12, 2, 39, 3); F(45, 29, 4, 4, 3);
-  for (const [a, b] of [[46, 30], [47, 30], [46, 31], [47, 31]]) m[id(a, b)] = 4;
-  for (let i = 0; i < 60; i++) {
-    const x = ri(39, 54), y = ri(13, 49);
-    if (m[id(x, y)] === 0 && [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1]].every(([a, b]) => m[id(x + a, y + b)] === 0 || m[id(x + a, y + b)] === 3)) m[id(x, y)] = 5;
-  }
-  const split = (x, y, w, h) => {
-    if (w >= 10 && (w >= h || h < 10)) {
-      const sx = x + ri(4, w - 5);
-      for (let yy = y; yy < y + h; yy++) m[id(sx, yy)] = 1;
-      const gy = y + ri(0, h - 2); m[id(sx, gy)] = 2; m[id(sx, gy + 1)] = 2;
-      split(x, y, sx - x, h); split(sx + 1, y, x + w - sx - 1, h);
-    } else if (h >= 10) {
-      const sy = y + ri(4, h - 5);
-      for (let xx = x; xx < x + w; xx++) m[id(xx, sy)] = 1;
-      const gx = x + ri(0, w - 2); m[id(gx, sy)] = 2; m[id(gx + 1, sy)] = 2;
-      split(x, y, w, sy - y); split(x, sy + 1, w, y + h - sy - 1);
-    } else R.rooms.push({ x, y, w, h });
+  const S=2,W=70*S,H=92*S,m=new Uint8Array(W*H).fill(6);R.W=W;R.H=H;R.map=m;R.rooms=[];const id=(x,y)=>y*W+x;
+  const M2=new Uint8Array(W*H),M3=new Uint8Array(W*H),MB=new Uint8Array(W*H);
+  const BM0=new Uint8Array(W*H),BM1=new Uint8Array(W*H),BM2=new Uint8Array(W*H);
+  R.map2=M2;R.map3=M3;R.mapB1=MB;R.layers={'-1':MB,0:m,1:M2,2:M3};R.bldMap={0:BM0,1:BM1,2:BM2};
+  R.blds=[];R.links=[];R.stairs=[];R.props=[];R.doors=[];
+  const geo={outer:null,roads:[],plazas:[[49*S,27*S,3.5*S]],parks:[[49,17,6.5],[49,25,8.5],[49,33,7.5],[53,27,5.5],[45,25,5.5],[47,13,4],[51,37,4.5]].map(([x,y,r])=>[x*S,y*S,r*S]),blds:[],cars:[],b1Props:[]};R.geo=geo;
+  const inb=(x,y)=>x>0&&y>0&&x<W-1&&y<H-1;
+  const F=(x,y,w,h,v,arr)=>{const a=arr||m;for(let yy=y;yy<y+h;yy++)for(let xx=x;xx<x+w;xx++)if(inb(xx,yy))a[id(xx,yy)]=v};
+  const poly=(pts,v)=>{for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){let c=false;for(let i=0,j=pts.length-1;i<pts.length;j=i++){const[xi,yi]=pts[i],[xj,yj]=pts[j];if((yi>y+.5)!==(yj>y+.5)&&x+.5<(xj-xi)*(y+.5-yi)/(yj-yi)+xi)c=!c}if(c)m[id(x,y)]=v}};
+  const disc=(cx,cy,r,v,arr)=>{const a=arr||m;for(let y=Math.floor(cy-r);y<=cy+r;y++)for(let x=Math.floor(cx-r);x<=cx+r;x++)if(inb(x,y)&&(x-cx)**2+(y-cy)**2<=r*r)a[id(x,y)]=v};
+  const spl=(p,n)=>{const o=[];for(let i=0;i<p.length-1;i++){const a=p[Math.max(0,i-1)],b=p[i],c=p[i+1],d=p[Math.min(p.length-1,i+2)];for(let k=0;k<n;k++){const t=k/n,t2=t*t,t3=t2*t;o.push([0,1].map(q=>.5*(2*b[q]+(-a[q]+c[q])*t+(2*a[q]-5*b[q]+4*c[q]-d[q])*t2+(-a[q]+3*b[q]-3*c[q]+d[q])*t3)))}}o.push(p[p.length-1]);return o};
+  const road=(p,w)=>{const pts=spl(p.map(([x,y])=>[x*S,y*S]),14);geo.roads.push({pts,w});for(const[x,y]of pts)disc(x,y,w/2,3)};
+  const outerPts=[[16,10],[22,4],[34,2],[48,2],[56,5],[58,12],[60,18],[66,22],[66,34],[62,38],[63,45],[56,47],[53,54],[54,61],[59,68],[63,75],[60,86],[53,90],[42,90],[36,84],[28,83],[18,79],[14,70],[12,62],[4,58],[3,50],[3,18],[9,15]].map(([x,y])=>[x*S,y*S]);
+  geo.outer=outerPts;poly(outerPts,0);
+  const park=new Set();for(const[cx,cy,r]of geo.parks)for(let y=cy-r;y<=cy+r;y++)for(let x=cx-r;x<=cx+r;x++)if((x-cx)**2+(y-cy)**2<=r*r)park.add(id(x,y));
+  for(const k of park)if(m[k]===0&&Math.random()<.22)m[k]=5;
+  road([[20,6],[30,6],[40,6],[50,7]],6);
+  road([[36,6],[38,15],[37,26],[36,37],[37,48],[38,59],[42,69],[47,78],[52,84]],8);
+  road([[50,7],[56,12],[57,21],[56,31],[58,41],[62,43]],6);
+  road([[36,39],[45,41],[53,42],[58,41]],6);
+  road([[5,19],[5,32],[5,45],[5,53]],5);
+  road([[11,18],[11,31],[11,44],[11,55],[16,60],[22,62]],5);
+  for(let y=40;y<=106;y++)if(y%14<11)for(const x of[15,16])if(m[id(x,y)]===0||m[id(x,y)]===3)m[id(x,y)]=4;
+  road([[11,34],[20,34],[29,35],[37,35]],5);
+  road([[11,53],[19,55],[28,57],[37,57]],5);
+  road([[22,62],[30,63],[38,61]],5);
+  road([[18,74],[26,77],[35,77],[45,78]],5);
+  road([[38,59],[47,59],[54,64],[57,73],[56,82],[52,84]],5);
+  road([[42,13],[47,18],[49,27],[49,35],[48,41]],3);
+  road([[44,24],[49,27],[55,28]],3);
+  disc(49*S,27*S,3.5*S,3);
+  let nextBid=1;
+  const open=v=>v===0||v===3;
+  const regBld=(name,bx,by,bw,bh,fl,cars,chms,parts,doorsSpec)=>{
+   const bid=nextBid++;
+   const b={id:bid,name,x:bx,y:by,w:bw,h:bh,fl:fl||1,cars:!!cars,chms:chms||[]};
+   geo.blds.push(b);R.blds.push(b);
+   for(let y=by;y<by+bh;y++)for(let x=bx;x<bx+bw;x++)if(inb(x,y)){
+    const edge=(x===bx||y===by||x===bx+bw-1||y===by+bh-1);
+    m[id(x,y)]=edge?1:2;BM0[id(x,y)]=bid;
+   }
+   if(cars){
+    R.rooms.push({x:bx+1,y:by+1,w:bw-2,h:bh-2,bid});
+    for(let y=by+2;y<by+bh-3;y+=4)for(let x=bx+2;x<bx+bw-4;x+=5){
+     if(x+3<bx+bw-1){F(x,y,3,2,4);geo.cars.push({x,y,w:3,h:2,kind:'car'})}
+    }
+   }else if(parts&&parts.length){
+    for(const p of parts){
+     const[rx,ry,rw,rh,op]=p;
+     for(let y=ry;y<ry+rh;y++)for(let x=rx;x<rx+rw;x++)if(inb(x,y)){
+      if(x===rx||y===ry||x===rx+rw-1||y===ry+rh-1)m[id(x,y)]=1;else m[id(x,y)]=2;
+      BM0[id(x,y)]=bid;
+     }
+     R.rooms.push({x:rx+1,y:ry+1,w:Math.max(1,rw-2),h:Math.max(1,rh-2),bid});
+     if(op){for(const[ox,oy,ow,oh]of op)F(ox,oy,ow,oh,2)}
+    }
+   }else{
+    const midY=by+Math.floor(bh/2);
+    if(bh>=10&&bw>=10){
+     for(let x=bx+1;x<bx+bw-1;x++)m[id(x,midY)]=1;
+     const gx=bx+Math.floor(bw/2);m[id(gx,midY)]=2;m[id(gx+1,midY)]=2;
+     R.rooms.push({x:bx+1,y:by+1,w:bw-2,h:midY-by-1,bid});
+     R.rooms.push({x:bx+1,y:midY+1,w:bw-2,h:by+bh-midY-2,bid});
+    }else R.rooms.push({x:bx+1,y:by+1,w:Math.max(1,bw-2),h:Math.max(1,bh-2),bid});
+   }
+   for(const[c,s]of chms||[]){
+    for(let j=0;j<s+2;j++)for(let i=0;i<s+2;i++){
+     if(i+j>s+1)continue;
+     const x=(c===0||c===3)?bx+i:bx+bw-1-i,y=(c===0||c===1)?by+j:by+bh-1-j;
+     if(inb(x,y)){m[id(x,y)]=i+j<s?3:1;if(i+j<s)BM0[id(x,y)]=0}
+    }
+   }
+   for(const[dx,dy,dw,dh]of doorsSpec||[]){
+    F(dx,dy,dw,dh,2);
+    if(!cars){
+     const onTop=(dy===by),onBot=(dy+dh>=by+bh),onLft=(dx===bx),onRgt=(dx+dw>=bx+bw);
+     const hz=onTop||onBot;
+     if(hz||onLft||onRgt){
+      const cx=(dx+dw/2)*T,cy=(dy+dh/2)*T;
+      R.doors.push({id:'d'+R.doors.length,name:name+' 문',s:'문',key:null,locked:false,open:false,z:0,x:cx,y:cy,w:dw*T,h:dh*T,horiz:hz});
+     }
+    }
+   }
+   return b;
   };
-  const open = v => v === 0 || v === 3;
-  const bld = (bx, by, bw, bh, cars) => {
-    for (let y = by; y < by + bh; y++) for (let x = bx; x < bx + bw; x++) m[id(x, y)] = (x === bx || y === by || x === bx + bw - 1 || y === by + bh - 1) ? 1 : 2;
-    if (cars) {
-      R.rooms.push({ x: bx + 1, y: by + 1, w: bw - 2, h: bh - 2 });
-      for (let y = by + 2; y < by + bh - 3; y += 4) for (const x of [bx + 2, bx + bw - 5]) if (Math.random() < .7) F(x, y, 3, 2, 4);
-    } else split(bx + 1, by + 1, bw - 2, bh - 2);
-    for (const [sx, sy] of [[0, -1], [0, 1], [-1, 0], [1, 0]]) {
-      const cand = [];
-      if (sy) { const yy = sy < 0 ? by : by + bh - 1; for (let x = bx + 2; x < bx + bw - 3; x++) if (open(m[id(x, yy + sy)]) && open(m[id(x + 1, yy + sy)])) cand.push([x, yy]); }
-      else { const xx = sx < 0 ? bx : bx + bw - 1; for (let y = by + 2; y < by + bh - 3; y++) if (open(m[id(xx + sx, y)]) && open(m[id(xx + sx, y + 1)])) cand.push([xx, y]); }
-      const n = cand.length ? Math.min(ri(1, 2), cand.length) : 0;
-      for (let k = 0; k < n; k++) {
-        const [c0, c1] = cand.splice(ri(0, cand.length - 1), 1)[0];
-        for (let d = 0; d < 2; d++) {
-          const x = sy ? c0 + d : c0, y = sy ? c1 : c1 + d;
-          m[id(x, y)] = 2;
-          const ix = x - sx, iy = y - sy;
-          if (m[id(ix, iy)] === 1) m[id(ix, iy)] = 2;
+  const carveJoin=(x,y,w,h,bid)=>{for(let yy=y;yy<y+h;yy++)for(let xx=x;xx<x+w;xx++)if(inb(xx,yy)&&m[id(xx,yy)]!==6){m[id(xx,yy)]=2;if(bid)BM0[id(xx,yy)]=bid}};
+  const addUpper=(arr,bm,bid,bx,by,bw,bh,doors2)=>{
+   for(let y=by;y<by+bh;y++)for(let x=bx;x<bx+bw;x++)if(inb(x,y)){
+    const edge=(x===bx||y===by||x===bx+bw-1||y===by+bh-1);
+    arr[id(x,y)]=edge?1:2;bm[id(x,y)]=bid;
+   }
+   for(const[ox,oy,ow,oh]of doors2||[])F(ox,oy,ow,oh,2,arr);
+  };
+  const addWindows=(arr)=>{
+   for(let y=2;y<H-2;y++)for(let x=2;x<W-2;x++){
+    const k=id(x,y);if(arr[k]!==1)continue;
+    const n=arr[id(x,y-1)],s=arr[id(x,y+1)],w=arr[id(x-1,y)],e=arr[id(x+1,y)];
+    const horiz=((n===2&&s===0)||(n===0&&s===2))&&(w===1||w===9)&&(e===1||e===9);
+    const vert=((w===2&&e===0)||(w===0&&e===2))&&(n===1||n===9)&&(s===1||s===9);
+    if((horiz||vert)&&((x+y)%3===0))arr[k]=9;
+   }
+  };
+  const addLink=(fromZ,toZ,bx,by,tx,ty,kind,label)=>{
+   R.links.push({id:R.links.length,fromZ,toZ,x:bx,y:Math.min(by,ty),bx,by,tx,ty,kind:kind||'stair',label:label||''});
+   if(fromZ===0&&toZ===1)R.stairs.push({x:bx,y:Math.min(by,ty),bx,by,tx,ty,fromZ,toZ});
+  };
+  regBld('엘리멘탈 글로벌',25*S,8*S,12*S,6*S,1,false,[[0,2*S],[1,2*S]],
+   [[25*S,8*S,6*S,6*S,[[31*S-1,10*S,2,2]]],[31*S,8*S,6*S,6*S,[[31*S,10*S,2,2]]]],
+   [[29*S,8*S,2,2],[33*S,8*S,2,2],[29*S,14*S-1,2,2],[34*S,14*S-1,2,2]]);
+  regBld('EMERCOM 텐트',19*S,8*S,5*S,4*S,1,false,[],[],[[21*S,8*S,2,2],[21*S,12*S-1,2,2]]);
+  const bSky1=regBld('스카이사이드',14*S,15*S,18*S,8*S,2,false,[[1,3*S]],
+   [[14*S,15*S,9*S,8*S,[[23*S-1,18*S,2,2]]],[23*S,15*S,9*S,8*S,[[23*S,18*S,2,2]]]],
+   [[18*S,15*S,2,2],[26*S,15*S,2,2],[32*S-1,19*S,2,2],[20*S,23*S-1,2,2]]);
+  const bSky2=regBld('ASAP 와이너리',14*S,22*S,10*S,10*S,2,false,[[3,2*S]],
+   [[14*S,22*S,10*S,5*S,[[18*S,27*S-1,2,2]]],[14*S,27*S,10*S,5*S,[[18*S,27*S,2,2]]]],
+   [[14*S,26*S,2,2],[24*S-1,25*S,2,2],[19*S,32*S-1,2,2]]);
+  carveJoin(17*S,22*S,4,4,bSky1.id);
+  regBld('스카이사이드 서관',25*S,25*S,7*S,7*S,1,false,[],[],[[25*S,28*S,2,2],[32*S-1,28*S,2,2],[28*S,32*S-1,2,2]]);
+  addUpper(M2,BM1,bSky1.id,15*S,16*S,16*S,7*S);
+  addUpper(M2,BM1,bSky2.id,15*S,22*S,8*S,9*S);
+  carveJoin(17*S,22*S,4,3,0);F(17*S,22*S,4,3,2,M2);
+  addLink(0,1,18*S,20*S,18*S,19*S,'stair','스카이사이드 2F');
+  const bTG=regBld('테라그룹',58*S,18*S,8*S,14*S,2,false,[[1,2*S]],
+   [[58*S,18*S,8*S,7*S,[[61*S,25*S-1,2,2]]],[58*S,25*S,8*S,7*S,[[61*S,25*S,2,2]]]],
+   [[58*S,21*S,2,2],[58*S,28*S,2,2],[61*S,32*S-1,2,2]]);
+  addUpper(M2,BM1,bTG.id,58*S+1,19*S,7*S-1,12*S);
+  addLink(0,1,60*S,23*S,60*S,22*S,'stair','테라그룹 2F');
+  regBld('커피 매니악',46*S,34*S,6*S,5*S,1,false,[],[],[[46*S,36*S,2,2],[52*S-1,36*S,2,2],[48*S,34*S,2,2],[48*S,39*S-1,2,2]]);
+  const bFus=regBld('퓨전',14*S,37*S,12*S,14*S,2,false,[[0,2*S]],
+   [[14*S,37*S,12*S,7*S,[[19*S,44*S-1,2,2]]],[14*S,44*S,12*S,7*S,[[19*S,44*S,2,2]]]],
+   [[14*S,41*S,2,2],[20*S,37*S,2,2],[26*S-1,40*S,2,2],[20*S,51*S-1,2,2]]);
+  const bOas=regBld('오아시스',26*S,37*S,8*S,9*S,2,false,[],[],[[26*S,40*S,2,2],[34*S-1,41*S,2,2],[30*S,37*S,2,2]]);
+  regBld('Oeille',26*S,46*S,8*S,9*S,1,false,[],[],[[26*S,50*S,2,2],[34*S-1,50*S,2,2],[30*S,55*S-1,2,2]]);
+  carveJoin(25*S,40*S,3,3,bFus.id);carveJoin(29*S,45*S,3,3,bOas.id);
+  addUpper(M2,BM1,bFus.id,15*S,38*S,18*S,8*S);
+  addLink(0,1,19*S,41*S,19*S,40*S,'stair','퓨전 2F');
+  const bEmp=regBld('엠파이어',42*S,44*S,12*S,13*S,2,false,[[0,2*S],[1,2*S]],
+   [[42*S,44*S,6*S,13*S,[[48*S-1,50*S,2,2]]],[48*S,44*S,6*S,13*S,[[48*S,50*S,2,2]]]],
+   [[42*S,49*S,2,2],[47*S,44*S,2,2],[54*S-1,49*S,2,2],[47*S,57*S-1,2,2]]);
+  regBld('타르뱅크',39*S,50*S,4*S,6*S,1,false,[],[],[[39*S,52*S,2,2],[43*S-1,52*S,2,2]]);
+  carveJoin(42*S,52*S,3,3,bEmp.id);
+  const bGag=regBld('가가린 호텔',42*S,62*S,10*S,8*S,2,false,[[1,2*S]],
+   [[42*S,62*S,10*S,4*S,[[46*S,66*S-1,2,2]]],[42*S,66*S,10*S,4*S,[[46*S,66*S,2,2]]]],
+   [[42*S,65*S,2,2],[46*S,62*S,2,2],[52*S-1,66*S,2,2],[46*S,70*S-1,2,2]]);
+  addUpper(M2,BM1,bEmp.id,43*S,45*S,10*S,11*S);
+  addLink(0,1,46*S,48*S,46*S,47*S,'stair','엠파이어 2F');
+  addUpper(M2,BM1,bGag.id,43*S,63*S,8*S,6*S);
+  addLink(0,1,45*S,65*S,45*S,64*S,'stair','가가린 호텔 2F');
+  regBld('주차장',23*S,59*S,12*S,7*S,1,true,[],[],[[23*S,62*S,2,2],[35*S-1,62*S,2,2],[28*S,59*S,2,2],[28*S,66*S-1,2,2]]);
+  const bCap1=regBld('캐피털 인사이트',17*S,67*S,12*S,11*S,3,false,[[3,4*S]],
+   [[17*S,67*S,12*S,6*S,[[22*S,73*S-1,2,2]]],[17*S,73*S,12*S,5*S,[[22*S,73*S,2,2]]]],
+   [[22*S,67*S,2,2],[29*S-1,71*S,2,2],[24*S,78*S-1,2,2]]);
+  regBld('캐피털 동관',28*S,69*S,9*S,9*S,3,false,[[2,2*S]],[[28*S,69*S,9*S,9*S,[]]],[[28*S,73*S,2,2],[37*S-1,73*S,2,2],[32*S,69*S,2,2]]);
+  carveJoin(28*S,72*S,3,3,bCap1.id);
+  addUpper(M2,BM1,bCap1.id,18*S,68*S,18*S,9*S);
+  addLink(0,1,21*S,71*S,21*S,70*S,'stair','캐피털 2F');
+  addUpper(M3,BM2,bCap1.id,21*S,69*S,13*S,7*S);
+  addLink(1,2,25*S,72*S,25*S,71*S,'stair','캐피털 3F');
+  regBld('나카타니',41*S,79*S,13*S,9*S,1,false,[[0,2*S],[2,2*S]],
+   [[41*S,79*S,7*S,9*S,[[48*S-1,83*S,2,2]]],[48*S,79*S,6*S,9*S,[[48*S,83*S,2,2]]]],
+   [[46*S,79*S,2,2],[41*S,84*S,2,2],[54*S-1,83*S,2,2],[49*S,88*S-1,2,2]]);
+  addWindows(M2);addWindows(M3);
+  const addSwingDoor=(z,tx,ty,dw,dh,horiz,name,steel,key,sName)=>{
+   const zz=z||0,M_=R.layers[zz];if(!M_)return;
+   F(tx,ty,dw,dh,2,M_);
+   R.doors.push({id:'d'+R.doors.length,name:name||'실내 문',s:sName||'문',key:key||null,locked:!!key,open:false,z:zz,x:(tx+dw/2)*T,y:(ty+dh/2)*T,w:dw*T,h:dh*T,horiz:!!horiz,steel:!!steel});
+  };
+  const wallPart=(arr,x,y,w,h,dx,dy,dw,dh,z,hz,nm,st,key,sName)=>{
+   for(let yy=y;yy<y+h;yy++)for(let xx=x;xx<x+w;xx++)if(inb(xx,yy)&&arr[id(xx,yy)]===2)arr[id(xx,yy)]=1;
+   addSwingDoor(z,dx,dy,dw,dh,hz,nm,st,key,sName);
+  };
+  wallPart(M2,44,33,1,12,44,37,1,2,1,false,'스카이사이드 2F 사무실',false);
+  wallPart(M2,118,48,12,1,122,48,2,1,1,true,'테라그룹 2F 잠긴 연구실',true,'k_office','연구실');
+  wallPart(M2,46,77,1,14,46,83,1,2,1,false,'퓨전 2F 사무실',false);
+  wallPart(M2,87,100,18,1,95,100,2,1,1,true,'엠파이어 2F 잠긴 무기고',true,'k_armory','무기고');
+  wallPart(M2,94,127,1,10,94,131,1,2,1,false,'가가린 호텔 2F 스위트',false);
+  wallPart(M2,52,137,1,16,52,144,1,2,1,false,'캐피털 2F 복도',true);
+  wallPart(M3,54,139,1,12,54,144,1,2,2,false,'캐피털 3F 전망실',true);
+  addSwingDoor(0,61,20,2,2,false,'유니티은행 잠긴 금고실',true,'k_vault','금고실');
+  addSwingDoor(0,45,36,2,2,false,'스카이사이드 내부 문',false);
+  addSwingDoor(0,36,53,2,2,true,'와이너리 저장고 문',false);
+  addSwingDoor(0,122,49,2,2,true,'테라그룹 연구동 문',true);
+  addSwingDoor(0,38,87,2,2,true,'퓨전 내부 문',false);
+  addSwingDoor(0,95,100,2,2,false,'엠파이어 중앙 문',true);
+  addSwingDoor(0,92,131,2,2,true,'가가린 호텔 로비 문',false);
+  addSwingDoor(0,44,145,2,2,true,'캐피털 인사이트 로비 문',true);
+  addSwingDoor(0,95,166,2,2,false,'나카타니 내부 문',true);
+  const addProp=(kind,x,y,w,h,z,cover,tall)=>{
+   const zz=z||0,M_=R.layers[zz];if(!M_)return;
+   for(let yy=y;yy<y+h;yy++)for(let xx=x;xx<x+w;xx++){
+    if(!inb(xx,yy))return;
+    const v=M_[id(xx,yy)];
+    if(zz===0?(v!==2&&v!==0&&v!==3):zz<0?(v!==2&&v!==3):(v!==2))return;
+    for(const lk of R.links)if(Math.abs(xx-lk.bx)<=1&&Math.abs(yy-lk.by)<=1&&(lk.fromZ===zz||lk.toZ===zz))return;
+    for(const d of R.doors)if((d.z||0)===zz&&hyp((xx+.5)*T-d.x,(yy+.5)*T-d.y)<T*1.6)return;
+   }
+   R.props.push({kind,x,y,w,h,z:zz,cover:!!cover,tall:!!tall});
+  };
+  addProp('counter',53,21,6,1,0,1,0);addProp('counter',64,21,6,1,0,1,0);addProp('desk',54,24,3,2,0,1,0);addProp('desk',66,24,3,2,0,1,0);
+  addProp('medbed',40,18,2,3,0,0,0);addProp('medbed',44,18,2,3,0,0,0);addProp('sandbag',38,14,4,1,0,1,0);addProp('sandbag',98,13,4,1,0,1,0);
+  addProp('desk',31,34,3,2,0,1,0);addProp('desk',39,34,3,2,0,1,0);addProp('counter',49,33,5,1,0,1,0);addProp('shelf',56,33,2,5,0,1,1);
+  addProp('shelf',31,47,2,5,0,1,1);addProp('shelf',39,47,2,5,0,1,1);addProp('counter',33,58,6,1,0,1,0);addProp('table',32,60,2,2,0,0,0);addProp('table',40,60,2,2,0,0,0);
+  addProp('desk',34,34,3,2,1,1,0);addProp('desk',44,35,3,2,1,1,0);addProp('shelf',54,35,2,4,1,1,1);addProp('desk',33,50,3,2,1,1,0);
+  addProp('lab',119,40,3,2,0,1,1);addProp('lab',126,40,3,2,0,1,1);addProp('counter',120,45,6,1,0,1,0);addProp('lab',120,54,3,2,0,1,1);addProp('desk',126,57,3,2,0,1,0);
+  addProp('lab',120,42,3,2,1,1,1);addProp('lab',125,48,3,2,1,1,1);addProp('desk',121,55,3,2,1,1,0);
+  addProp('counter',94,70,5,1,0,1,0);addProp('table',95,73,2,2,0,0,0);addProp('table',99,73,2,2,0,0,0);
+  addProp('bench',94,48,3,1,0,0,0);addProp('bench',100,48,3,1,0,0,0);addProp('bench',94,60,3,1,0,0,0);addProp('bench',100,60,3,1,0,0,0);
+  addProp('desk',32,78,3,2,0,1,0);addProp('desk',42,78,3,2,0,1,0);addProp('shelf',32,92,5,1,0,1,1);addProp('desk',42,92,3,2,0,1,0);
+  addProp('counter',56,77,5,1,0,1,0);addProp('table',56,82,2,2,0,0,0);addProp('shelf',56,96,2,5,0,1,1);addProp('shelf',62,96,2,5,0,1,1);
+  addProp('desk',34,79,3,2,1,1,0);addProp('desk',48,79,3,2,1,1,0);addProp('shelf',58,79,2,4,1,1,1);
+  addProp('counter',87,93,5,1,0,1,0);addProp('desk',100,93,3,2,0,1,0);addProp('shelf',88,104,2,5,0,1,1);addProp('desk',100,104,3,2,0,1,0);
+  addProp('counter',80,103,4,1,0,1,0);
+  addProp('bed',87,127,3,2,0,0,0);addProp('bed',96,127,3,2,0,0,0);addProp('counter',88,134,5,1,0,1,0);addProp('table',96,135,2,2,0,0,0);
+  addProp('desk',89,93,3,2,1,1,0);addProp('sandbag',98,94,3,1,1,1,0);addProp('bed',89,129,3,2,1,0,0);addProp('bed',96,129,3,2,1,0,0);
+  addProp('counter',38,138,6,1,0,1,0);addProp('desk',40,148,3,2,0,1,0);addProp('desk',60,142,3,2,0,1,0);addProp('shelf',66,142,2,5,0,1,1);
+  addProp('desk',40,140,3,2,1,1,0);addProp('desk',54,140,3,2,1,1,0);addProp('shelf',64,141,2,4,1,1,1);
+  addProp('sandbag',46,141,4,1,2,1,0);addProp('crate_stack',58,141,3,2,2,1,1);addProp('desk',52,146,3,2,2,1,0);
+  addProp('counter',86,162,5,1,0,1,0);addProp('desk',100,162,3,2,0,1,0);addProp('shelf',86,169,4,1,0,1,1);
+  addProp('sandbag',120,83,4,1,0,1,0);
+  F(70,24,12,106,3,MB);F(66,22,16,8,3,MB);F(44,72,28,10,3,MB);F(44,44,28,10,2,MB);F(50,104,22,10,2,MB);F(80,100,16,10,2,MB);
+  for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){const k=id(x,y);if(MB[k]!==0)continue;let adj=false;for(let dy=-1;dy<=1&&!adj;dy++)for(let dx=-1;dx<=1;dx++)if(MB[id(x+dx,y+dy)]===2||MB[id(x+dx,y+dy)]===3){adj=true;break}if(adj)MB[k]=1}
+  for(let y=34;y<=122;y+=10){MB[id(72,y)]=4;MB[id(79,y)]=4}
+  F(73,26,4,3,4,MB);F(48,75,8,3,4,MB);
+  for(const[cx,cy,cw,ch]of[[75,44,2,3],[73,62,2,3],[77,86,2,3],[74,112,3,2],[58,76,3,2]])F(cx,cy,cw,ch,4,MB);
+  const ensureFloor=(arr,x,y)=>{for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)if(inb(x+dx,y+dy)&&(arr[id(x+dx,y+dy)]===1||arr[id(x+dx,y+dy)]===4))arr[id(x+dx,y+dy)]=2};
+  ensureFloor(m,74,24);ensureFloor(MB,74,24);addLink(-1,0,74,24,74,25,'ramp','지하 램프');
+  ensureFloor(m,46,48);ensureFloor(MB,46,48);addLink(-1,0,46,48,46,49,'stair','스카이사이드 지하');
+  ensureFloor(m,52,108);ensureFloor(MB,52,108);addLink(-1,0,52,108,52,109,'stair','퓨전 지하');
+  ensureFloor(m,92,104);ensureFloor(MB,92,104);addLink(-1,0,92,104,92,105,'stair','엠파이어 지하');
+  wallPart(MB,69,45,1,8,69,48,1,2,-1,false,'스카이사이드 지하 방화문',true);
+  wallPart(MB,69,105,1,8,69,108,1,2,-1,false,'퓨전 지하 방화문',true);
+  wallPart(MB,82,101,1,8,82,104,1,2,-1,false,'엠파이어 지하 방화문',true);
+  addProp('sandbag',70,31,4,1,-1,1,0);addProp('crate_stack',78,30,3,2,-1,1,1);
+  addProp('sandbag',64,73,1,4,-1,1,0);addProp('crate_stack',45,79,3,2,-1,1,1);
+  addProp('desk',58,45,3,2,-1,1,0);addProp('crate_stack',86,101,3,2,-1,1,1);
+  addProp('sandbag',73,96,4,1,-1,1,0);addProp('crate_stack',71,120,3,2,-1,1,1);
+  for(let n=0,t=0;n<110&&t<900;t++){const x=ri(4,W-5),y=ri(4,H-5);if(m[id(x,y)]===0&&[[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1],[1,-1],[-1,1]].every(([a,b])=>{const v=m[id(x+a,y+b)];return v===0||v===3})){m[id(x,y)]=5;n++}}
+  const free=(x,y,w,h,pad)=>{for(let yy=y-pad;yy<y+h+pad;yy++)for(let xx=x-pad;xx<x+w+pad;xx++){if(!inb(xx,yy))return false;const v=m[id(xx,yy)];const inside=xx>=x&&xx<x+w&&yy>=y&&yy<y+h;if(inside?v!==3:!open(v))return false}return true};
+  for(const[cx,cy,cw,ch,kd]of[[74,36,2,3,'car'],[71,56,2,3,'car'],[75,78,2,3,'car'],[72,98,3,2,'car'],[78,120,2,3,'car'],[86,144,3,2,'car'],[112,82,3,2,'car'],[74,68,2,1,'barr'],[73,108,2,1,'barr'],[22,70,2,1,'barr']]){
+   if(free(cx,cy,cw,ch,0)){F(cx,cy,cw,ch,4);geo.cars.push({x:cx,y:cy,w:cw,h:ch,kind:kd})}
+  }
+  for(let i=0;i<240;i++){const x=ri(6,W-8),y=ri(6,H-8),h=Math.random()<.5;const w2=h?3:2,h2=h?2:3;if(free(x,y,w2,h2,1)){F(x,y,w2,h2,4);geo.cars.push({x,y,w:w2,h:h2,kind:'car'})}}
+  for(let i=0;i<220;i++){const x=ri(6,W-8),y=ri(6,H-8),h=Math.random()<.5;const w2=h?2:1,h2=h?1:2;if(free(x,y,w2,h2,1)){F(x,y,w2,h2,4);geo.cars.push({x,y,w:w2,h:h2,kind:'barr'})}}
+  for(let x=0;x<W;x++){m[id(x,0)]=6;m[id(x,H-1)]=6}for(let y=0;y<H;y++){m[id(0,y)]=6;m[id(W-1,y)]=6}
+  const E=[{n:'Emercom 검문소',x:20*S,y:6*S,kind:'all',req:null},{n:'Scav 검문소',x:50*S,y:7*S,kind:'scav',req:null},{n:'Mira Ave (신호탄)',x:5*S,y:25*S,kind:'pmc',req:'flare'},{n:'Police Cordon V-Ex (₽5,000)',x:62*S,y:43*S,kind:'pmc',req:'cash',cost:5000},{n:'Tartowers 사무소 (코드)',x:13*S,y:53*S,kind:'all',req:'code'},{n:'Nakatani 지하 계단',x:54*S,y:85*S,kind:'all',req:null}];
+  for(const c of E){c.px=(c.x+.5)*T;c.py=(c.y+.5)*T;disc(c.x,c.y,3,3)}
+  const SP=[[38,12],[11,30],[57,39],[44,72],[22,63],[28,6]].map(([x,y])=>({x:(x*S+.5)*T,y:(y*S+.5)*T}));for(const s of SP)disc(s.x/T|0,s.y/T|0,2,3);R.spawn=pick(SP);
+  R.exts=E.filter(e=>hyp(e.px-R.spawn.x,e.py-R.spawn.y)>46*T).sort(()=>Math.random()-.5).slice(0,3);
+  if(!R.exts.some(e=>!e.req)){const safe=E.find(e=>!e.req&&!R.exts.includes(e));if(safe)R.exts[R.exts.length-1]=safe}
+  const diagW=new Uint8Array(W*H);
+  for(const b of geo.blds)for(const[c,s]of b.chms||[])for(let j=0;j<s+2;j++)for(let i=0;i<s+2;i++){if(i+j<s||i+j>s+1||(i+j===s+1&&(i===0||j===0)))continue;const tx=(c===0||c===3)?b.x+i:b.x+b.w-1-i,ty=(c===0||c===1)?b.y+j:b.y+b.h-1-j;if(tx>0&&ty>0&&tx<W-1&&ty<H-1&&m[id(tx,ty)]===1)diagW[id(tx,ty)]=1}
+  R.diagW=diagW;
+}
+
+// ---------- 연속 충돌 · 레이캐스트 지오메트리(폴리곤/선분/원 + 공간 해시, index.html 동기화) ----------
+const GCELL = 160;
+function inPoly(px, py, pts) {
+  let c = false;
+  for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+    const [xi, yi] = pts[i], [xj, yj] = pts[j];
+    if ((yi > py) !== (yj > py) && px < (xj - xi) * (py - yi) / (yj - yi) + xi) c = !c;
+  }
+  return c;
+}
+function buildGeo(Rm) {
+  const W = Rm.W, H = Rm.H, M = Rm.map, M2 = Rm.map2, id = (x, y) => y * W + x;
+  const gw = Math.ceil(W * T / GCELL), gh = Math.ceil(H * T / GCELL);
+  const mkGrid = () => ({ gw, gh, s: Array.from({ length: gw * gh }, () => []), c: Array.from({ length: gw * gh }, () => []) });
+  const g0 = mkGrid(), g1 = mkGrid(), segs0 = [], segs1 = [], circs0 = [];
+  const addSeg = (gr, arr, ax, ay, bx, by, s, b, o, door) => {
+    const seg = { ax, ay, bx, by, s, b, o, door: door || null };
+    arr.push(seg);
+    const x0 = clamp(Math.floor(Math.min(ax, bx) / GCELL), 0, gw - 1), x1 = clamp(Math.floor(Math.max(ax, bx) / GCELL), 0, gw - 1);
+    const y0 = clamp(Math.floor(Math.min(ay, by) / GCELL), 0, gh - 1), y1 = clamp(Math.floor(Math.max(ay, by) / GCELL), 0, gh - 1);
+    for (let cy = y0; cy <= y1; cy++) for (let cx = x0; cx <= x1; cx++) gr.s[cy * gw + cx].push(seg);
+  };
+  const addCirc = (gr, arr, x, y, r) => {
+    const cc = { x, y, r };
+    arr.push(cc);
+    const x0 = clamp(Math.floor((x - r) / GCELL), 0, gw - 1), x1 = clamp(Math.floor((x + r) / GCELL), 0, gw - 1);
+    const y0 = clamp(Math.floor((y - r) / GCELL), 0, gh - 1), y1 = clamp(Math.floor((y + r) / GCELL), 0, gh - 1);
+    for (let cy = y0; cy <= y1; cy++) for (let cx = x0; cx <= x1; cx++) gr.c[cy * gw + cx].push(cc);
+  };
+  const mergeGrid = (gr, arr, fn, s, b, o) => {
+    for (let y = 0; y < H; y++) {
+      let st = -1; for (let x = 0; x <= W; x++) { const on = x < W && fn(x, y) && !fn(x, y - 1); if (on && st < 0) st = x; else if (!on && st >= 0) { addSeg(gr, arr, st * T, y * T, x * T, y * T, s, b, o); st = -1; } }
+      st = -1; for (let x = 0; x <= W; x++) { const on = x < W && fn(x, y) && !fn(x, y + 1); if (on && st < 0) st = x; else if (!on && st >= 0) { addSeg(gr, arr, st * T, (y + 1) * T, x * T, (y + 1) * T, s, b, o); st = -1; } }
+    }
+    for (let x = 0; x < W; x++) {
+      let st = -1; for (let y = 0; y <= H; y++) { const on = y < H && fn(x, y) && !fn(x - 1, y); if (on && st < 0) st = y; else if (!on && st >= 0) { addSeg(gr, arr, x * T, st * T, x * T, y * T, s, b, o); st = -1; } }
+      st = -1; for (let y = 0; y <= H; y++) { const on = y < H && fn(x, y) && !fn(x + 1, y); if (on && st < 0) st = y; else if (!on && st >= 0) { addSeg(gr, arr, (x + 1) * T, st * T, (x + 1) * T, y * T, s, b, o); st = -1; } }
+    }
+  };
+  const hasOuter = !!(Rm.geo && Rm.geo.outer && Rm.geo.outer.length >= 3);
+  const outerW = hasOuter ? Rm.geo.outer.map(([x, y]) => [(x + .5) * T, (y + .5) * T]) : null;
+  const diagW = Rm.diagW;
+  let carT = null;
+  if (Rm.geo && Rm.geo.cars) {
+    carT = new Uint8Array(W * H);
+    for (const c of Rm.geo.cars) for (let y = c.y; y < c.y + c.h; y++) for (let x = c.x; x < c.x + c.w; x++) if (x >= 0 && y >= 0 && x < W && y < H) carT[id(x, y)] = 1;
+  }
+  if (outerW) {
+    for (let i = 0; i < outerW.length; i++) {
+      const p1 = outerW[i], p2 = outerW[(i + 1) % outerW.length];
+      const ex = p2[0] - p1[0], ey = p2[1] - p1[1], len = hyp(ex, ey) || 1, nx = ey / len, ny = -ex / len;
+      const steps = Math.max(1, Math.ceil(len / T));
+      let runStart = -1;
+      for (let k = 0; k <= steps; k++) {
+        let ok = false;
+        if (k < steps) {
+          const tm = (k + .5) / steps, mx = p1[0] + ex * tm + nx * 22, my = p1[1] + ey * tm + ny * 22;
+          const tx = mx / T | 0, ty = my / T | 0;
+          ok = tx < 0 || ty < 0 || tx >= W || ty >= H || M[id(tx, ty)] === 6;
+        }
+        if (ok && runStart < 0) runStart = k;
+        else if (!ok && runStart >= 0) {
+          const t0 = runStart / steps, t1 = k / steps;
+          addSeg(g0, segs0, p1[0] + ex * t0, p1[1] + ey * t0, p1[0] + ex * t1, p1[1] + ey * t1, 1, 1, 1);
+          runStart = -1;
         }
       }
     }
+    const isOut6 = (x, y) => {
+      if (x < 0 || y < 0 || x >= W || y >= H || M[id(x, y)] !== 6) return false;
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const nx = x + dx, ny = y + dy;
+        if (nx >= 0 && ny >= 0 && nx < W && ny < H && M[id(nx, ny)] !== 6 && !inPoly((nx + .5) * T, (ny + .5) * T, outerW)) return true;
+      }
+      return false;
+    };
+    mergeGrid(g0, segs0, isOut6, 1, 1, 1);
+  }
+  if (Rm.geo && Rm.geo.blds) {
+    for (const b of Rm.geo.blds) {
+      for (const [c, s] of b.chms || []) {
+        const vx = i => ((c === 0 || c === 3) ? b.x + i : b.x + b.w - i) * T;
+        const vy = j => ((c === 0 || c === 1) ? b.y + j : b.y + b.h - j) * T;
+        const pts = [[vx(0), vy(s + 1)], [vx(0), vy(s)], [vx(s), vy(0)], [vx(s + 1), vy(0)], [vx(s + 1), vy(1)], [vx(1), vy(s + 1)]];
+        for (let i = 0; i < pts.length; i++) { const a = pts[i], bb = pts[(i + 1) % pts.length]; addSeg(g0, segs0, a[0], a[1], bb[0], bb[1], 1, 1, 1); }
+      }
+    }
+  }
+  mergeGrid(g0, segs0, (x, y) => {
+    if (x < 0 || y < 0 || x >= W || y >= H) return true;
+    const k = id(x, y), v = M[k];
+    if (v === 1) return !(diagW && diagW[k]);
+    return !hasOuter && v === 6;
+  }, 1, 1, 1);
+  if (Rm.geo && Rm.geo.cars) {
+    for (const c of Rm.geo.cars) {
+      const pad = c.kind === 'car' ? 5 : 2.5, x0 = c.x * T + pad, y0 = c.y * T + pad, x1 = (c.x + c.w) * T - pad, y1 = (c.y + c.h) * T - pad;
+      addSeg(g0, segs0, x0, y0, x1, y0, 1, 1, 0); addSeg(g0, segs0, x1, y0, x1, y1, 1, 1, 0);
+      addSeg(g0, segs0, x1, y1, x0, y1, 1, 1, 0); addSeg(g0, segs0, x0, y1, x0, y0, 1, 1, 0);
+    }
+  }
+  mergeGrid(g0, segs0, (x, y) => x >= 0 && y >= 0 && x < W && y < H && M[id(x, y)] === 4 && !(carT && carT[id(x, y)]), 1, 1, 0);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (M[id(x, y)] === 5) addCirc(g0, circs0, (x + .5) * T, (y + .5) * T, 9.5);
+  const layers = { 0: g0, 1: g1 }, segsMap = { 0: segs0, 1: segs1 };
+  const buildUpper = (Mz, gr, arr) => {
+    if (!Mz) return;
+    mergeGrid(gr, arr, (x, y) => x >= 0 && y >= 0 && x < W && y < H && Mz[id(x, y)] === 1, 1, 1, 1);
+    mergeGrid(gr, arr, (x, y) => x < 0 || y < 0 || x >= W || y >= H || (Mz[id(x, y)] !== 2 && Mz[id(x, y)] !== 1), 1, 0, 0);
   };
-  for (const b of [[7, 7, 21, 7], [7, 17, 21, 17], [7, 38, 21, 14], [7, 56, 10, 8], [38, 56, 19, 10], [38, 69, 17, 8], [38, 79, 20, 9], [60, 13, 8, 22], [49, 40, 6, 5], [8, 74, 22, 13]]) bld(...b);
-  bld(19, 56, 12, 14, 1);
-  for (let i = 0; i < 14; i++) {
-    const r = pick([[29, 2, 7, 40], [31, 40, 7, 49], [2, 14, 5, 60], [37, 52, 30, 4], [24, 88, 42, 3], [8, 2, 48, 5]]);
-    const vert = r[3] > r[2];
-    const x = r[0] + (vert ? ri(0, r[2] - 2) : ri(2, r[2] - 5)), y = r[1] + (vert ? ri(3, r[3] - 6) : ri(0, r[3] - 2));
-    let ok = true;
-    for (let yy = y; yy < y + (vert ? 3 : 2); yy++) for (let xx = x; xx < x + (vert ? 2 : 3); xx++) if (m[id(xx, yy)] !== 3) ok = false;
-    if (ok) F(x, y, vert ? 2 : 3, vert ? 3 : 2, 4);
+  buildUpper(M2, g1, segs1);
+  if (Rm.map3) { const g2 = mkGrid(), segs2 = []; buildUpper(Rm.map3, g2, segs2); layers[2] = g2; segsMap[2] = segs2; }
+  if (Rm.mapB1) {
+    const gB = mkGrid(), segsB = [], MB = Rm.mapB1;
+    mergeGrid(gB, segsB, (x, y) => x < 0 || y < 0 || x >= W || y >= H || MB[id(x, y)] === 0 || MB[id(x, y)] === 1, 1, 1, 1);
+    mergeGrid(gB, segsB, (x, y) => x >= 0 && y >= 0 && x < W && y < H && MB[id(x, y)] === 4, 1, 1, 0);
+    layers[-1] = gB; segsMap[-1] = segsB;
   }
-  for (let x = 0; x < W; x++) { m[id(x, 0)] = 6; m[id(x, H - 1)] = 6; }
-  for (let y = 0; y < H; y++) { m[id(0, y)] = 6; m[id(W - 1, y)] = 6; }
-  const E = [
-    { n: '북서 검문소', x: 10, y: 4 }, { n: '북동 스캐브 검문소', x: 56, y: 8 },
-    { n: '서쪽 미라 거리', x: 4, y: 20 }, { n: '동쪽 경찰 저지선', x: 65, y: 53 },
-    { n: '남서 판매 사무소', x: 4, y: 68 }, { n: '남동 지하 계단', x: 63, y: 88 }
-  ];
-  for (const c of E) {
-    c.px = (c.x + .5) * T; c.py = (c.y + .5) * T;
-    for (let y = c.y - 1; y <= c.y + 1; y++) for (let x = c.x - 1; x <= c.x + 1; x++) if (m[id(x, y)] === 4) m[id(x, y)] = 3;
+  for (const d of Rm.doors || []) {
+    const dz = d.z || 0, gr = layers[dz], arr = segsMap[dz]; if (!gr) continue;
+    const x0 = d.x - d.w / 2, y0 = d.y - d.h / 2, x1 = d.x + d.w / 2, y1 = d.y + d.h / 2;
+    if (d.horiz) { const my = (y0 + y1) / 2; addSeg(gr, arr, x0, my - 4, x1, my - 4, 1, 1, 1, d); addSeg(gr, arr, x0, my + 4, x1, my + 4, 1, 1, 1, d); }
+    else { const mx = (x0 + x1) / 2; addSeg(gr, arr, mx - 4, y0, mx - 4, y1, 1, 1, 1, d); addSeg(gr, arr, mx + 4, y0, mx + 4, y1, 1, 1, 1, d); }
   }
-  const SP = [[32, 4], [4, 44], [58, 44], [34, 85], [48, 53], [20, 15]].map(([x, y]) => ({ x: (x + .5) * T, y: (y + .5) * T }));
-  R.spawn = pick(SP);
-  R.exts = E.filter(e => hyp(e.px - R.spawn.x, e.py - R.spawn.y) > 25 * T).sort(() => Math.random() - .5).slice(0, 3);
+  for (const p of Rm.props || []) {
+    const pz = p.z || 0, gr = layers[pz], arr = segsMap[pz]; if (!gr) continue;
+    const pad = 2, x0 = p.x * T + pad, y0 = p.y * T + pad, x1 = (p.x + p.w) * T - pad, y1 = (p.y + p.h) * T - pad;
+    const bl = p.cover ? 1 : 0, op_ = p.tall ? 1 : 0;
+    addSeg(gr, arr, x0, y0, x1, y0, 1, bl, op_); addSeg(gr, arr, x1, y0, x1, y1, 1, bl, op_);
+    addSeg(gr, arr, x1, y1, x0, y1, 1, bl, op_); addSeg(gr, arr, x0, y1, x0, y0, 1, bl, op_);
+  }
+  Rm.geoC = { g0, g1, layers, segs0, segs1, circs0, outerW };
+}
+function rayHit(Rm, x0, y0, x1, y1, z, mode) {
+  const gc = Rm.geoC; if (!gc) return { t: 1, nx: 0, ny: 0 };
+  const zz = z || 0, gr = (gc.layers && gc.layers[zz]) || (zz ? gc.g1 : gc.g0);
+  if (!gr) return { t: 1, nx: 0, ny: 0 };
+  const gw = gr.gw, gh = gr.gh;
+  const dx = x1 - x0, dy = y1 - y0;
+  if (dx === 0 && dy === 0) return { t: 1, nx: 0, ny: 0 };
+  let cx = Math.floor(x0 / GCELL), cy = Math.floor(y0 / GCELL);
+  const ex = Math.floor(x1 / GCELL), ey = Math.floor(y1 / GCELL);
+  const stX = dx > 0 ? 1 : -1, stY = dy > 0 ? 1 : -1;
+  const tdX = dx !== 0 ? Math.abs(GCELL / dx) : 1e9, tdY = dy !== 0 ? Math.abs(GCELL / dy) : 1e9;
+  let tmX = dx > 0 ? ((cx + 1) * GCELL - x0) / dx : dx < 0 ? (cx * GCELL - x0) / dx : 1e9;
+  let tmY = dy > 0 ? ((cy + 1) * GCELL - y0) / dy : dy < 0 ? (cy * GCELL - y0) / dy : 1e9;
+  const isOpq = mode === 'opq', isBul = mode === 'bullet';
+  let bestT = 1, bnx = 0, bny = 0;
+  const l2 = dx * dx + dy * dy;
+  for (let step = 0; step < 240; step++) {
+    if (cx >= 0 && cy >= 0 && cx < gw && cy < gh) {
+      const ci = cy * gw + cx, ss = gr.s[ci];
+      for (let i = 0; i < ss.length; i++) {
+        const sg = ss[i];
+        if (isOpq ? !sg.o : isBul ? !sg.b : !sg.s) continue;
+        if (sg.door && sg.door.open) continue;
+        const sx = sg.bx - sg.ax, sy = sg.by - sg.ay, den = dx * sy - dy * sx;
+        if (den === 0) continue;
+        const qx = sg.ax - x0, qy = sg.ay - y0, t = (qx * sy - qy * sx) / den;
+        if (t < 0 || t >= bestT) continue;
+        const u = (qx * dy - qy * dx) / den;
+        if (u < -1e-5 || u > 1 + 1e-5) continue;
+        bestT = t;
+        let nx = -sy, ny = sx; const nl = hyp(nx, ny) || 1; nx /= nl; ny /= nl;
+        if (nx * dx + ny * dy > 0) { nx = -nx; ny = -ny; }
+        bnx = nx; bny = ny;
+      }
+      if (isBul && !z) {
+        const cc = gr.c[ci];
+        for (let i = 0; i < cc.length; i++) {
+          const c = cc[i], fx = x0 - c.x, fy = y0 - c.y, b_ = 2 * (fx * dx + fy * dy), c_ = fx * fx + fy * fy - c.r * c.r, disc = b_ * b_ - 4 * l2 * c_;
+          if (disc < 0) continue;
+          const t = (-b_ - Math.sqrt(disc)) / (2 * l2);
+          if (t >= 0 && t < bestT) {
+            bestT = t; const hx = x0 + dx * t, hy = y0 + dy * t, inv = 1 / (c.r || 1);
+            bnx = (hx - c.x) * inv; bny = (hy - c.y) * inv;
+          }
+        }
+      }
+    }
+    const tNext = tmX < tmY ? tmX : tmY;
+    if (bestT <= tNext || (cx === ex && cy === ey) || tNext > 1) break;
+    if (tmX < tmY) { cx += stX; tmX += tdX; } else { cy += stY; tmY += tdY; }
+  }
+  return { t: bestT, nx: bnx, ny: bny };
+}
+function raySegCircle(x0, y0, dx, dy, cx, cy, r, maxT) {
+  const fx = x0 - cx, fy = y0 - cy, a = dx * dx + dy * dy;
+  if (a < 1e-9) return (fx * fx + fy * fy <= r * r) ? 0 : -1;
+  const c = fx * fx + fy * fy - r * r; if (c <= 0) return 0;
+  const b = 2 * (fx * dx + fy * dy), disc = b * b - 4 * a * c;
+  if (disc < 0) return -1;
+  const t = (-b - Math.sqrt(disc)) / (2 * a);
+  return (t >= 0 && t <= maxT) ? t : -1;
 }
 
 // ==================== 방 · 레이드 시뮬레이션 ====================
@@ -484,7 +941,7 @@ class RaidRoom {
       conn: client.conn,
       net: 1, fac: 'pmc',
       team: this.game === 'pvpve' ? ('p' + client.uid) : 'me',
-      x: 0, y: 0, tx: 0, ty: 0, r: 13, a: 0, ta: 0,
+      x: 0, y: 0, z: 0, tx: 0, ty: 0, r: 13, a: 0, ta: 0,
       moving: false, dead: false, out: false,
       w: { k: null }, look: null, arm: null, helm: null, bag: null
     };
@@ -522,19 +979,77 @@ class RaidRoom {
     if (tx < 0 || ty < 0 || tx >= R.W || ty >= R.H) return 1;
     return R.map[ty * R.W + tx];
   }
-  solidB(x, y) { return solidM(this.tile(x, y)); }
-  walkable(tx, ty) {
-    const R = this.R;
-    return tx > 0 && ty > 0 && tx < R.W - 1 && ty < R.H - 1 && !solidM(R.map[ty * R.W + tx]);
+  layerM(z) {
+    const R = this.R, zz = z || 0;
+    return (R.layers && R.layers[zz]) || (zz === 0 ? R.map : zz === 1 ? R.map2 : zz === 2 ? R.map3 : zz === -1 ? R.mapB1 : null);
   }
-  los(ax, ay, bx, by) {
+  tileZ(x, y, z) {
+    const R = this.R, zz = z || 0, M = this.layerM(zz);
+    if (!M) return zz === 0 ? 1 : 0;
+    const tx = x / T | 0, ty = y / T | 0;
+    if (tx < 0 || ty < 0 || tx >= R.W || ty >= R.H) return zz === 0 ? 1 : 0;
+    return M[ty * R.W + tx];
+  }
+  tile2(x, y) { return this.tileZ(x, y, 1); }
+  bldAt(x, y, z) {
+    const R = this.R, bm = R && R.bldMap && R.bldMap[z || 0];
+    if (!bm) return 0;
+    const tx = x / T | 0, ty = y / T | 0;
+    if (tx < 0 || ty < 0 || tx >= R.W || ty >= R.H) return 0;
+    return bm[ty * R.W + tx];
+  }
+  nearLink(ax, ay, bx, by, zA, zB) {
+    for (const lk of this.R.links || []) {
+      if (!((lk.fromZ === zA && lk.toZ === zB) || (lk.fromZ === zB && lk.toZ === zA))) continue;
+      const lx_ = (lk.x + .5) * T, ly_ = (lk.y + .5) * T;
+      if (hyp(ax - lx_, ay - ly_) < T * 2.5 && hyp(bx - lx_, by - ly_) < T * 2.5) return true;
+    }
+    return false;
+  }
+  canCrossFloor(ax, ay, zA, bx, by, zB) {
+    if (zA === zB) return true;
+    if (zA < 0 || zB < 0) return this.nearLink(ax, ay, bx, by, zA, zB);
+    if (Math.abs(zA - zB) === 1 && this.nearLink(ax, ay, bx, by, zA, zB)) return true;
+    const zHi = Math.max(zA, zB), zLo = Math.min(zA, zB);
+    const xLo = zLo === zA ? ax : bx, yLo = zLo === zA ? ay : by;
+    return zLo === 0 && this.bldAt(xLo, yLo, 0) === 0 && this.tileZ(xLo, yLo, zHi) === 0;
+  }
+  opqZ(x, y, z) { const zz = z || 0, v = this.tileZ(x, y, zz); if (zz === 0) return opq(v); if (zz < 0) return v === 0 || v === 1; return v === 1; }
+  solidB(x, y, z) { const zz = z || 0, v = this.tileZ(x, y, zz); if (zz === 0) return solidM(v); if (zz < 0) return v === 0 || v === 1 || v === 4; return v === 1; }
+  walkableZ(tx, ty, z) {
+    const R = this.R, zz = z || 0;
+    if (tx <= 0 || ty <= 0 || tx >= R.W - 1 || ty >= R.H - 1) return false;
+    const M = this.layerM(zz); if (!M) return false;
+    const v = M[ty * R.W + tx];
+    if (zz === 0) return !solidM(v);
+    if (zz < 0) return v === 2 || v === 3;
+    return v === 2;
+  }
+  walkable(tx, ty) { return this.walkableZ(tx, ty, 0); }
+  losZ(ax, ay, bx, by, z) {
+    if (this.R && this.R.geoC) return rayHit(this.R, ax, ay, bx, by, z || 0, 'opq').t >= 1;
     const d = hyp(bx - ax, by - ay), n = Math.ceil(d / 10);
     for (let i = 1; i < n; i++) {
       const t = i / n;
-      if (opq(this.tile(ax + (bx - ax) * t, ay + (by - ay) * t))) return false;
+      if (this.opqZ(ax + (bx - ax) * t, ay + (by - ay) * t, z || 0)) return false;
     }
     return true;
   }
+  losCross(ax, ay, zA, bx, by, zB, mode) {
+    const md = mode || 'opq', za = zA || 0, zb = zB || 0;
+    if (za === zb) return rayHit(this.R, ax, ay, bx, by, za, md).t >= 1;
+    if (!this.canCrossFloor(ax, ay, za, bx, by, zb)) return false;
+    if (za < 0 || zb < 0) return true;
+    const zHi = Math.max(za, zb), zLo = Math.min(za, zb);
+    if (rayHit(this.R, ax, ay, bx, by, zHi, md).t < 1) return false;
+    const xHi = za === zHi ? ax : bx, yHi = za === zHi ? ay : by, xLo = za === zHi ? bx : ax, yLo = za === zHi ? by : ay;
+    const dist = hyp(xLo - xHi, yLo - yHi), steps = Math.max(2, Math.ceil(dist / 20));
+    let sx = xHi, sy = yHi, found = false;
+    for (let i = 1; i <= steps; i++) { const t = i / steps, px = xHi + (xLo - xHi) * t, py = yHi + (yLo - yHi) * t; if (this.tileZ(px, py, zHi) === 0) { sx = px; sy = py; found = true; break; } }
+    if (found && rayHit(this.R, sx, sy, xLo, yLo, zLo, md).t < 1) return false;
+    return true;
+  }
+  los(ax, ay, bx, by) { return this.losZ(ax, ay, bx, by, 0); }
   inSmoke(ax, ay, bx, by) {
     const sm = this.R.smokes;
     if (!sm.length) return false;
@@ -546,24 +1061,39 @@ class RaidRoom {
     }
     return false;
   }
-  randWalk(cx, cy, rad, minD) {
-    const R = this.R;
-    for (let i = 0; i < 60; i++) {
+  randWalkZ(cx, cy, rad, minD, z) {
+    const R = this.R, zz = z || 0;
+    if (cx == null && zz !== 0) {
+      const M = this.layerM(zz); if (!M) return null;
+      const pts = [];
+      for (let ty = 1; ty < R.H - 1; ty++) for (let tx = 1; tx < R.W - 1; tx++) if (this.walkableZ(tx, ty, zz)) pts.push([tx, ty]);
+      if (!pts.length) return null;
+      for (let i = 0; i < 60; i++) {
+        const [tx, ty] = pick(pts), x = (tx + .5) * T, y = (ty + .5) * T;
+        if (minD && hyp(x - R.spawn.x, y - R.spawn.y) < minD) continue;
+        return { x, y, z: zz };
+      }
+      const [tx, ty] = pick(pts);
+      return { x: (tx + .5) * T, y: (ty + .5) * T, z: zz };
+    }
+    for (let i = 0; i < 90; i++) {
       const tx = ri(1, R.W - 2), ty = ri(1, R.H - 2);
       if (cx != null && (Math.abs(tx - cx) > rad || Math.abs(ty - cy) > rad)) continue;
-      if (!this.walkable(tx, ty)) continue;
+      if (!this.walkableZ(tx, ty, zz)) continue;
       const x = (tx + .5) * T, y = (ty + .5) * T;
       if (minD && hyp(x - R.spawn.x, y - R.spawn.y) < minD) continue;
-      return { x, y };
+      return { x, y, z: zz };
     }
     return null;
   }
-  bfs(sx, sy, tx, ty) {
-    const R = this.R, W = R.W, N = W * R.H;
-    if (!this.walkable(tx, ty)) return null;
+  randWalk(cx, cy, rad, minD) { return this.randWalkZ(cx, cy, rad, minD, 0); }
+  bfsZ(sx, sy, tx, ty, z) {
+    const R = this.R, W = R.W, N = W * R.H, zz = z || 0;
+    if (!this.walkableZ(tx, ty, zz)) return null;
     const prev = new Int32Array(N).fill(-1), q = new Int32Array(N);
     let h = 0, t = 0;
     const s = sy * W + sx, goal = ty * W + tx;
+    if (s < 0 || s >= N || goal < 0 || goal >= N) return null;
     prev[s] = s; q[t++] = s;
     const D = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
     while (h < t) {
@@ -572,8 +1102,8 @@ class RaidRoom {
       const cx = c % W, cy = c / W | 0;
       for (const [dx, dy] of D) {
         const nx = cx + dx, ny = cy + dy;
-        if (!this.walkable(nx, ny)) continue;
-        if (dx && dy && (!this.walkable(cx + dx, cy) || !this.walkable(cx, cy + dy))) continue;
+        if (!this.walkableZ(nx, ny, zz)) continue;
+        if (dx && dy && (!this.walkableZ(cx + dx, cy, zz) || !this.walkableZ(cx, cy + dy, zz))) continue;
         const n = ny * W + nx;
         if (prev[n] >= 0) continue;
         prev[n] = c; q[t++] = n;
@@ -585,29 +1115,94 @@ class RaidRoom {
     while (c !== s) { res.push({ x: (c % W + .5) * T, y: ((c / W | 0) + .5) * T }); c = prev[c]; }
     return res.reverse();
   }
+  bfs(sx, sy, tx, ty) { return this.bfsZ(sx, sy, tx, ty, 0); }
   reqPath(e, g) {
     if (this.R.pathBudget <= 0) return 2;
     this.R.pathBudget--;
-    const p = this.bfs(e.x / T | 0, e.y / T | 0, g.x / T | 0, g.y / T | 0);
+    const ez = e.z || 0, gz = g.z != null ? g.z : ez;
+    if (ez === gz) {
+      const p = this.bfsZ(e.x / T | 0, e.y / T | 0, g.x / T | 0, g.y / T | 0, ez);
+      if (!p || !p.length) return 0;
+      e.path = p; e.stuck = 0; return 1;
+    }
+    const stepZ = gz > ez ? ez + 1 : ez - 1;
+    let best = null, bd = 1e9;
+    for (const lk of this.R.links || []) {
+      let ex, ey, ox, oy, toZ;
+      if (lk.fromZ === ez && lk.toZ === stepZ) { ex = lk.bx; ey = lk.by; ox = lk.tx; oy = lk.ty; toZ = lk.toZ; }
+      else if (lk.toZ === ez && lk.fromZ === stepZ) { ex = lk.tx; ey = lk.ty; ox = lk.bx; oy = lk.by; toZ = lk.fromZ; }
+      else continue;
+      const d = hyp(e.x - (ex + .5) * T, e.y - (ey + .5) * T) + hyp(g.x - (ox + .5) * T, g.y - (oy + .5) * T) * .5;
+      if (d < bd) { bd = d; best = { ex, ey, ox, oy, toZ }; }
+    }
+    if (!best) return 0;
+    const p = this.bfsZ(e.x / T | 0, e.y / T | 0, best.ex, best.ey, ez);
     if (!p || !p.length) return 0;
+    p.push({ x: (best.ox + .5) * T, y: (best.oy + .5) * T, portalZ: best.toZ });
     e.path = p; e.stuck = 0; return 1;
   }
   resolve(o, dx, dy) {
-    const R = this.R, r = o.r;
+    const r = o.r, z = o.z || 0;
     const x0 = (o.x - r) / T | 0, x1 = (o.x + r) / T | 0, y0 = (o.y - r) / T | 0, y1 = (o.y + r) / T | 0;
     for (let ty = y0; ty <= y1; ty++) for (let tx = x0; tx <= x1; tx++) {
-      if (!solidM(tx < 0 || ty < 0 || tx >= R.W || ty >= R.H ? 1 : R.map[ty * R.W + tx])) continue;
+      if (this.walkableZ(tx, ty, z)) continue;
       const L = tx * T, Rr = L + T, Tp = ty * T, B = Tp + T;
       const cx = clamp(o.x, L, Rr), cy = clamp(o.y, Tp, B);
       if ((o.x - cx) ** 2 + (o.y - cy) ** 2 >= r * r) continue;
       if (dx > 0) o.x = L - r; else if (dx < 0) o.x = Rr + r; else if (dy > 0) o.y = Tp - r; else if (dy < 0) o.y = B + r;
     }
   }
-  moveC(o, dx, dy) { o.x += dx; this.resolve(o, dx, 0); o.y += dy; this.resolve(o, 0, dy); }
+  resolveGeo(o) {
+    const R = this.R, gc = R.geoC, r = o.r, z = o.z || 0, gr = (gc.layers && gc.layers[z]) || (z ? gc.g1 : gc.g0);
+    if (!gr) return;
+    const gw = gr.gw, gh = gr.gh;
+    for (let it = 0; it < 3; it++) {
+      const x0 = clamp(Math.floor((o.x - r - 2) / GCELL), 0, gw - 1), x1 = clamp(Math.floor((o.x + r + 2) / GCELL), 0, gw - 1);
+      const y0 = clamp(Math.floor((o.y - r - 2) / GCELL), 0, gh - 1), y1 = clamp(Math.floor((o.y + r + 2) / GCELL), 0, gh - 1);
+      let moved = false;
+      for (let cy = y0; cy <= y1; cy++) for (let cx = x0; cx <= x1; cx++) {
+        const ci = cy * gw + cx, ss = gr.s[ci];
+        for (let i = 0; i < ss.length; i++) {
+          const sg = ss[i]; if (!sg.s || (sg.door && sg.door.open)) continue;
+          const vx = sg.bx - sg.ax, vy = sg.by - sg.ay, l2 = vx * vx + vy * vy; if (l2 < 1e-6) continue;
+          const t = clamp(((o.x - sg.ax) * vx + (o.y - sg.ay) * vy) / l2, 0, 1);
+          const px = sg.ax + vx * t, py = sg.ay + vy * t, dx = o.x - px, dy = o.y - py, d2 = dx * dx + dy * dy;
+          if (d2 < r * r) {
+            if (d2 > 1e-8) { const d = Math.sqrt(d2), p = (r - d) / d; o.x += dx * p; o.y += dy * p; }
+            else { const inv = 1 / Math.sqrt(l2); o.x += -vy * inv * r; o.y += vx * inv * r; }
+            moved = true;
+          }
+        }
+        if (!z) {
+          const cc = gr.c[ci];
+          for (let i = 0; i < cc.length; i++) {
+            const c = cc[i], dx = o.x - c.x, dy = o.y - c.y, mr = r + c.r, d2 = dx * dx + dy * dy;
+            if (d2 < mr * mr && d2 > 1e-8) { const d = Math.sqrt(d2), p = (mr - d) / d; o.x += dx * p; o.y += dy * p; moved = true; }
+          }
+        }
+      }
+      if (!moved) break;
+    }
+    o.x = clamp(o.x, r, R.W * T - r); o.y = clamp(o.y, r, R.H * T - r);
+  }
+  moveC(o, dx, dy) {
+    if (!this.R || !this.R.geoC) { o.x += dx; this.resolve(o, dx, 0); o.y += dy; this.resolve(o, 0, dy); return; }
+    const dist = hyp(dx, dy), steps = Math.max(1, Math.ceil(dist / (o.r * .6)));
+    const sx = dx / steps, sy = dy / steps;
+    for (let st = 0; st < steps; st++) { o.x += sx; o.y += sy; this.resolveGeo(o); }
+  }
   follow(e, spd, dt) {
     if (!e.path || !e.path.length) return true;
     const n = e.path[0], dx = n.x - e.x, dy = n.y - e.y, d = hyp(dx, dy);
-    if (d < 8) { e.path.shift(); return !e.path.length; }
+    if (d < 10) { if (n.portalZ != null) { e.z = n.portalZ; e.x = n.x; e.y = n.y; e.path.shift(); return true; } e.path.shift(); return !e.path.length; }
+    if (this.R.doors && this.R.doors.length) {
+      const ez = e.z || 0;
+      for (let di = 0; di < this.R.doors.length; di++) {
+        const dr = this.R.doors[di];
+        if (dr.open || dr.locked || (dr.z || 0) !== ez) continue;
+        if (hyp(dr.x - e.x, dr.y - e.y) < 46) { dr.open = true; this.ev.push(['dr', di, 1]); break; }
+      }
+    }
     const ox = e.x, oy = e.y;
     this.moveC(e, dx / d * spd * dt, dy / d * spd * dt);
     e.face = turn(e.face, Math.atan2(dy, dx), 6 * dt);
@@ -625,12 +1220,12 @@ class RaidRoom {
     return true;
   }
 
-  mkEnemy(type, x, y, team, look) {
+  mkEnemy(type, x, y, team, look, z) {
     const t = ET[type], k = t.kit();
     return {
       type, fac: t.fac, team: team || type, tgt: null,
-      look: look || (type === 'scav' ? scavLook() : type === 'raider' ? { body: '#2e3238', glove: '#1e1f1a' } : { body: '#4a5236' }),
-      x, y, r: 13, face: rnd(0, 6.28), hp: { ...t.hp }, ...k,
+      look: look || (type === 'scav' ? scavLook() : type === 'boss' ? { body: '#202b3a', glove: '#1a1b18', band: '#d84040' } : type === 'raider' ? { body: '#2e3238', glove: '#1e1f1a' } : { body: '#4a5236' }),
+      x, y, z: z || 0, r: 13, face: rnd(0, 6.28), hp: { ...t.hp }, ...k,
       state: 'patrol', path: null, wait: rnd(0, 3), cool: 0, rel: 0, burst: 0, bp: 0,
       react: 0, sees: false, sightT: rnd(0, .2), alertT: 0, lostT: 0, strafeT: 0, sd: 0,
       stuck: 0, moving: false, dead: false, flash: 0, blind: 0
@@ -649,12 +1244,14 @@ class RaidRoom {
       enemies: [], bullets: [], nades: [], smokes: [], pathBudget: 0
     };
     withSeed(seed, () => (cfg.easy ? genGZ(R) : genMap(R)));
+    buildGeo(R);
 
     // 적 생성
     const n = this.players.length;
     for (let i = 0; i < cfg.scav + Math.max(0, n - 1) * ri(2, 3); i++) {
-      const p = this.randWalk(null, null, 0, 1000);
-      if (p) R.enemies.push(this.mkEnemy('scav', p.x, p.y));
+      const sz = (R.mapB1 && i < 2) ? -1 : (R.map2 && i >= 2 && i < 4) ? 1 : (R.map3 && i === 4) ? 2 : 0;
+      const p = this.randWalkZ(null, null, 0, sz === 0 ? 1000 : 400, sz) || this.randWalk(null, null, 0, 1000);
+      if (p) R.enemies.push(this.mkEnemy('scav', p.x, p.y, null, null, p.z || 0));
     }
     for (let si = 0; si < (cfg.pmc || []).length; si++) {
       const sp_ = this.randWalk(null, null, 0, 1500);
@@ -669,6 +1266,15 @@ class RaidRoom {
     if (rp) for (let i = 0; i < ri(1, 2); i++) {
       const q = this.randWalk(rp.x / T | 0, rp.y / T | 0, 4, 0);
       if (q) R.enemies.push(this.mkEnemy('raider', q.x, q.y));
+    }
+    if (cfg.easy && Math.random() < .35) {
+      const bz = Math.random() < .5 ? 1 : 0;
+      const bp = this.randWalkZ(94, 102, 10, 400, bz) || this.randWalkZ(52, 144, 10, 400, bz);
+      if (bp) {
+        R.enemies.push(this.mkEnemy('boss', bp.x, bp.y, 'boss', null, bp.z || 0));
+        const bg = this.randWalkZ(bp.x / T | 0, bp.y / T | 0, 4, 0, bp.z || 0);
+        if (bg) R.enemies.push(this.mkEnemy('raider', bg.x, bg.y, 'boss', null, bg.z || 0));
+      }
     }
 
     // 플레이어 스폰
@@ -687,6 +1293,7 @@ class RaidRoom {
       used.push(pt);
       pl.x = pl.tx = Math.round(pt.x);
       pl.y = pl.ty = Math.round(pt.y);
+      pl.z = 0;
       pl.dead = false; pl.out = false;
       const pc = PMC_BODY[i % PMC_BODY.length];
       pl.look = { body: pc[0], glove: pc[1], band: pc[2] };
@@ -696,12 +1303,12 @@ class RaidRoom {
     this.live = true;
     this.bq = []; this.ev = []; this.sT = 0; this.dT = 0;
     const en = R.enemies.map(e => ({
-      type: e.type, x: Math.round(e.x), y: Math.round(e.y), team: e.team,
+      type: e.type, x: Math.round(e.x), y: Math.round(e.y), z: e.z || 0, team: e.team,
       look: e.look, w: e.w, arm: e.arm, helm: e.helm, bag: e.bag,
       rich: e.rich, rolls: e.rolls, face: e.face
     }));
     const plList = this.players.map(p => ({ id: p.id, name: p.name }));
-    this.bcast({ t: 'start', seed, map: this.map, night: this.night, game: this.game, sp, en, pl: plList });
+    this.bcast({ t: 'start', pv: 2, seed, map: this.map, night: this.night, game: this.game, sp, en, pl: plList });
 
     this.lastTick = Date.now();
     this.tickTimer = setInterval(() => this.tick(), 50);
@@ -709,25 +1316,29 @@ class RaidRoom {
   }
 
   // ----- 전투 · AI · 투척물 -----
-  alertAt(x, y, rad, src) {
+  alertAt(x, y, rad, src, z) {
+    const sz = z != null ? z : (src ? src.z || 0 : 0);
     for (const e of this.R.enemies) {
       if (e.dead || e.state === 'combat' || e === src) continue;
       if (src && !this.hostile(e, src)) continue;
-      if (hyp(e.x - x, e.y - y) < rad) {
+      const dz = Math.abs((e.z || 0) - sz), k = dz === 0 ? 1 : dz === 1 ? .55 : .25;
+      if (hyp(e.x - x, e.y - y) < rad * k) {
         e.state = 'inv';
-        e.goal = { x: x + rnd(-120, 120), y: y + rnd(-120, 120) };
+        e.goal = { x: x + rnd(-120, 120), y: y + rnd(-120, 120), z: sz };
         e.path = null; e.alertT = 20;
       }
     }
   }
   canSee(e, t) {
     if (e.blind > 0) return false;
+    const ez = e.z || 0, tz = t.z || 0;
+    if (ez !== tz && !this.canCrossFloor(e.x, e.y, ez, t.x, t.y, tz)) return false;
     const tt = ET[e.type], d = hyp(t.x - e.x, t.y - e.y);
     let rng = tt.sight * (t.moving ? 1 : .85);
-    if (this.R.night) rng *= (e.fac === 'pmc' || e.fac === 'raider') ? .72 : .58;
+    if (this.R.night || ez < 0) rng *= (e.fac === 'pmc' || e.fac === 'raider') ? .72 : .58;
     if (d > rng) return false;
     if (d > 110 && e.alertT <= 0 && Math.abs(angD(e.face, Math.atan2(t.y - e.y, t.x - e.x))) > 1.1) return false;
-    return this.los(e.x, e.y, t.x, t.y) && !this.inSmoke(e.x, e.y, t.x, t.y);
+    return this.losCross(e.x, e.y, ez, t.x, t.y, tz, 'opq') && !this.inSmoke(e.x, e.y, t.x, t.y);
   }
   findTgt(e) {
     let best = null, bd = 1e9;
@@ -739,17 +1350,18 @@ class RaidRoom {
     for (const o of this.R.enemies) if (o !== e && !o.dead && this.hostile(e, o)) chk(o);
     return best;
   }
-  shoot(x, y, a, d, am, own, src) {
+  shoot(x, y, a, d, am, own, src, z, tz) {
     const sp = d.vel;
     const bb = {
       x: x + Math.cos(a) * 16, y: y + Math.sin(a) * 16,
+      z: z || 0, tz: tz != null ? tz : (z || 0),
       vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
       am, own, src, dist: 0, maxd: (d.pel && !DB[am].slug) ? 650 : 1800,
       wn: d.n, pn: src && src.net ? src.name : (src && src.type ? ET[src.type].n : '적')
     };
     this.R.bullets.push(bb);
     const sref = own === 'e' ? ('e' + this.R.enemies.indexOf(src)) : src.id;
-    this.bq.push([+bb.x.toFixed(1), +bb.y.toFixed(1), +bb.vx.toFixed(1), +bb.vy.toFixed(1), am, sref, bb.maxd, d.n, d.cal]);
+    this.bq.push([+bb.x.toFixed(1), +bb.y.toFixed(1), +bb.vx.toFixed(1), +bb.vy.toFixed(1), am, sref, bb.maxd, d.n, d.cal, bb.z || 0, bb.tz != null ? bb.tz : (bb.z || 0)]);
   }
   fireE(e) {
     const d = DB[e.w.k], am = DB[e.w.at];
@@ -759,7 +1371,8 @@ class RaidRoom {
     const pel = am.slug ? 1 : (d.pel || 1);
     const tm = e.tgt && e.tgt.moving;
     const sp = (ET[e.type].spr * (this.R.cfg.easy ? 1.25 : 1) + (e.moving ? 4 : 0) + (tm ? 3 : 0) + (pel > 1 ? d.spr * .5 : 0)) * PI / 180;
-    for (let i = 0; i < pel; i++) this.shoot(e.x, e.y, e.face + rnd(-sp, sp), d, e.w.at, 'e', e);
+    const tz = e.tgt ? (e.tgt.z || 0) : (e.z || 0);
+    for (let i = 0; i < pel; i++) this.shoot(e.x, e.y, e.face + rnd(-sp, sp), d, e.w.at, 'e', e, e.z || 0, tz);
     const sup_ = !!(e.w.mods && e.w.mods.muzzle && e.w.mods.muzzle.k === 'sup');
     this.alertAt(e.x, e.y, sup_ ? 250 : 650, e);
   }
@@ -781,7 +1394,7 @@ class RaidRoom {
     const Tg = e.tgt;
     let dx = 0, dy = 0, dist = 1;
     if (Tg) { dx = Tg.x - e.x; dy = Tg.y - e.y; dist = hyp(dx, dy) || 1; }
-    if (e.sees && Tg) { e.state = 'combat'; e.lastSeen = { x: Tg.x, y: Tg.y }; e.lostT = 0; e.alertT = 25; }
+    if (e.sees && Tg) { e.state = 'combat'; e.lastSeen = { x: Tg.x, y: Tg.y, z: Tg.z || 0 }; e.lostT = 0; e.alertT = 25; }
     if (e.state === 'combat') {
       if (e.sees && Tg) {
         const ta = Math.atan2(dy, dx);
@@ -809,9 +1422,9 @@ class RaidRoom {
         let g = null;
         if (e.fac === 'pmc' && e.team) {
           const lead = this.R.enemies.find(o => o.team === e.team && !o.dead);
-          if (lead && lead !== e && hyp(lead.x - e.x, lead.y - e.y) > 90) g = this.randWalk(lead.x / T | 0, lead.y / T | 0, 2, 0);
+          if (lead && lead !== e && hyp(lead.x - e.x, lead.y - e.y) > 90) g = this.randWalkZ(lead.x / T | 0, lead.y / T | 0, 2, 0, lead.z || 0);
         }
-        g = g || this.randWalk(e.x / T | 0, e.y / T | 0, roam, 0);
+        g = g || this.randWalkZ(e.x / T | 0, e.y / T | 0, roam, 0, e.z || 0);
         if (!g || this.reqPath(e, g) === 0) e.wait = 1;
       } else if (this.follow(e, e.fac === 'pmc' ? 75 : 50, dt)) {
         e.path = null; e.wait = e.fac === 'pmc' ? rnd(.5, 2) : rnd(1.5, 5);
@@ -867,29 +1480,66 @@ class RaidRoom {
 
   updBullets(dt) {
     const B = this.R.bullets;
+    const canHitZ = (bz, btz, tz, tx, ty) => tz === bz || (bz !== btz && tz === btz) || (bz >= 1 && tz === 0 && this.bldAt(tx, ty, 0) === 0 && this.tileZ(tx, ty, bz) === 0);
     for (let i = B.length - 1; i >= 0; i--) {
-      const b = B[i], tot = hyp(b.vx, b.vy) * dt, n = Math.max(1, Math.ceil(tot / 8));
+      const b = B[i], dx = b.vx * dt, dy = b.vy * dt, tot = hyp(dx, dy);
+      const x0 = b.x, y0 = b.y, bz = b.z || 0, btz = b.tz != null ? b.tz : bz;
       let dead = false;
-      for (let s = 0; s < n && !dead; s++) {
-        b.x += b.vx * dt / n; b.y += b.vy * dt / n; b.dist += tot / n;
-        if (this.solidB(b.x, b.y)) { dead = true; break; }
-        for (const e of this.R.enemies) {
-          if (e.dead || e === b.src || (e.x - b.x) ** 2 + (e.y - b.y) ** 2 >= (e.r + 2) ** 2) continue;
-          if (b.src && !this.hostile(b.src, e)) continue;
-          this.hitEnemy(e, DB[b.am], b); dead = true; break;
+      if (this.R.geoC) {
+        const zHi = Math.max(bz, btz), zLo = Math.min(bz, btz);
+        let hr = rayHit(this.R, x0, y0, x0 + dx, y0 + dy, bz === btz ? bz : zHi, 'bullet');
+        if (bz !== btz && zLo === 0 && hr.t >= 1 && this.tileZ(x0, y0, zHi) === 0) {
+          const hr0 = rayHit(this.R, x0, y0, x0 + dx, y0 + dy, 0, 'bullet');
+          if (hr0.t < hr.t) hr = hr0;
         }
-        if (!dead) {
-          // 랙 보상: 최신 좌표 + 0.1초 전 + 0.2초 전 위치 중 하나라도 맞으면 피격(쏜 사람이 본 화면 기준)
-          for (const p of this.players) {
-            if (p.dead || p === b.src) continue;
-            if (b.src && !this.hostile(b.src, p)) continue;
-            const rr = (p.r + 3) ** 2;
-            let hit = (p.tx - b.x) ** 2 + (p.ty - b.y) ** 2 < rr;
-            if (!hit) for (const ms of [100, 200]) { const q = this.posAt(p, ms); if ((q[0] - b.x) ** 2 + (q[1] - b.y) ** 2 < rr) { hit = true; break; } }
-            if (!hit) continue;
-            p.conn.send({ t: 'h', am: b.am, vx: b.vx, vy: b.vy, pn: b.pn, wn: b.wn });
-            if (b.src && b.src.net && b.src.conn) b.src.conn.send({ t: 'hc' });
-            dead = true; break;
+        let maxT = hr.t, hitKind = hr.t < 1 ? 'wall' : null, hitObj = null;
+        for (const e of this.R.enemies) {
+          if (e.dead || e === b.src) continue;
+          if (!canHitZ(bz, btz, e.z || 0, e.x, e.y)) continue;
+          if (b.src && !this.hostile(b.src, e)) continue;
+          const t = raySegCircle(x0, y0, dx, dy, e.x, e.y, e.r + 2, maxT);
+          if (t >= 0 && t < maxT) { maxT = t; hitKind = 'e'; hitObj = e; }
+        }
+        for (const p of this.players) {
+          if (p.dead || p === b.src) continue;
+          if (!canHitZ(bz, btz, p.z || 0, p.x, p.y)) continue;
+          if (b.src && !this.hostile(b.src, p)) continue;
+          const rad = p.r + 3;
+          let t = raySegCircle(x0, y0, dx, dy, p.tx, p.ty, rad, maxT);
+          if (t < 0) for (const ms of [100, 200]) { const q = this.posAt(p, ms); const tq = raySegCircle(x0, y0, dx, dy, q[0], q[1], rad, maxT); if (tq >= 0 && (t < 0 || tq < t)) t = tq; }
+          if (t >= 0 && t < maxT) { maxT = t; hitKind = 'p'; hitObj = p; }
+        }
+        b.x = x0 + dx * maxT; b.y = y0 + dy * maxT; b.dist += tot * maxT;
+        if (hitKind === 'e') { this.hitEnemy(hitObj, DB[b.am], b); dead = true; }
+        else if (hitKind === 'p') {
+          hitObj.conn.send({ t: 'h', am: b.am, vx: b.vx, vy: b.vy, pn: b.pn, wn: b.wn });
+          if (b.src && b.src.net && b.src.conn) b.src.conn.send({ t: 'hc' });
+          dead = true;
+        } else if (hitKind === 'wall') dead = true;
+      } else {
+        const n = Math.max(1, Math.ceil(tot / 8));
+        for (let s = 0; s < n && !dead; s++) {
+          b.x += dx / n; b.y += dy / n; b.dist += tot / n;
+          if (this.solidB(b.x, b.y, bz)) { dead = true; break; }
+          for (const e of this.R.enemies) {
+            if (e.dead || e === b.src || (e.x - b.x) ** 2 + (e.y - b.y) ** 2 >= (e.r + 2) ** 2) continue;
+            if (!canHitZ(bz, btz, e.z || 0, e.x, e.y)) continue;
+            if (b.src && !this.hostile(b.src, e)) continue;
+            this.hitEnemy(e, DB[b.am], b); dead = true; break;
+          }
+          if (!dead) {
+            for (const p of this.players) {
+              if (p.dead || p === b.src) continue;
+              if (!canHitZ(bz, btz, p.z || 0, p.x, p.y)) continue;
+              if (b.src && !this.hostile(b.src, p)) continue;
+              const rr = (p.r + 3) ** 2;
+              let hit = (p.tx - b.x) ** 2 + (p.ty - b.y) ** 2 < rr;
+              if (!hit) for (const ms of [100, 200]) { const q = this.posAt(p, ms); if ((q[0] - b.x) ** 2 + (q[1] - b.y) ** 2 < rr) { hit = true; break; } }
+              if (!hit) continue;
+              p.conn.send({ t: 'h', am: b.am, vx: b.vx, vy: b.vy, pn: b.pn, wn: b.wn });
+              if (b.src && b.src.net && b.src.conn) b.src.conn.send({ t: 'hc' });
+              dead = true; break;
+            }
           }
         }
       }
@@ -902,34 +1552,45 @@ class RaidRoom {
     for (const s of R.smokes) s.t -= dt;
     R.smokes = R.smokes.filter(s => s.t > 0);
     for (let i = R.nades.length - 1; i >= 0; i--) {
-      const g = R.nades[i]; g.fuse -= dt;
-      const nx = g.x + g.vx * dt, ny = g.y + g.vy * dt;
-      if (this.solidB(nx, g.y)) g.vx *= -.45; else g.x = nx;
-      if (this.solidB(g.x, ny)) g.vy *= -.45; else g.y = ny;
+      const g = R.nades[i]; g.fuse -= dt; const gz = g.z || 0;
+      const dx = g.vx * dt, dy = g.vy * dt;
+      if (R.geoC) {
+        const hr = rayHit(R, g.x, g.y, g.x + dx, g.y + dy, gz, 'bullet');
+        if (hr.t < 1) {
+          const bt = Math.max(0, hr.t - .02); g.x += dx * bt; g.y += dy * bt;
+          const dot = g.vx * hr.nx + g.vy * hr.ny;
+          g.vx = (g.vx - 2 * dot * hr.nx) * .45; g.vy = (g.vy - 2 * dot * hr.ny) * .45;
+        } else { g.x += dx; g.y += dy; }
+      } else {
+        const nx = g.x + dx, ny = g.y + dy;
+        if (this.solidB(nx, g.y, gz)) g.vx *= -.45; else g.x = nx;
+        if (this.solidB(g.x, ny, gz)) g.vy *= -.45; else g.y = ny;
+      }
+      if (gz >= 1 && this.tileZ(g.x, g.y, gz) === 0) g.z = 0;
       const fr = Math.pow(.18, dt); g.vx *= fr; g.vy *= fr;
       if (g.fuse <= 0) {
-        const d = DB[g.k];
+        const d = DB[g.k], dz = g.z || 0;
         if (d.nt === 'frag') {
-          this.alertAt(g.x, g.y, 1200, g.who);
+          this.alertAt(g.x, g.y, 1200, g.who, dz);
           for (const e of R.enemies) {
             if (e.dead) continue;
             const dist = hyp(e.x - g.x, e.y - g.y);
-            if (dist < d.rad && this.los(g.x, g.y, e.x, e.y)) {
+            if (dist < d.rad && this.losCross(g.x, g.y, dz, e.x, e.y, e.z || 0, 'opq')) {
               const dmg = d.dmg * (.25 + .75 * (1 - dist / d.rad));
               this.hitEnemy(e, { dmg, pen: 25 }, { vx: e.x - g.x, vy: e.y - g.y, src: g.who });
             }
           }
         } else if (d.nt === 'flash') {
-          this.alertAt(g.x, g.y, 900, g.who);
+          this.alertAt(g.x, g.y, 900, g.who, dz);
           for (const e of R.enemies) {
             if (e.dead) continue;
             const dist = hyp(e.x - g.x, e.y - g.y);
-            if (dist < d.rad && this.los(g.x, g.y, e.x, e.y)) {
+            if (dist < d.rad && this.losCross(g.x, g.y, dz, e.x, e.y, e.z || 0, 'opq')) {
               e.blind = 4.5; e.sees = false; e.tgt = null; e.state = 'look'; e.wait = 4.5;
             }
           }
         } else if (d.nt === 'smoke') {
-          R.smokes.push({ x: g.x, y: g.y, r: d.rad, t: d.dur, max: d.dur });
+          R.smokes.push({ x: g.x, y: g.y, z: dz, r: d.rad, t: d.dur, max: d.dur });
         }
         R.nades.splice(i, 1);
       }
@@ -962,9 +1623,9 @@ class RaidRoom {
         const o = R.enemies[i];
         if (o.dead) continue;
         e.push([i, Math.round(o.x), Math.round(o.y), +o.face.toFixed(2),
-          (o.sees ? 1 : 0) | (o.moving ? 2 : 0) | (o.flash > 0 ? 4 : 0) | (o.blind > 0 ? 8 : 0) | (o.state === 'combat' ? 16 : 0)]);
+          (o.sees ? 1 : 0) | (o.moving ? 2 : 0) | (o.flash > 0 ? 4 : 0) | (o.blind > 0 ? 8 : 0) | (o.state === 'combat' ? 16 : 0), o.z || 0]);
       }
-      const p = this.players.map(q => [q.id, Math.round(q.tx), Math.round(q.ty), +q.ta.toFixed(2), q.moving ? 1 : 0, q.dead ? 1 : 0, q.w && q.w.k]);
+      const p = this.players.map(q => [q.id, Math.round(q.tx), Math.round(q.ty), +q.ta.toFixed(2), q.moving ? 1 : 0, q.dead ? 1 : 0, q.w && q.w.k, q.z || 0]);
       const m = { t: 's', e, p, b: this.bq, v: this.ev };
       this.bq = []; this.ev = [];
       this.dT -= .066;
@@ -988,7 +1649,7 @@ class RaidRoom {
     switch (m.t) {
       case 'u':
         if (!p.dead) {
-          p.tx = +m.x || 0; p.ty = +m.y || 0; p.ta = +m.a || 0;
+          p.tx = +m.x || 0; p.ty = +m.y || 0; p.ta = +m.a || 0; p.z = clamp(Math.round(+m.z || 0), -1, 2);
           { const nw = Date.now(); (p.hist = p.hist || []).push([nw, p.tx, p.ty]); while (p.hist.length > 1 && nw - p.hist[0][0] > 400) p.hist.shift(); }
           p.moving = !!m.mv; p.w = { k: m.k || null };
           if (m.d) Object.assign(p, { look: m.d.look || p.look, arm: m.d.arm, helm: m.d.helm, bag: m.d.bag });
@@ -996,23 +1657,31 @@ class RaidRoom {
         break;
       case 'sh':
         if (!p.dead && DB[m.wk] && DB[m.am]) {
-          this.shoot(+m.x, +m.y, +m.a, DB[m.wk], m.am, 'n', p);
-          this.alertAt(+m.x, +m.y, 650, p);
+          const z = clamp(Math.round(+m.z || 0), -1, 2);
+          const tz = m.tz != null ? clamp(Math.round(+m.tz || 0), -1, 2) : z;
+          this.shoot(+m.x, +m.y, +m.a, DB[m.wk], m.am, 'n', p, z, tz);
+          this.alertAt(+m.x, +m.y, 650, p, z);
         }
         break;
       case 'ng':
         if (!p.dead && DB[m.k] && DB[m.k].fuse != null) {
-          this.R.nades.push({ x: +m.x, y: +m.y, vx: +m.vx, vy: +m.vy, k: m.k, fuse: DB[m.k].fuse, who: p });
-          this.ev.push(['ng', p.id, +m.x, +m.y, +m.vx, +m.vy, m.k]);
+          const gz = clamp(Math.round(+m.z || 0), -1, 2);
+          this.R.nades.push({ x: +m.x, y: +m.y, z: gz, vx: +m.vx, vy: +m.vy, k: m.k, fuse: DB[m.k].fuse, who: p });
+          this.ev.push(['ng', p.id, +m.x, +m.y, +m.vx, +m.vy, m.k, gz]);
         }
         break;
       case 'pd':
         if (!p.dead) {
           p.dead = true; p.out = false;
-          this.ev.push(['pd', p.id, +m.x || 0, +m.y || 0, m.items || []]);
+          this.ev.push(['pd', p.id, +m.x || 0, +m.y || 0, m.items || [], clamp(Math.round(+m.z || 0), -1, 2)]);
           if (!this.players.some(q => !q.dead)) setTimeout(() => this.endAll(), 400);
         }
         break;
+      case 'dr': {
+        const dr = this.R.doors && this.R.doors[m.i];
+        if (dr && !dr.locked) { dr.open = !!m.o; this.ev.push(['dr', m.i, dr.open ? 1 : 0]); }
+        break;
+      }
       case 'px':
         if (!p.dead) {
           p.dead = true; p.out = true;
