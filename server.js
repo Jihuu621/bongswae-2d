@@ -37,8 +37,8 @@ function wsEncode(payload, opcode = 1) {
   return Buffer.concat([hdr, data]);
 }
 
-function attachWS(socket, onMsg, onClose) {
-  let buf = Buffer.alloc(0);
+function attachWS(socket, onMsg, onClose, head) {
+  let buf = head && head.length ? Buffer.from(head) : Buffer.alloc(0);
   let frag = null;
   let closed = false;
   const conn = {
@@ -51,6 +51,8 @@ function attachWS(socket, onMsg, onClose) {
       if (closed) return;
       closed = true;
       conn.open = false;
+      buf = Buffer.alloc(0);
+      frag = null;
       try { socket.write(wsEncode(Buffer.alloc(0), 8)); } catch (_) {}
       try { socket.end(); } catch (_) {}
     }
@@ -59,11 +61,16 @@ function attachWS(socket, onMsg, onClose) {
     if (closed) return;
     closed = true;
     conn.open = false;
+    buf = Buffer.alloc(0);
+    frag = null;
     onClose();
   };
-  socket.on('data', chunk => {
-    buf = Buffer.concat([buf, chunk]);
-    while (buf.length >= 2) {
+  const abort = () => {
+    die();
+    try { socket.destroy(); } catch (_) {}
+  };
+  const pump = () => {
+    while (!closed && buf.length >= 2) {
       const b0 = buf[0], b1 = buf[1];
       const fin = (b0 & 0x80) !== 0;
       const op = b0 & 0x0f;
@@ -76,10 +83,11 @@ function attachWS(socket, onMsg, onClose) {
         off = 4;
       } else if (len === 127) {
         if (buf.length < 10) break;
+        if (buf.readUInt32BE(2) !== 0) { abort(); return; }
         len = buf.readUInt32BE(6);
         off = 10;
       }
-      if (len > 128 * 1024) { conn.close(); return; }
+      if (len > 128 * 1024) { abort(); return; }
       const total = off + (masked ? 4 : 0) + len;
       if (buf.length < total) break;
       let data = Buffer.allocUnsafe(len);
@@ -92,10 +100,13 @@ function attachWS(socket, onMsg, onClose) {
       }
       buf = buf.subarray(total);
       if (op === 8) { die(); try { socket.end(); } catch (_) {} return; }
-      if (op === 9) { try { socket.write(wsEncode(data, 10)); } catch (_) {} continue; }
+      if (op === 9) { if (data.length <= 125) try { socket.write(wsEncode(data, 10)); } catch (_) {} continue; }
       if (op === 10) continue;
       if (op === 1 || op === 0) {
-        frag = op === 1 ? data : (frag ? Buffer.concat([frag, data]) : data);
+        if (op === 0 && !frag) { abort(); return; }
+        const nextLen = (op === 1 ? 0 : frag.length) + data.length;
+        if (nextLen > 128 * 1024) { abort(); return; }
+        frag = op === 1 ? data : Buffer.concat([frag, data]);
         if (fin && frag) {
           const str = frag.toString('utf8');
           frag = null;
@@ -103,9 +114,16 @@ function attachWS(socket, onMsg, onClose) {
         }
       }
     }
+  };
+  socket.on('data', chunk => {
+    if (closed) return;
+    if (buf.length + chunk.length > 256 * 1024) { abort(); return; }
+    buf = Buffer.concat([buf, chunk]);
+    pump();
   });
   socket.on('close', die);
   socket.on('error', die);
+  if (buf.length) setImmediate(pump);
   return conn;
 }
 
@@ -983,7 +1001,8 @@ class RaidRoom {
     return true;
   }
 
-  removePlayer(player, why) {
+  removePlayer(player, why, conn) {
+    if (conn && player.conn !== conn) return;
     const i = this.players.indexOf(player);
     if (i < 0) return;
     if (this.live) {
@@ -1877,13 +1896,18 @@ class RaidRoom {
           p.tx = nx; p.ty = ny; p.ta = Number.isFinite(+m.a) ? +m.a : p.ta; p.z = nz;
           (p.hist = p.hist || []).push([now, p.tx, p.ty]);
           while (p.hist.length > 1 && now - p.hist[0][0] > 400) p.hist.shift();
-          p.moving = !!m.mv; p.w = { k: (m.k && DB[m.k]) ? m.k : null };
+          p.moving = !!m.mv; p.w = { k: (typeof m.k === 'string' && Object.hasOwn(DB, m.k)) ? m.k : null };
           if (m.d && typeof m.d === 'object') Object.assign(p, { look: m.d.look || p.look, arm: m.d.arm, helm: m.d.helm, bag: m.d.bag });
         }
         break;
       case 'sh':
-        if (!p.dead && DB[m.wk] && DB[m.am] && DB[m.wk].c === 'wpn' && DB[m.am].c === 'ammo' && now - (p.lastSh || 0) >= 40) {
+        if (!p.dead && typeof m.wk === 'string' && typeof m.am === 'string' && Object.hasOwn(DB, m.wk) && Object.hasOwn(DB, m.am) && DB[m.wk].c === 'wpn' && DB[m.am].c === 'ammo') {
+          const pel = DB[m.wk].pel || 1;
+          const cap = pel > 1 ? pel : 2;
+          p.shTok = Math.min(cap, (p.shTok == null ? cap : p.shTok) + (now - (p.lastSh || 0)) / (pel > 1 ? 120 : 40));
           p.lastSh = now;
+          if (p.shTok < 1) break;
+          p.shTok -= 1;
           const sx = clamp(+m.x || p.tx, 0, maxX), sy = clamp(+m.y || p.ty, 0, maxY), sa = Number.isFinite(+m.a) ? +m.a : p.ta;
           if (hyp(sx - p.tx, sy - p.ty) > 160) break;
           const z = clamp(Math.round(+m.z || 0), -1, 2);
@@ -1907,15 +1931,17 @@ class RaidRoom {
           p.dead = true; p.out = false;
           const items = Array.isArray(m.items) ? m.items.slice(0, 80) : [];
           this.ev.push(['pd', p.id, clamp(+m.x || p.tx, 0, maxX), clamp(+m.y || p.ty, 0, maxY), items, clamp(Math.round(+m.z || 0), -1, 2)]);
-          if (!this.players.some(q => !q.dead)) setTimeout(() => this.endAll(), 400);
+          if (!this.players.some(q => !q.dead)) { clearTimeout(this.endTimer); this.endTimer = setTimeout(() => this.endAll(), 400); }
         }
         break;
       case 'dr': {
+        if (p.dead) break;
         const idx = m.i | 0, dr = this.R.doors && this.R.doors[idx];
         if (dr && !dr.locked) { dr.open = !!m.o; this.ev.push(['dr', idx, dr.open ? 1 : 0]); }
         break;
       }
       case 'du': {
+        if (p.dead) break;
         const idx = m.i | 0, dr = this.R.doors && this.R.doors[idx];
         if (dr && dr.locked) {
           dr.locked = false; dr.open = true;
@@ -1925,7 +1951,7 @@ class RaidRoom {
         break;
       }
       case 'bw':
-        if (typeof m.k === 'string' && m.k.length < 24) this.ev.push(['bw', m.k]);
+        if (!p.dead && typeof m.k === 'string' && m.k.length < 24) this.ev.push(['bw', m.k]);
         break;
       case 'cs':
         if (!p.dead && Number.isInteger(m.ci) && m.ci >= 0 && m.ci < 400 && Array.isArray(m.items) && m.items.length <= 80) {
@@ -1933,7 +1959,7 @@ class RaidRoom {
         }
         break;
       case 'dp':
-        if (!p.dead && m.it && typeof m.it === 'object' && DB[m.it.k]) {
+        if (!p.dead && m.it && typeof m.it === 'object' && typeof m.it.k === 'string' && /^[a-z0-9_]{1,24}$/i.test(m.it.k) && m.it.k !== '__proto__' && m.it.k !== 'constructor' && m.it.k !== 'prototype') {
           this.ev.push(['dp', p.id, Math.round(clamp(+m.x || p.tx, 0, maxX)), Math.round(clamp(+m.y || p.ty, 0, maxY)), clamp(Math.round(+m.z || 0), -1, 2), m.it]);
         }
         break;
@@ -1946,7 +1972,7 @@ class RaidRoom {
         if (!p.dead) {
           p.dead = true; p.out = true;
           this.ev.push(['px', p.id]);
-          if (!this.players.some(q => !q.dead)) setTimeout(() => this.endAll(), 400);
+          if (!this.players.some(q => !q.dead)) { clearTimeout(this.endTimer); this.endTimer = setTimeout(() => this.endAll(), 400); }
         }
         break;
     }
@@ -1958,7 +1984,10 @@ class RaidRoom {
   }
 
   destroy() {
+    if (this._destroyed) return;
+    this._destroyed = true;
     this.live = false;
+    clearTimeout(this.endTimer); this.endTimer = null;
     clearInterval(this.qTimer); this.qTimer = null;
     clearInterval(this.tickTimer); this.tickTimer = null;
     rooms.delete(this.code);
@@ -1981,16 +2010,19 @@ const server = http.createServer((req, res) => {
   res.end('Not Found');
 });
 
-server.on('upgrade', (req, socket) => {
+server.on('upgrade', (req, socket, head) => {
+  socket.on('error', () => { try { socket.destroy(); } catch (_) {} });
   const key = req.headers['sec-websocket-key'];
-  if (!key) { socket.destroy(); return; }
+  if (!key || socket.destroyed || !socket.writable) { try { socket.destroy(); } catch (_) {} return; }
   const accept = crypto.createHash('sha1').update(key + WS_GUID).digest('base64');
-  socket.write(
-    'HTTP/1.1 101 Switching Protocols\r\n' +
-    'Upgrade: websocket\r\n' +
-    'Connection: Upgrade\r\n' +
-    'Sec-WebSocket-Accept: ' + accept + '\r\n\r\n'
-  );
+  try {
+    socket.write(
+      'HTTP/1.1 101 Switching Protocols\r\n' +
+      'Upgrade: websocket\r\n' +
+      'Connection: Upgrade\r\n' +
+      'Sec-WebSocket-Accept: ' + accept + '\r\n\r\n'
+    );
+  } catch (_) { try { socket.destroy(); } catch (__) {} return; }
 
   const sanitizeName = s => String(s || '용병').replace(/[\x00-\x1f\x7f<>]/g, '').trim().slice(0, 12) || '용병';
   const client = { uid: nextClientId++, conn: null, room: null, player: null, rlTok: 90, rlAt: Date.now() };
@@ -2005,7 +2037,11 @@ server.on('upgrade', (req, socket) => {
   client.conn = attachWS(socket, m => {
     if (!m || typeof m.t !== 'string') return;
     if (!rateOk(m.t === 'sh' || m.t === 'cs' || m.t === 'dp' ? 2 : 1)) return;
-    if (client.room && client.player) return client.room.onPlayerMsg(client.player, m);
+    if (client.room && client.player) {
+      const rm = client.room, pl = client.player;
+      if (m.t === 'bye') { client.room = null; client.player = null; }
+      return rm.onPlayerMsg(pl, m);
+    }
     if (m.t === 'rejoin') {
       const code = String(m.code || '').trim().toUpperCase();
       const rm = rooms.get(code);
@@ -2047,9 +2083,9 @@ server.on('upgrade', (req, socket) => {
       rm.addPlayer(client, cleanName);
     }
   }, () => {
-    if (client.room && client.player) client.room.removePlayer(client.player, 'dc');
+    if (client.room && client.player) client.room.removePlayer(client.player, 'dc', client.conn);
     client.room = null; client.player = null;
-  });
+  }, head);
 });
 
 server.listen(PORT, () => {
