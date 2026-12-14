@@ -5089,7 +5089,7 @@ function resolve(o,dx,dy){const r=o.r,x0=(o.x-r)/T|0,x1=(o.x+r)/T|0,y0=(o.y-r)/T
   if(dx>0)o.x=L-r;else if(dx<0)o.x=Rr+r;else if(dy>0)o.y=Tp-r;else if(dy<0)o.y=B+r}}
 
 // ---------- 시야 ----------
-const FOVH=1.65,VR=1500,NEAR=170;
+const FOVH=1.18,VR=1480,NEAR=185;
 const wHasLight=()=>{const w=curW();return !!(w&&wst(w).light)};
 const hasLight=()=>!!(P&&P.light&&wHasLight());
 const hHasNVG=()=>!!(S.eq.helmet&&DB[S.eq.helmet.k].nvg);
@@ -5102,24 +5102,24 @@ function castRay(x,y,a,max,z){
  for(let d=0;d<max;d+=6)if(opqZ(x+c*d,y+s*d,zz))return d+4;return max;
 }
 function visPoly(ox,oy,a0,a1,maxR,z,full){
- const angs=[],span=full?PI*2:(a1-a0),nUni=touchMode?(full?36:44):(full?64:Math.max(36,Math.ceil(span/.045)));
+ const angs=[],span=full?PI*2:(a1-a0),nUni=touchMode?(full?48:40):(full?72:Math.max(40,Math.ceil(span/.042)));
  for(let i=0;i<=nUni;i++)angs.push(a0+span*i/nUni);
- const gc=!touchMode&&R&&R.geoC;
+ const gc=R&&R.geoC;
  if(gc){
   const zz=z||0,gr=(gc.layers&&gc.layers[zz])||(zz?gc.g1:gc.g0);
   if(gr){
-   const gw=gr.gw,gh=gr.gh;
-   const x0=clamp(Math.floor((ox-maxR)/GCELL),0,gw-1),x1=clamp(Math.floor((ox+maxR)/GCELL),0,gw-1);
-   const y0=clamp(Math.floor((oy-maxR)/GCELL),0,gh-1),y1=clamp(Math.floor((oy+maxR)/GCELL),0,gh-1);
-   const seenV=new Set(),r2=maxR*maxR;
+   const gw=gr.gw,gh=gr.gh,cR=touchMode?Math.min(maxR,780):maxR;
+   const x0=clamp(Math.floor((ox-cR)/GCELL),0,gw-1),x1=clamp(Math.floor((ox+cR)/GCELL),0,gw-1);
+   const y0=clamp(Math.floor((oy-cR)/GCELL),0,gh-1),y1=clamp(Math.floor((oy+cR)/GCELL),0,gh-1);
+   const seenV=new Set(),r2=cR*cR;
    const addV=(vx,vy)=>{
     const dx=vx-ox,dy=vy-oy;if(dx*dx+dy*dy>r2)return;
     const k=((vx|0)*65536)+(vy|0);if(seenV.has(k))return;seenV.add(k);
     let a=Math.atan2(dy,dx);
-    if(full){a=((a-a0)%(PI*2)+PI*2)%(PI*2)+a0;angs.push(a-.0007,a,a+.0007)}
+    if(full){a=((a-a0)%(PI*2)+PI*2)%(PI*2)+a0;angs.push(a-.0006,a,a+.0006)}
     else{
      let rel=a-a0;while(rel<0)rel+=PI*2;while(rel>=PI*2)rel-=PI*2;
-     if(rel<=span){const aa=a0+rel;if(aa-.0007>a0)angs.push(aa-.0007);angs.push(aa);if(aa+.0007<a1)angs.push(aa+.0007)}
+     if(rel<=span){const aa=a0+rel;if(aa-.0006>a0)angs.push(aa-.0006);angs.push(aa);if(aa+.0006<a1)angs.push(aa+.0006)}
     }
    };
    for(let cy=y0;cy<=y1;cy++)for(let cx=x0;cx<=x1;cx++){
@@ -5139,14 +5139,45 @@ function visPoly(ox,oy,a0,a1,maxR,z,full){
  }
  return pts;
 }
+function sliceVis(allPts,ctrA,halfA,capR){
+ const a0=ctrA-halfA,a1=ctrA+halfA,out=[];
+ const sample=ang=>{
+  // allPts는 [0..2PI) 기준 정렬됨
+  const na=((ang%(PI*2))+PI*2)%(PI*2);
+  let lo=0,hi=allPts.length-1;
+  while(lo<hi){const m=(lo+hi)>>1;if(allPts[m][0]<na)lo=m+1;else hi=m}
+  const p1=allPts[lo],p0=allPts[(lo-1+allPts.length)%allPts.length];
+  let da=p1[0]-p0[0];if(da<=0)da+=PI*2;
+  let t=(na-p0[0]);if(t<0)t+=PI*2;
+  const d=p0[1]+(p1[1]-p0[1])*clamp(t/Math.max(1e-5,da),0,1);
+  return Math.min(capR,d);
+ };
+ out.push([a0,sample(a0)]);
+ const n0=((a0%(PI*2))+PI*2)%(PI*2),span=halfA*2;
+ const mid=[];
+ for(let i=0;i<allPts.length;i++){
+  let rel=allPts[i][0]-n0;if(rel<0)rel+=PI*2;
+  if(rel>1e-4&&rel<span-1e-4)mid.push([a0+rel,Math.min(capR,allPts[i][1])]);
+ }
+ mid.sort((a,b)=>a[0]-b[0]);
+ for(let i=0;i<mid.length;i++)out.push(mid[i]);
+ out.push([a1,sample(a1)]);
+ return out;
+}
 function inSmoke(ax,ay,bx,by){if(!R||!R.smokes||!R.smokes.length)return false;const dx=bx-ax,dy=by-ay,l2=dx*dx+dy*dy;if(l2<2025)return false;for(const s of R.smokes){const t=clamp(((s.x-ax)*dx+(s.y-ay)*dy)/l2,0,1);if((ax+dx*t-s.x)**2+(ay+dy*t-s.y)**2<(s.r*.72)**2)return true}return false}
 function seen(x,y,tz){const pz=P.z||0,z=tz||0;
  if(pz!==z&&!canCrossFloor(P.x,P.y,pz,x,y,z))return false;
  const d=hyp(x-P.x,y-P.y),nvg=hasNVG(),lt=hasLight(),darkEnv=R.night||pz<0;
- const near=darkEnv&&!nvg?(pz<0?130:115):NEAR;if(d<near)return(losCross(P.x,P.y,pz,x,y,z,'opq')&&!inSmoke(P.x,P.y,x,y))||(d<55&&pz===z);
+ const near=darkEnv&&!nvg?(pz<0?140:125):NEAR;if(d<near)return(losCross(P.x,P.y,pz,x,y,z,'opq')&&!inSmoke(P.x,P.y,x,y))||(d<55&&pz===z);
  const ang=Math.abs(angD(P.a,Math.atan2(y-P.y,x-P.x)));
- if(darkEnv&&!nvg){const okBeam=lt&&d<=920&&ang<=.42;const okDim=d<=(pz<0?460:390)&&ang<=FOVH;if(!okBeam&&!okDim)return false}
- else{const vr=(R.night?1350:VR)*(pz>=2?1.25:pz===1?1.15:1);if(d>vr||ang>FOVH)return false}
+ const curFov=R.visFov||FOVH;
+ if(darkEnv&&!nvg){const okBeam=lt&&d<=940&&ang<=.42;const okDim=d<=(pz<0?470:410)&&ang<=curFov+.25;if(!okBeam&&!okDim)return false}
+ else{
+  const vr=(R.night?1350:VR)*(pz>=2?1.25:pz===1?1.15:1)*(R.visRangeMul||1);
+  const okMain=d<=vr&&ang<=curFov+.12;
+  const okPeri=d<=vr*.76&&ang<=curFov+.42;
+  if(!okMain&&!okPeri)return false;
+ }
  return losCross(P.x,P.y,pz,x,y,z,'opq')&&!inSmoke(P.x,P.y,x,y)}
 function canSee(e,t){if(e.blind>0)return false;const ez=e.z||0,tz=t.z||0;
  if(ez!==tz&&!canCrossFloor(e.x,e.y,ez,t.x,t.y,tz))return false;
@@ -6007,42 +6038,57 @@ function render(){
  }
  for(const f of R.flashes){const fz=f.z||0;if(pz<0?fz!==-1:fz<0)continue;const fx_=X(f.x),fy=Y(f.y)-zOffOf(fz);if(f.big){lx.fillStyle='#fff6c8';lx.fillRect(fx_-4,fy-4,9,9);lx.fillStyle='#f0a030';lx.fillRect(fx_-7,fy-1,15,3);lx.fillRect(fx_-1,fy-7,3,15)}else{lx.fillStyle='#fff2b0';lx.fillRect(fx_-1,fy-1,3,3);lx.fillStyle='#f0a030';lx.fillRect(fx_-3,fy,7,1);lx.fillRect(fx_,fy-3,1,7)}}
  for(const s of R.smokes){const sz=s.z||0;if(pz<0?sz!==-1:sz<0)continue;const sx=X(s.x),sy=Y(s.y)-zOffOf(sz),sr=Math.round(s.r*K),al=clamp(Math.min(s.t/2.5,(s.max-s.t)/.8),0,1);for(let i=0;i<7;i++){const a=i*.9+R.time*.25,ox_=Math.round(Math.cos(a)*sr*.32),oy_=Math.round(Math.sin(a)*sr*.32),rr=Math.round(sr*(i?0.55:0.75));lx.fillStyle=`rgba(192,198,188,${al*(i?.32:.48)})`;lx.fillRect(sx+ox_-rr,sy+oy_-rr,rr*2,rr*2)}}
- // 안개 · 야간 · 지하 어둠 · 손전등 · 야시경
- const nvgOn=hasNVG(),ltOn=hasLight(),darkEnv=R.night||pz<0;
+ // 안개 · 야간 · 지하 어둠 · 손전등 · 야시경 (통합 360° 레이캐스트 + 부드러운 주변시야 페넘브라 + ADS 동적 시야)
+ const nvgOn=hasNVG(),ltOn=hasLight(),darkEnv=R.night||pz<0,inBld=isIndoor(P.x,P.y,pz);
  const px_=X(P.x),py_=Y(P.y)-pzy;
- if(darkEnv&&!nvgOn){lx.fillStyle=pz<0?'rgba(6,10,18,.38)':'rgba(8,14,28,.3)';lx.fillRect(0,0,LW,LH)}
+ const tgtFov=P.ads?.86:FOVH,tgtMul=P.ads?1.16:1;
+ R.visFov=(R.visFov||FOVH)+(tgtFov-(R.visFov||FOVH))*.16;
+ R.visRangeMul=(R.visRangeMul||1)+(tgtMul-(R.visRangeMul||1))*.14;
+ const maxVR=darkEnv&&!nvgOn?(ltOn?940:470):(R.night?1350:VR)*(pz>=2?1.25:pz===1?1.15:1)*R.visRangeMul;
+ const fullVis=visPoly(P.x,P.y,0,PI*2,maxVR,pz,true);
+ if(darkEnv&&!nvgOn){lx.fillStyle=pz<0?'rgba(6,10,18,.34)':'rgba(8,14,28,.28)';lx.fillRect(0,0,LW,LH)}
  if(ltOn){
-  const lpts=visPoly(P.x,P.y,P.a-.38,P.a+.38,920,pz,false);
-  const lg=lx.createRadialGradient(px_,py_,4,px_,py_,920*K);
-  lg.addColorStop(0,darkEnv?'rgba(255,244,200,.24)':'rgba(255,246,210,.1)');
-  lg.addColorStop(.75,darkEnv?'rgba(255,244,200,.14)':'rgba(255,246,210,.05)');
+  const lpts=sliceVis(fullVis,P.a,.38,940);
+  const lg=lx.createRadialGradient(px_,py_,4,px_,py_,940*K);
+  lg.addColorStop(0,darkEnv?'rgba(255,244,200,.26)':'rgba(255,246,210,.11)');
+  lg.addColorStop(.72,darkEnv?'rgba(255,244,200,.14)':'rgba(255,246,210,.05)');
   lg.addColorStop(1,'rgba(255,244,200,0)');
   lx.fillStyle=lg;lx.beginPath();lx.moveTo(px_,py_);
   for(let i=0;i<lpts.length;i++){const[a,d]=lpts[i];lx.lineTo(X(P.x+Math.cos(a)*d),Y(P.y+Math.sin(a)*d)-pzy)}
   lx.closePath();lx.fill();
  }
  fx.setTransform(1,0,0,1,0,0);fx.globalCompositeOperation='source-over';fx.shadowBlur=0;fx.clearRect(0,0,LW,LH);
- fx.fillStyle=darkEnv?(nvgOn?'rgba(2,10,4,.72)':(pz<0?'rgba(4,6,12,.88)':'rgba(3,5,10,.92)')):'rgba(6,8,4,.58)';fx.fillRect(0,0,LW,LH);
+ const fogCol=darkEnv?(nvgOn?'rgba(2,10,4,.68)':(pz<0?'rgba(4,6,12,.85)':'rgba(3,5,10,.89)')):(inBld?'rgba(6,8,5,.62)':'rgba(6,8,5,.48)');
+ fx.fillStyle=fogCol;fx.fillRect(0,0,LW,LH);
  fx.globalCompositeOperation='destination-out';
- const fPt=(a,d,max)=>{const hit=d<max-.5,ed=hit?d+5:d,lift=hit?Math.max(0,-Math.sin(a))*14:0;return[X(P.x+Math.cos(a)*ed),Y(P.y+Math.sin(a)*ed)-pzy-lift]};
- const cutVis=(pts,max,al,cone)=>{
+ const fPt=(a,d,max)=>{const hit=d<max-.5,ed=hit?d+7:d;return[X(P.x+Math.cos(a)*ed),Y(P.y+Math.sin(a)*ed)-pzy]};
+ const cutVis=(pts,max,al,cone,softStop)=>{
   const rg=fx.createRadialGradient(px_,py_,0,px_,py_,max*K);
-  rg.addColorStop(0,`rgba(0,0,0,${al})`);rg.addColorStop(.8,`rgba(0,0,0,${al})`);rg.addColorStop(1,'rgba(0,0,0,0)');
-  fx.fillStyle=rg;if(!touchMode){fx.shadowColor=`rgba(0,0,0,${al})`;fx.shadowBlur=4}else fx.shadowBlur=0;
+  rg.addColorStop(0,`rgba(0,0,0,${al})`);
+  rg.addColorStop(softStop||.72,`rgba(0,0,0,${al})`);
+  rg.addColorStop(1,'rgba(0,0,0,0)');
+  fx.fillStyle=rg;if(!touchMode){fx.shadowColor=`rgba(0,0,0,${al*.9})`;fx.shadowBlur=5}else fx.shadowBlur=0;
   fx.beginPath();
   if(cone)fx.moveTo(px_,py_);
   for(let i=0;i<pts.length;i++){const[qx,qy]=fPt(pts[i][0],pts[i][1],max);if(!cone&&i===0)fx.moveTo(qx,qy);else fx.lineTo(qx,qy)}
   fx.closePath();fx.fill();
  };
+ // 1) 360° 부드러운 근거리 주변 인지 (딱딱한 원 경계 제거)
+ const nearR=darkEnv&&!nvgOn?(pz<0?150:135):NEAR;
+ cutVis(fullVis.map(([a,d])=>[a,Math.min(nearR,d)]),nearR,darkEnv&&!nvgOn?.88:1,false,.42);
+ // 2) 다층 페넘브라 시야 콘 (넓은 주변시야 46% → 중간 74% → 중심 주시야 100%)
  if(darkEnv&&!nvgOn){
-  const dimR=pz<0?460:390;
-  cutVis(visPoly(P.x,P.y,P.a-FOVH,P.a+FOVH,dimR,pz,false),dimR,.82,true);
-  cutVis(visPoly(P.x,P.y,0,PI*2,130,pz,true),130,.9,false);
-  if(ltOn)cutVis(visPoly(P.x,P.y,P.a-.4,P.a+.4,920,pz,false),920,1,true);
+  const dimR=pz<0?470:410;
+  cutVis(sliceVis(fullVis,P.a,R.visFov+.34,dimR*.82),dimR*.82,.42,true,.55);
+  cutVis(sliceVis(fullVis,P.a,R.visFov,dimR),dimR,.82,true,.65);
+  if(ltOn){
+   cutVis(sliceVis(fullVis,P.a,.50,940*.85),940*.85,.45,true,.62);
+   cutVis(sliceVis(fullVis,P.a,.38,940),940,1,true,.74);
+  }
  }else{
-  const vr=(R.night?1350:VR)*(pz>=2?1.25:pz===1?1.15:1);
-  cutVis(visPoly(P.x,P.y,P.a-FOVH,P.a+FOVH,vr,pz,false),vr,1,true);
-  cutVis(visPoly(P.x,P.y,0,PI*2,NEAR,pz,true),NEAR,1,false);
+  cutVis(sliceVis(fullVis,P.a,R.visFov+.42,maxVR*.76),maxVR*.76,.46,true,.52);
+  cutVis(sliceVis(fullVis,P.a,R.visFov+.18,maxVR*.90),maxVR*.90,.74,true,.62);
+  cutVis(sliceVis(fullVis,P.a,R.visFov,maxVR),maxVR,1,true,.72);
  }
  fx.shadowBlur=0;fx.shadowColor='transparent';
  lx.drawImage(fog,0,0);
