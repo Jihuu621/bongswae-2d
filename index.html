@@ -221,6 +221,39 @@ body.touch #prog{top:36%}
 #res h2{font:700 24px/1.2 Galmuri11,monospace;margin:0 0 12px;letter-spacing:2px}
 #res p{margin:4px 0;color:var(--dim)}
 .loot{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin:12px 0 4px}.loot div{width:44px;height:44px;background:#0a0b08;border:2px solid #060705;display:flex;align-items:center;justify-content:center}.loot img{width:40px;height:40px;object-fit:contain}
+#modal{transition:opacity .15s}
+#deploy{position:fixed;inset:0;z-index:48;background:rgba(4,6,4,.96);display:flex;align-items:center;justify-content:center;padding:10px}
+.dwrap{display:flex;width:min(1040px,98vw);height:min(700px,92vh);background:#0c0e0a;border:2px solid #2b3022;box-shadow:0 16px 48px #000c;overflow:hidden}
+.dmap{position:relative;flex:1 1 64%;background:#090c0a;overflow:hidden;user-select:none}
+.dmap canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.droutes{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.droutes line{stroke:rgba(218,214,196,.44);stroke-width:.34;stroke-dasharray:.6 1.45;stroke-linecap:round}
+.droutes line.hi{stroke:rgba(226,187,85,.78);stroke-width:.48}
+.dpin{position:absolute;transform:translate(-50%,-50%);display:inline-flex;align-items:center;gap:6px;padding:4px 9px;background:transparent;border:1.5px solid transparent;color:#e6e2d2;font:700 14px/1.15 Galmuri11,monospace;letter-spacing:.5px;text-shadow:0 1px 4px #000,0 0 10px #000;cursor:pointer;white-space:nowrap;min-height:0;box-shadow:none;transition:transform .12s,background .12s,border-color .12s}
+.dpin:hover{background:rgba(18,22,15,.65);border-color:rgba(220,214,190,.4);transform:translate(-50%,-50%) scale(1.04)}
+.dpin.sel{border:1.5px dashed #e2dcc4;background:rgba(12,15,10,.78);color:#fff;box-shadow:0 0 16px rgba(0,0,0,.75)}
+.dpin.lock{color:#9ca094;font-weight:400;opacity:.82}
+.dpin.lock.sel{border-color:#8a8e7e;color:#d0d2c8;opacity:1}
+.dpin .dot{width:8px;height:8px;border-radius:50%;background:#e4e0cc;box-shadow:0 0 6px rgba(235,228,195,.75);flex:none}
+.dpin.sel .dot{background:var(--ac);box-shadow:0 0 9px rgba(226,187,85,.95)}
+.dpin .lk{font-size:12px;opacity:.85;flex:none}
+.dpin .qdot{font-size:11px;color:#f0c850;margin-left:2px}
+.dside{flex:0 0 320px;display:flex;flex-direction:column;gap:10px;padding:14px 16px;background:#12150f;border-left:2px solid #262b1e;overflow-y:auto}
+.dside .dh{display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:2px solid #23281c;padding-bottom:8px}
+.dside .dh h2{margin:0;font:700 18px/1.2 Galmuri11,monospace;color:var(--ac)}
+.dside .dcard{background:#0b0d09;border:1px solid #2a3022;padding:10px 12px;display:flex;flex-direction:column;gap:5px}
+.dside .dcard b{font-size:16px;color:#f2eee0}
+.dside .dmeta{display:flex;flex-wrap:wrap;gap:6px;font-size:12px;color:#b8b6a2}
+.dside .dmeta span{background:#171b13;border:1px solid #2d3324;padding:2px 6px}
+.dside .dsec{display:flex;flex-direction:column;gap:5px}
+.dside .dsec label{font-size:12px;color:var(--dim)}
+.dside .drow{display:flex;gap:6px;flex-wrap:wrap}
+.dside .drow button{flex:1 1 auto;min-height:32px;padding:3px 8px 5px;font-size:12px}
+.dside .dwarn{background:#211412;border:1px solid #6b302a;padding:8px 10px;font-size:12px;color:#ffb4a8;line-height:1.5}
+.dside .dwarn ul{margin:4px 0 0;padding-left:16px}
+.dside .dfoot{margin-top:auto;display:flex;flex-direction:column;gap:6px;padding-top:8px;border-top:2px solid #23281c}
+.dside .dfoot button{min-height:40px;font-size:14px}
+@media(max-width:760px){.dwrap{flex-direction:column;height:94vh}.dmap{flex:1 1 56%;min-height:290px}.dside{flex:0 1 auto;max-height:44%;border-left:none;border-top:2px solid #262b1e;padding:10px 12px;gap:8px}.dpin{font-size:12px;padding:3px 6px}}
 #brief{position:fixed;left:50%;top:22%;transform:translateX(-50%);z-index:35;padding:14px 20px 18px;text-align:center;max-width:92%;width:420px;cursor:pointer}
 #brief h2{margin:0;font-size:24px;color:var(--ac)}#brief p{margin:6px 0 0}#brief .k{color:#a8e070}#brief small{display:block;margin-top:10px;color:var(--dim)}
 #tip{position:fixed;z-index:70;pointer-events:none;padding:6px 10px 9px;max-width:280px;line-height:1.5}#tip b{color:var(--ac)}#tip .pr{color:#a8e070}
@@ -259,6 +292,7 @@ body.touch .act .info{flex-basis:140px}
 <div id="res" class="hide"><div class="box px"><h2 id="rt"></h2><div id="rb"></div><p style="margin-top:18px"><button class="pri" id="rok">은신처로</button></p></div></div>
 <div id="pause" class="hide" style="position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;background:rgba(6,7,5,.7)"><div class="px" style="padding:16px 22px 20px;text-align:center;min-width:250px"><b style="color:var(--ac);font-size:24px">일시정지</b><p class="hint" style="margin:6px 0 8px">시간과 적이 멈춰 있습니다</p><p id="pstat" style="margin:0 0 12px;color:#cfc8ad;font-size:12px"></p><div style="display:flex;flex-direction:column;gap:8px"><button class="pri" id="presume">계속하기</button><button id="volp">소리</button><button class="red" id="pquit">작전 포기</button></div></div></div>
 <div id="modal" class="hide" style="position:fixed;inset:0;z-index:55;background:rgba(6,7,5,.75);display:flex;align-items:center;justify-content:center"><div class="px" id="mbox" style="padding:18px 20px 20px;max-width:440px;width:92%"></div></div>
+<div id="deploy" class="hide"><div class="dwrap"><div class="dmap" id="dmap"><canvas id="dmapCv" width="760" height="720"></canvas><svg class="droutes" id="droutes" viewBox="0 0 100 100" preserveAspectRatio="none"></svg><div id="dpins"></div></div><div class="dside" id="dside"></div></div></div>
 <div id="brief" class="px hide"></div>
 <div id="tip" class="px hide"></div>
 <div id="toast" class="px" style="opacity:0"></div>
@@ -2869,7 +2903,7 @@ const RAID_MODS={
  lockdown:{id:'lockdown',n:'⚔ 봉쇄 강화',tag:'봉쇄 강화',d:'레이더 +2 증원 · 상자 고급 전리품 보너스'},
  hotdrop:{id:'hotdrop',n:'📦 긴급 보급',tag:'긴급 보급',d:'2분 내 조기 공중 보급 · 최상급 보급 상자 · 주변 적 집결'}
 };
-function renderHideout(){depositCash();S.mapSel=S.mapSel||'gz';S.raidMod=S.raidMod||'normal';const ms=$('#msel');ms.innerHTML='';for(const k in MAPCFG){const b=el('button',k===S.mapSel?'on':'',MAPCFG[k].n);b.title=MAPCFG[k].d;b.onclick=()=>{S.mapSel=k;save();refresh()};ms.append(b)}const nb=el('button',S.night?'on':'',S.night?'🌙 야간':'☀ 주간');nb.title='야간 출격: 시야 축소·손전등/야시경 필수·전리품 보너스';nb.onclick=()=>{S.night=S.night?0:1;save();refresh()};ms.append(nb);const mKeys=Object.keys(RAID_MODS),curM=RAID_MODS[S.raidMod]||RAID_MODS.normal;const mb=el('button',S.raidMod!=='normal'?'on':'',curM.n);mb.title=curM.d+' (클릭해 전환)';mb.onclick=()=>{S.raidMod=mKeys[(mKeys.indexOf(curM.id)+1)%mKeys.length];save();refresh()};ms.append(mb);if(S.fac&&S.fac.range>=1){const rb=el('button','','🎯 사격장');rb.title='탄약 소모 없이 장착 무기·탄약 관통력 테스트';rb.onclick=startRange;ms.append(rb)}ms.append(el('span','hint',S.raidMod!=='normal'?curM.d:MAPCFG[S.mapSel].d));$('#money').innerHTML=`보유 자금<br><b>₽ ${fmt(shownMoney==null?S.money:shownMoney)}</b>`;rollMoney();const st=S.st,avgG=st.surv?Math.round((st.totalGain||0)/st.surv):0;$('#stats').textContent=`출격 ${st.raids} · 생존 ${st.surv}(${st.raids?Math.round(st.surv/st.raids*100):0}%) · 사살 ${st.kills}`+(avgG?` · 평균수익 ₽${fmtK(avgG)}`:'');updScavBtn();
+function renderHideout(){depositCash();S.mapSel=S.mapSel||'gz';S.raidMod=S.raidMod||'normal';const ms=$('#msel');ms.innerHTML='';const curM=RAID_MODS[S.raidMod]||RAID_MODS.normal;const mapBtn=el('button','on',`🗺 ${MAPCFG[S.mapSel].n} · ${S.night?'🌙':'☀'}${curM.tag?' · '+curM.tag:''}`);mapBtn.title='작전 지역 · 시간대 · 변주 선택 지도 열기';mapBtn.onclick=()=>openDeploy(false);ms.append(mapBtn);if(S.fac&&S.fac.range>=1){const rb=el('button','','🎯 사격장');rb.title='탄약 소모 없이 장착 무기·탄약 관통력 테스트';rb.onclick=startRange;ms.append(rb)}ms.append(el('span','hint',S.raidMod!=='normal'?curM.d:MAPCFG[S.mapSel].d));$('#money').innerHTML=`보유 자금<br><b>₽ ${fmt(shownMoney==null?S.money:shownMoney)}</b>`;rollMoney();const st=S.st,avgG=st.surv?Math.round((st.totalGain||0)/st.surv):0;$('#stats').textContent=`출격 ${st.raids} · 생존 ${st.surv}(${st.raids?Math.round(st.surv/st.raids*100):0}%) · 사살 ${st.kills}`+(avgG?` · 평균수익 ₽${fmtK(avgG)}`:'');updScavBtn();
  const hb=$('#hbody'),old=hb.querySelector('.scr'),top=old?old.scrollTop:0,ptop=hb.scrollTop;hb.innerHTML='';
  // 첫 1~3판 가벼운 온보딩 가이드 (닫기 가능)
  if((S.st.raids||0)<3&&!(S.onb&&S.onb.hide)){
@@ -4596,8 +4630,179 @@ function endRaid(res){if(state!=='raid')return;if(R&&R.isRange)return exitRange(
  $('#pause').classList.add('hide');paused=false;$('#res').classList.remove('hide');(res==='ext'?SND.win:res==='dead'?SND.die:SND.mia)();['#cv','#ui','#hud','#touch'].forEach(s=>$(s).classList.add('hide'))}
 function restore(){if(BK){S.eq=BK.eq;S.pockets=BK.pockets;BK=null}}
 $('#rok').onclick=()=>{$('#res').classList.add('hide');if(R){if(R.bgChunks){for(const c of R.bgChunks.values())c.width=c.height=0;R.bgChunks.clear()}if(R.blds)for(const b of R.blds)if(b.roofC){b.roofC.width=b.roofC.height=0;b.roofC=null}for(const k of ['bg2','bg3','bgB1'])if(R[k]){if(R[k].clear)R[k].clear();else if(R[k].c)R[k].c.width=R[k].c.height=0;R[k]=null}}state='hideout';R=null;$('#hideout').classList.remove('hide');refresh()};
-$('#goPMC').onclick=()=>{const p=preflight();if(!p.iss.length)return startRaid(false);const c=needCost(p.need);modal('출격 점검',`<ul>${p.iss.map(x=>`<li>${x}</li>`).join('')}</ul>`,[['취소','',null],['그대로 출격','',()=>startRaid(false)],...(p.need.length?[[`보충하고 출격 ₽${fmt(c)}`,'pri',()=>{autoBuy(p.need);startRaid(false)},S.money<c]]:[])])};
-$('#goScav').onclick=()=>{const rem=scavRemain();if(rem>0){const mm=Math.floor(rem/60),ss=rem%60;return toast(`스캐브 출격 대기 ${mm}분 ${ss}초 (PMC 1판 완료 시 즉시 초기화)`)}startRaid(true)};
+const DEPLOY_NODES=[
+ {id:'gz',n:'그라운드 제로',x:61,y:11,open:1,diff:'입문 · 2.5D 다층(B1~3F)',ds:'타르코프 중심가 초입. 7대 랜드마크와 지하 터널, 6개 탈출구가 있는 핵심 도심 전장.'},
+ {id:'labs',n:'연구소',x:38,y:16,open:0,diff:'최상급 · 키카드 전용',ds:'테라그룹 지하 비밀 연구 시설. 중무장 레이더가 지키는 고위험 실내 구역.'},
+ {id:'streets',n:'타르코프 시내',x:63,y:21,open:0,diff:'상급 · 대규모 시가전',ds:'타르코프 도심 핵심 구역. 고층 빌딩과 골목길이 얽힌 대규모 시가전 지역.'},
+ {id:'interchange',n:'인터체인지',x:66,y:31,open:0,diff:'중상급 · 대형 쇼핑몰',ds:'ULTRA 대형 쇼핑몰과 외곽 고속도로 교차로. 어두운 실내 교전이 특징.'},
+ {id:'woods',n:'삼림',x:31,y:36,open:0,diff:'중급 · 장거리 산림전',ds:'제재소와 울창한 침엽수림. 은폐와 저격 교전이 주를 이루는 광활한 야외 맵.'},
+ {id:'customs',n:'세관',x:59,y:39,open:0,diff:'초중급 · 기숙사/공단',ds:'초반 핵심 퀘스트 무대. 기숙사 근접전과 건설현장·유조차 중거리 교전 지역.'},
+ {id:'ruin',n:'폐허 도시',x:40,y:51,open:1,diff:'상급 · 레이더 출몰',ds:'무너진 시가지와 레이더 순찰 구역. 고가 전리품과 치열한 교전이 기다립니다.'},
+ {id:'factory',n:'공장',x:52,y:52,open:0,diff:'초고속 CQB · 실내',ds:'폐쇄된 화학 공장 내부. 좁은 통로와 복층 구조의 초근접 전면전 구역.'},
+ {id:'reserve',n:'리저브',x:19,y:61,open:0,diff:'상급 · 군사 기지',ds:'지하 벙커와 군수 창고가 밀집한 폐쇄 군사 기지.'},
+ {id:'lighthouse',n:'등대',x:16,y:76,open:0,diff:'최상급 · 해안/정수장',ds:'서부 해안도로와 로그(Rogue) 기지. 장거리 저격과 우회 침투 지역.'},
+ {id:'shoreline',n:'해안선',x:30,y:88,open:0,diff:'중상급 · 리조트/해안',ds:'요양원 리조트와 남부 해안 마을. 다양한 루팅과 중장거리 교전 지역.'},
+ {id:'terminal',n:'터미널',x:52,y:85,open:0,diff:'최종 구역 · 항만',ds:'봉쇄구역 탈출 최종 관문 항만 터미널.'}
+];
+const DEPLOY_EDGES=[['gz','streets'],['streets','interchange'],['interchange','customs'],['customs','factory'],['factory','ruin'],['labs','woods'],['woods','ruin'],['ruin','reserve'],['reserve','lighthouse'],['lighthouse','shoreline'],['shoreline','terminal'],['woods','gz']];
+let deployScav=false,deployPick='gz',deployBgReady=false;
+function drawDeployBg(){
+ if(deployBgReady)return;deployBgReady=true;
+ const cv=$('#dmapCv');if(!cv)return;const g=cv.getContext('2d'),W=cv.width,H=cv.height;
+ // 위성/항공 전술 지도 배경 (타르코프 연안·도심·삼림 톤)
+ g.fillStyle='#141812';g.fillRect(0,0,W,H);
+ // 미세 위성 지형 노이즈
+ let sd=1337;const rn=()=>((sd=(sd*16807)%2147483647)/2147483647);
+ for(let i=0;i<220;i++){
+  const x=rn()*W,y=rn()*H,r=18+rn()*56;
+  const rg=g.createRadialGradient(x,y,2,x,y,r);
+  rg.addColorStop(0,rn()<.45?'rgba(38,44,32,.22)':'rgba(10,13,9,.28)');
+  rg.addColorStop(1,'rgba(0,0,0,0)');
+  g.fillStyle=rg;g.beginPath();g.arc(x,y,r,0,PI*2);g.fill();
+ }
+ // 서쪽·남쪽 해안선 및 바다 (타르코프 핀란드만 연안)
+ g.save();g.beginPath();
+ g.moveTo(0,H*.48);g.quadraticCurveTo(W*.13,H*.56,W*.14,H*.74);
+ g.quadraticCurveTo(W*.16,H*.86,W*.31,H*.94);g.lineTo(W*.46,H);g.lineTo(0,H);g.closePath();
+ g.fillStyle='#080c0f';g.fill();
+ g.strokeStyle='rgba(120,126,112,.38)';g.lineWidth=7;g.stroke();
+ g.strokeStyle='rgba(170,174,158,.24)';g.lineWidth=2;g.stroke();g.restore();
+ // 내륙 강·수로
+ g.strokeStyle='rgba(10,16,20,.85)';g.lineWidth=11;g.lineCap='round';
+ g.beginPath();g.moveTo(W*.43,0);g.bezierCurveTo(W*.42,H*.32,W*.45,H*.62,W*.46,H);g.stroke();
+ // 주요 간선 도로·고속도로망
+ const drawRoad=(pts,w,col)=>{g.strokeStyle=col;g.lineWidth=w;g.beginPath();pts.forEach(([x,y],i)=>i?g.lineTo(x*W,y*H):g.moveTo(x*W,y*H));g.stroke()};
+ drawRoad([[.46,0],[.46,.45],[.45,.95]],3.5,'rgba(82,86,74,.52)');
+ drawRoad([[.12,.14],[.42,.35],[.66,.32],[.96,.18]],2.6,'rgba(78,82,70,.42)');
+ drawRoad([[.18,.62],[.44,.52],[.64,.40],[.88,.54]],2.2,'rgba(72,76,65,.38)');
+ drawRoad([[.15,.52],[.17,.78],[.32,.89],[.56,.86],[.86,.74]],2.2,'rgba(78,82,72,.38)');
+ // 도시 블록·산업단지 위성 격자 실루엣
+ const city=(cx,cy,rad,cnt)=>{
+  g.save();g.translate(cx*W,cy*H);g.rotate((rn()-.5)*.5);
+  for(let i=0;i<cnt;i++){
+   const bx=(rn()-.5)*rad*W,by=(rn()-.5)*rad*H,bw=4+rn()*14,bh=3+rn()*10;
+   g.fillStyle=rn()<.3?'rgba(108,112,98,.26)':'rgba(54,58,48,.34)';
+   g.fillRect(bx,by,bw,bh);
+   if(rn()<.22){g.strokeStyle='rgba(140,142,126,.22)';g.lineWidth=.7;g.strokeRect(bx,by,bw,bh)}
+  }
+  g.restore();
+ };
+ city(.61,.13,.22,120);city(.39,.17,.16,75);city(.65,.31,.18,90);
+ city(.58,.40,.18,80);city(.42,.52,.18,85);city(.20,.61,.14,55);
+ city(.54,.84,.16,65);city(.15,.22,.16,50);
+ // 전술 위성 격자선
+ g.strokeStyle='rgba(170,180,150,.055)';g.lineWidth=1;
+ for(let x=0;x<W;x+=64){g.beginPath();g.moveTo(x,0);g.lineTo(x,H);g.stroke()}
+ for(let y=0;y<H;y+=64){g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke()}
+ // 가장자리 비네트 및 대기 연무(안개)
+ const vg=g.createRadialGradient(W*.48,H*.46,W*.18,W*.5,H*.5,W*.72);
+ vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(4,6,4,.78)');
+ g.fillStyle=vg;g.fillRect(0,0,W,H);
+ // 우하단·상단 은은한 위성 구름 실루엣
+ for(const[cx,cy,r,al]of[[.88,.86,.32,.36],[.48,.04,.22,.18],[.66,.16,.16,.14]]){
+  const cg=g.createRadialGradient(cx*W,cy*H,4,cx*W,cy*H,r*W);
+  cg.addColorStop(0,`rgba(195,200,185,${al})`);cg.addColorStop(1,'rgba(0,0,0,0)');
+  g.fillStyle=cg;g.beginPath();g.arc(cx*W,cy*H,r*W,0,PI*2);g.fill();
+ }
+}
+function closeDeploy(){$('#deploy').classList.add('hide')}
+function openDeploy(scav){
+ if(scav){const rem=scavRemain();if(rem>0){const mm=Math.floor(rem/60),ss=rem%60;return toast(`스캐브 출격 대기 ${mm}분 ${ss}초 (PMC 1판 완료 시 즉시 초기화)`)}}
+ deployScav=!!scav;
+ deployPick=S.mapSel||'gz';
+ drawDeployBg();
+ renderDeploy();
+ $('#deploy').classList.remove('hide');
+ SND.whoosh();
+}
+function renderDeploy(){
+ const nd=DEPLOY_NODES.find(n=>n.id===deployPick)||DEPLOY_NODES[0];
+ // 점선 연결 노선 SVG
+ const byId=Object.fromEntries(DEPLOY_NODES.map(n=>[n.id,n]));
+ $('#droutes').innerHTML=DEPLOY_EDGES.map(([a,b])=>{
+  const A=byId[a],B=byId[b],hi=(a===deployPick||b===deployPick);
+  return `<line x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}" class="${hi?'hi':''}"/>`;
+ }).join('');
+ // 지도 핀 렌더
+ const pins=$('#dpins');pins.innerHTML='';
+ for(const loc of DEPLOY_NODES){
+  const actQ=QS.filter(q=>!qDone(q.id)&&S.q[q.id]&&!q.mapLock&&q.obs.some(o=>o.map===loc.id)).length;
+  const b=el('button','dpin'+(loc.id===deployPick?' sel':'')+(loc.open?'':' lock'));
+  b.style.left=loc.x+'%';b.style.top=loc.y+'%';
+  b.innerHTML=(loc.open?'<span class="dot"></span>':'<span class="lk">🔒</span>')+`<span>${loc.n}</span>`+(actQ?`<span class="qdot">★${actQ}</span>`:'');
+  b.onclick=()=>{deployPick=loc.id;if(loc.open){S.mapSel=loc.id;save()}SND.click();renderDeploy()};
+  pins.append(b);
+ }
+ // 우측 브리핑 패널
+ const side=$('#dside');side.innerHTML='';
+ const hd=el('div','dh');
+ hd.innerHTML=`<h2>${deployScav?'스캐브 출격 · 작전 지역':'PMC 출격 · 작전 지역'}</h2>`;
+ const xb=el('button','','✕');xb.style.cssText='min-height:28px;padding:1px 9px 3px';xb.onclick=closeDeploy;hd.append(xb);
+ side.append(hd);
+
+ const cfg=MAPCFG[nd.id];
+ const actQs=nd.open?QS.filter(q=>!qDone(q.id)&&S.q[q.id]&&!q.mapLock&&q.obs.some(o=>o.map===nd.id)):[];
+ const lockQs=!nd.open?QS.filter(q=>q.mapLock===nd.id):[];
+ const card=el('div','dcard');
+ card.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;gap:6px"><b>${nd.n}</b><span style="font-size:12px;color:${nd.open?'#a8e070':'#e0a24c'}">${nd.open?'● 출격 가능':'🔒 출시 예정'}</span></div>
+  <div class="hint">${nd.ds}</div>
+  <div class="dmeta"><span>${nd.diff}</span>${cfg?`<span>제한 ${Math.round(cfg.limit/60)}분</span><span>스캐브 ${cfg.scav} · PMC ${(cfg.pmc||[]).reduce((a,b)=>a+b,0)}</span>`:''}</div>
+  ${actQs.length?`<div style="font-size:12px;color:#f0c850">★ 진행 중 퀘스트 ${actQs.length}개: ${actQs.slice(0,2).map(q=>q.n).join(', ')}${actQs.length>2?' 외':''}</div>`:''}
+  ${lockQs.length?`<div style="font-size:12px;color:var(--dim)">잠금 퀘스트 ${lockQs.length}개 대기 중 (추후 맵 업데이트 시 해금)</div>`:''}`;
+ side.append(card);
+
+ if(nd.open){
+  // 시간대 선택
+  const ts=el('div','dsec');ts.append(el('label','','작전 시간대'));
+  const tr=el('div','drow');
+  for(const[nv,lb]of[[0,'☀ 주간 (표준)'],[1,'🌙 야간 (전리품↑)']]){
+   const tb=el('button',(S.night?1:0)===nv?'on':'',lb);
+   tb.onclick=()=>{S.night=nv;save();renderDeploy();renderHideout()};tr.append(tb);
+  }
+  ts.append(tr);side.append(ts);
+
+  // 작전 변주 선택
+  const ms=el('div','dsec');ms.append(el('label','','작전 변주 (모디파이어)'));
+  const mr=el('div','drow');
+  for(const mk_ of Object.keys(RAID_MODS)){
+   const md=RAID_MODS[mk_];
+   const mb=el('button',(S.raidMod||'normal')===mk_?'on':'',md.n);
+   mb.title=md.d;
+   mb.onclick=()=>{S.raidMod=mk_;save();renderDeploy();renderHideout()};mr.append(mb);
+  }
+  ms.append(mr,el('div','hint',(RAID_MODS[S.raidMod||'normal']||RAID_MODS.normal).d));
+  side.append(ms);
+
+  // PMC 출격 점검 (인라인 표시)
+  const pf=!deployScav?preflight():{iss:[],need:[]};
+  if(pf.iss.length){
+   const wn=el('div','dwarn');
+   wn.innerHTML=`<b>출격 전 점검</b><ul>${pf.iss.map(x=>`<li>${x}</li>`).join('')}</ul>`;
+   side.append(wn);
+  }
+
+  // 하단 출격 버튼
+  const ft=el('div','dfoot');
+  if(!deployScav&&pf.need.length){
+   const cost=needCost(pf.need);
+   const ab=el('button','pri',`부족분 보충 후 출격 ₽${fmt(cost)}`);
+   ab.disabled=S.money<cost;
+   ab.onclick=()=>{autoBuy(pf.need);closeDeploy();startRaid(false)};
+   ft.append(ab);
+  }
+  const go=el('button',pf.need.length?'':'pri',deployScav?'스캐브 출격 개시 ▶':'작전 출격 개시 ▶');
+  go.onclick=()=>{S.mapSel=nd.id;save();closeDeploy();startRaid(deployScav)};
+  ft.append(go);
+  side.append(ft);
+ }else{
+  const ft=el('div','dfoot');
+  const dis=el('button','','🔒 추후 업데이트 예정 지역');dis.disabled=true;
+  ft.append(dis);side.append(ft);
+ }
+}
+$('#deploy').addEventListener('pointerdown',e=>{if(e.target===$('#deploy'))closeDeploy()});
+$('#goPMC').onclick=()=>openDeploy(false);
+$('#goScav').onclick=()=>openDeploy(true);
 function ejectCase(sh){const a=P.a+PI/2+rnd(-.35,.35),v=rnd(90,150);R.cas.push({x:P.x+Math.cos(P.a)*8,y:P.y+Math.sin(P.a)*8,z:P.z||0,vx:Math.cos(a)*v,vy:Math.sin(a)*v,t:0,sh:!!sh});if(R.cas.length>140)R.cas.shift()}
 function addBlood(x,y,n,z){const zz=z!=null?z:(P?P.z||0:0);for(let i=0;i<n;i++)R.blood.push({x:x+rnd(-12,12),y:y+rnd(-12,12),z:zz,c:Math.random()<.5?'#5e1a14':'#7a2018',s:Math.random()<.3?2:1});if(R.blood.length>500)R.blood.splice(0,R.blood.length-500)}
 function addLog(t){R.log.push({t,life:6});if(R.log.length>5)R.log.shift()}
