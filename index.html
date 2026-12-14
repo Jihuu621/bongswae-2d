@@ -2938,8 +2938,72 @@ const TX={grass:[0,1,2,3].map(v=>tex(16,16,P_=>{P_('#3a4a28',0,0,16,16);noise(P_
  roof:[0,1,2,3].map(v=>tex(16,16,P_=>{P_('#3d3f37',0,0,16,16);noise(P_,16,16,['#363830','#46483f','#41433a'],40);if(v===1){P_('#5c5e54',4,4,6,5);P_('#2b2d26',5,5,4,3)}if(v===2){P_('#4c4e44',0,7,16,1)}if(v===3){P_('#6c5a36',9,3,3,3);P_('#4c3e28',10,4,1,1)}})),
  trunk:tex(16,16,P_=>{P_('#3a4a28',0,0,16,16);noise(P_,16,16,['#334320','#43552f'],30);P_('#4a3420',6,6,4,4)}),
  door:tex(16,16,P_=>{P_('#3a3e38',0,0,16,16);P_('#1c1e1a',0,0,16,2);P_('#1c1e1a',0,14,16,2);P_('#1c1e1a',0,0,2,16);P_('#1c1e1a',14,0,2,16);P_('#4e544a',2,2,12,1);P_('#2a2d27',2,7,12,2);P_('#e2bb55',6,5,4,6);P_('#9a6c1c',6,10,4,1);P_('#1c1e1a',7,7,2,2);P_('#fff2b0',7,5,1,1)})};
-const CANOPY=(()=>{const c=mkC(30,30),x=c.getContext('2d');for(let y=0;y<30;y++)for(let i=0;i<30;i++){const d=hyp(i-14.5,y-14.5);if(d<13.5){x.fillStyle=d<6&&sr()<.5?'#3e5c2c':sr()<.15?'#1e2e16':i+y<24&&sr()<.35?'#3a5428':'#2a3e1e';x.fillRect(i,y,1,1)}}outline(c,'#10170b');return c})();
-const CANOPY_D=(()=>{const c=mkC(30,30),x=c.getContext('2d');x.drawImage(CANOPY,0,0);const id=x.getImageData(0,0,30,30);for(let y=0;y<30;y++)for(let i=0;i<30;i++)if((i+y)&1)id.data[(y*30+i)*4+3]=0;x.putImageData(id,0,0);return c})();
+// 유기적 다종 식생 스프라이트 8종 (활엽수 대/중 · 침엽수/소나무 2종 · 자작/단풍 · 비대칭 관목 3종) + 50% 디더 변형
+const FOLIAGE=(()=>{
+ const mkTree=(w,h,lobes,pal,conifer)=>{
+  const c=mkC(w,h),x=c.getContext('2d');
+  const cx0=w/2,cy0=h/2;
+  for(let y=1;y<h-1;y++)for(let i=1;i<w-1;i++){
+   let hit=false,lit=0,edge=9;
+   if(conifer){
+    // 침엽수: 3단 방사형 톱니 가지
+    const dx=i-cx0,dy=y-cy0,r=hyp(dx,dy),ang=Math.atan2(dy,dx);
+    const maxR=(w*.44)*(0.74+0.26*Math.cos(ang*7+lobes[0])+0.12*Math.sin(ang*11+lobes[1]));
+    if(r<maxR){hit=true;edge=maxR-r;lit=(-(dx+dy)/(maxR*1.4))+(r<maxR*.45?.22:0)}
+   }else{
+    // 활엽수/관목: 여러 비대칭 엽군(lobe) 합집합
+    for(const[lx,ly,lr]of lobes){
+     const dx=i-lx,dy=y-ly,d=hyp(dx,dy);
+     const wob=Math.sin(Math.atan2(dy,dx)*5+lx*.7+ly*.5)*.9;
+     if(d<lr+wob){hit=true;const e=(lr+wob)-d;if(e<edge)edge=e;lit=Math.max(lit,-(dx+dy)/(lr*1.45)+((lr-d)/lr)*.45)}
+    }
+   }
+   if(!hit)continue;
+   const n=sr();
+   // 잎사귀 질감 + 좌상단 햇빛 / 우하단 깊은 그림자 + 내부 가지 틈
+   let col=pal[2];
+   if(edge<1.4&&n<.65)col=pal[0];
+   else if(lit>.28&&n<.78)col=pal[4];
+   else if(lit>.05&&n<.7)col=pal[3];
+   else if(lit<-.25||n<.14)col=pal[1];
+   else if(n<.06)col=pal[0];
+   x.fillStyle=col;x.fillRect(i,y,1,1);
+  }
+  outline(c,'#10170c');return c;
+ };
+ const pOak=['#172512','#213418','#2c4520','#3c5a2a','#517238'];
+ const pDark=['#142111','#1d2f17','#273d1e','#345026','#466632'];
+ const pPine=['#122018','#1a2f22','#243e2d','#32543d','#446c50'];
+ const pAutumn=['#1e2612','#2e3819','#444f22','#64682c','#847636'];
+ const pBush=['#1a2713','#25381b','#324b23','#42612d','#55783a'];
+ const list=[
+  // 0: 큰 활엽수 (36x34, 6개 비대칭 엽군)
+  {c:mkTree(36,34,[[18,16,9.5],[11,13,7.2],[25,14,7.4],[14,22,6.8],[23,22,6.6],[19,9,6.2]],pOak,false),trunk:1,shR:11},
+  // 1: 중형 활엽수 (32x30, 좌우 기울어짐)
+  {c:mkTree(32,30,[[15,15,8.2],[10,12,6.2],[22,14,6.8],[17,21,6.2],[19,9,5.4]],pDark,false),trunk:1,shR:9},
+  // 2: 러시아 침엽수 대 (32x32)
+  {c:mkTree(32,32,[0.4,1.1],pPine,true),trunk:1,shR:9},
+  // 3: 침엽수 중 (26x26)
+  {c:mkTree(26,26,[2.1,-0.7],pPine,true),trunk:1,shR:7},
+  // 4: 가을빛 자작/활엽수 (32x30)
+  {c:mkTree(32,30,[[16,14,7.8],[10,16,6.4],[22,12,6.4],[21,20,6.0],[13,9,5.5]],pAutumn,false),trunk:1,shR:9},
+  // 5: 쌍둥이 관목 군락 (28x24, 나무줄기 없음)
+  {c:mkTree(28,24,[[10,13,6.6],[18,11,6.8],[14,16,5.8],[21,15,4.8],[7,10,4.5]],pBush,false),trunk:0,shR:8},
+  // 6: 낮고 넓은 야생 수풀 (26x22)
+  {c:mkTree(26,22,[[12,11,6.4],[18,12,5.6],[7,13,5.2],[14,7,4.8]],pOak,false),trunk:0,shR:7},
+  // 7: 비대칭 작은 관목 (22x20)
+  {c:mkTree(22,20,[[10,10,5.5],[15,11,4.8],[8,13,4.2],[12,7,4.0]],pAutumn,false),trunk:0,shR:6}
+ ];
+ const mkD=src=>{
+  const c=mkC(src.width,src.height),x=c.getContext('2d');x.drawImage(src,0,0);
+  const id=x.getImageData(0,0,src.width,src.height);
+  for(let y=0;y<src.height;y++)for(let i=0;i<src.width;i++)if((i+y)&1)id.data[(y*src.width+i)*4+3]=0;
+  x.putImageData(id,0,0);return c;
+ };
+ return list.map(o=>({...o,d:mkD(o.c)}));
+})();
+const treeHash=(x,y)=>(((x*73856093)^(y*19349663))>>>0);
+const CANOPY=FOLIAGE[0].c,CANOPY_D=FOLIAGE[0].d;
 const DITHER_C=[1,2,3].map(lvl=>{const c=mkC(4,4),x=c.getContext('2d'),B=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5],thr=lvl===1?12:lvl===2?8:4;x.fillStyle='#fff';for(let y=0;y<4;y++)for(let i=0;i<4;i++)if(B[y*4+i]<thr)x.fillRect(i,y,1,1);return c});
 let ROOF_SCR=null,ROOF_SX=null,DITHER_PAT=null;
 function blitClip(src,ox,oy){
@@ -3866,8 +3930,22 @@ function buildWorld(){
   }else{
    for(let y=ty0;y<=ty1;y++)for(let x=tx0;x<=tx1;x++){
     const v=M[id(x,y)],r=R.var[id(x,y)],sx=x*TS,sy=y*TS;
-    const t=v===0?TX.grass[r&3]:v===3||v===4?TX.road[r&1]:v===2||v===7?TX.floor[r&1]:v===5?TX.trunk:TX.road[0];
+    const t=v===0||v===5?TX.grass[r&3]:v===3||v===4?TX.road[r&1]:v===2||v===7?TX.floor[r&1]:TX.road[0];
     g.drawImage(t,sx,sy);
+   }
+  }
+  // 자연스러운 지면 수풀·잡초·낙엽 산포 (그리드 느낌 제거)
+  for(let y=ty0;y<=ty1;y++)for(let x=tx0;x<=tx1;x++){
+   const v=M[id(x,y)];if(v!==0&&v!==5)continue;
+   const h=treeHash(x,y),sx=x*TS,sy=y*TS;
+   if(v===5){
+    const jx=((h>>4)%9)-4,jy=((h>>8)%9)-4;
+    g.fillStyle='rgba(24,20,12,.38)';g.beginPath();g.ellipse(sx+8+jx,sy+10+jy,7,5,0,0,PI*2);g.fill();
+   }else if((h&15)<3){
+    const jx=((h>>5)%11)+2,jy=((h>>9)%11)+2;
+    g.fillStyle=(h&32)?'#2b3f1c':'#445728';
+    g.fillRect(sx+jx,sy+jy,2,2);g.fillRect(sx+jx-1,sy+jy+1,4,1);
+    if(h&64){g.fillStyle='#5c6832';g.fillRect(sx+jx,sy+jy-1,1,2)}
    }
   }
   // 2.5D 방향성 그림자 (청크 단위 512×512 재사용 스크래치)
@@ -5485,10 +5563,24 @@ function render(){
    const cs=carRows.get(y);if(cs)for(const c of cs)drawCar25D(c,ox,oy);
    const es=rows0.get(y);if(es)for(const fn of es)fn();
   }
-  // 나무 수관 (플레이어가 아래에 있으면 50% 픽셀 디더 처리)
-  for(let y=y0;y<=yEnd;y++)for(let x=x0;x<=x1;x++)if(M[y*W+x]===5){
-   const nearP=pz===0&&hyp((x+.5)*T-P.x,(y+.5)*T-P.y)<36;
-   lx.drawImage(nearP?CANOPY_D:CANOPY,x*TS+ox-7,y*TS+oy-12);
+  // 유기적 다종 나무·관목 수관 (결정론적 서브타일 지터 + 바닥 그림자 + 줄기 + 플레이어 근접 시 50% 디더)
+  for(let y=Math.max(0,y0-1);y<=Math.min(R.H-1,yEnd+1);y++)for(let x=Math.max(0,x0-1);x<=Math.min(R.W-1,x1+1);x++)if(M[y*W+x]===5){
+   const h=treeHash(x,y),sp=FOLIAGE[h%FOLIAGE.length];
+   const jx=((h>>4)%9)-4,jy=((h>>8)%9)-4;
+   const bx=x*TS+ox+8+jx,by=y*TS+oy+10+jy;
+   const nearP=pz===0&&hyp((x+.5)*T+jx/K-P.x,(y+.5)*T+jy/K-P.y)<38;
+   // 부드러운 바닥 드리움 그림자
+   lx.fillStyle='rgba(6,10,5,.34)';
+   lx.fillRect(bx-sp.shR+3,by-Math.round(sp.shR*.45)+4,sp.shR*2,Math.round(sp.shR*1.1));
+   // 나무 종(활엽수/침엽수)은 2.5D 줄기 표현
+   if(sp.trunk){
+    lx.fillStyle='#3b2a19';lx.fillRect(bx-2,by-6,4,8);
+    lx.fillStyle='#543c24';lx.fillRect(bx-1,by-6,2,7);
+    lx.fillStyle='#24190e';lx.fillRect(bx-3,by+1,6,2);
+   }
+   const img=nearP?sp.d:sp.c;
+   const cyOff=sp.trunk?Math.round(img.height*.62):Math.round(img.height*.52);
+   lx.drawImage(img,Math.round(bx-img.width/2),Math.round(by-cyOff));
   }
   // 건물별 지붕 4단계 체커보드 디더 컷어웨이 (1F: 진입/근접 컷어웨이, 2F/3F: 타 건물 지붕 유지로 2.5D 스카이라인 보존)
   if(R.blds&&R.blds.length){
