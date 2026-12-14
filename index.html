@@ -593,10 +593,10 @@ sup556:{n:'5.56 소음기',s:'5.56 소음',c:'mod',mt:'muzzle',w:2,h:1,p:48000,c
 sup762:{n:'TGP-A 7.62 소음기',s:'TGP-A',c:'mod',mt:'muzzle',w:2,h:1,p:62000,cals:['7.62R'],ds:'7.62x54R 전용 · 총소리 범위 -62% · 화염 없음',fx:{'alert=':.38,'flash=':0,rec:.95}},
 grip3:{n:'돌격 손잡이',s:'돌격손',c:'mod',mt:'grip',w:1,h:1,p:21000,ds:'반동 -18% · 이동 퍼짐 -8%',fx:{rec:.82,move:.92}},
 st_cqr:{n:'CQR 개머리판',s:'CQR',c:'mod',mt:'stock',w:2,h:1,p:34000,ds:'반동 -18% · 정조준 퍼짐 -5%',fx:{rec:.82,ads:.95}},
-rig1:{n:'스캐브 전술 조끼',s:'조끼',c:'rig',slot:'rig',w:2,h:2,gw:4,gh:2,p:12000,col:'#5a563a'},
-rig2:{n:'은행강도 체스트 리그',s:'은행리그',c:'rig',slot:'rig',w:2,h:3,gw:5,gh:2,p:24000,col:'#262a2c'},
-rig3:{n:'트라이톤 전술 리그',s:'트라이톤',c:'rig',slot:'rig',w:3,h:3,gw:6,gh:3,p:46000,col:'#26282c'},
-rig4:{n:'MK3 중전술 리그',s:'MK3',c:'rig',slot:'rig',w:3,h:3,gw:7,gh:3,p:78000,col:'#6a6048'},
+rig1:{n:'스캐브 전술 조끼',s:'조끼',c:'rig',slot:'rig',w:2,h:2,gw:4,gh:2,layout:[[[1,2],[1,2],[1,1],[1,1]]],p:12000,col:'#5a563a'},
+rig2:{n:'은행강도 체스트 리그',s:'은행리그',c:'rig',slot:'rig',w:2,h:3,gw:4,gh:2,layout:[[[1,2],[1,2],[1,2],[1,2]]],p:24000,col:'#262a2c'},
+rig3:{n:'트라이톤 전술 리그',s:'트라이톤',c:'rig',slot:'rig',w:3,h:3,gw:6,gh:3,layout:[[[1,2],[1,2],[1,2],[1,2]],[[1,1],[1,1],[1,2],[1,2],[1,1],[1,1]]],p:46000,col:'#26282c'},
+rig4:{n:'MK3 중전술 리그',s:'MK3',c:'rig',slot:'rig',w:3,h:3,gw:7,gh:3,layout:[[[2,2],[1,2],[1,2],[2,2]],[[1,1],[1,1],[1,2],[1,2],[1,1],[1,1]]],p:78000,col:'#6a6048'},
 f1:{n:'F-1 파편 수류탄',s:'F-1',c:'nade',nt:'frag',w:1,h:1,p:14000,fuse:2.6,rad:190,dmg:190},
 flashg:{n:'자랴 섬광탄',s:'섬광탄',c:'nade',nt:'flash',w:1,h:1,p:11000,fuse:1.9,rad:230},
 smokeg:{n:'RDG-2B 연막탄',s:'연막탄',c:'nade',nt:'smoke',w:1,h:2,p:9000,fuse:2.0,rad:155,dur:14},
@@ -727,7 +727,7 @@ rd704:{n:'RD-704 7.62 전술 카빈',s:'RD-704',c:'wpn',w:4,h:2,p:148000,slot:'p
 m9a3:{n:'Beretta M9A3 권총',s:'M9A3',c:'wpn',w:2,h:1,p:36000,slot:'secondary',cal:'9x19',mag:15,rpm:510,auto:0,spr:2.6,rl:1.6,vel:1200,rec:.95,g:'pistol',ms:['muzzle','sight','tac'],sl:['dot','holo','dot2','kobra'],fam:'p226',std:'m_p226',ext:'m_p226x'},
 bag_raid:{n:'6Sh118 레이드 대형 배낭',s:'레이드백',c:'bag',slot:'backpack',w:5,h:6,p:290000,gw:8,gh:8,col:'#4a5436'},
 c_thicc:{n:'T H I C C 아이템 케이스',s:'THICC',c:'case',w:5,h:3,p:980000,gw:10,gh:10,col:'#2c3846'},
-rig_azimut:{n:'아지무트 전술 리그',s:'아지무트',c:'rig',slot:'rig',w:3,h:3,gw:6,gh:4,p:62000,col:'#5a5e44'},
+rig_azimut:{n:'아지무트 전술 리그',s:'아지무트',c:'rig',slot:'rig',w:3,h:3,gw:6,gh:4,layout:[[[1,3],[1,3],[1,3],[1,3]],[[1,2],[1,1],[1,1],[1,1],[1,1],[1,2]]],p:62000,col:'#5a5e44'},
 obdolbos:{n:'옵돌보스 2 주사기',s:'옵돌보스',c:'med',w:1,h:1,p:58000,t:1,heal:120,cap:120,pain:300,stam:1,uses:1},
 gyro:{n:'군용 자이로스코프',s:'자이로',c:'val',w:1,h:1,p:112000},
 therm:{n:'군용 온도계',s:'온도계',c:'val',w:1,h:1,p:36000},
@@ -805,7 +805,7 @@ m1a_ebr:{n:'M1A EBR 전술 DMR',s:'M1A EBR',c:'wpn',w:5,h:2,p:158000,slot:'prima
 deltap:{n:'DeltaPoint 프로 도트',s:'DeltaP',c:'mod',mt:'sight',w:1,h:1,p:28000,ds:'정조준 퍼짐 -28% · 권총·소총 겸용',fx:{'xh=':'dot','ads=':.36,'move=':1.22}},
 rvg:{n:'Magpul RVG 수직 손잡이',s:'RVG',c:'mod',mt:'grip',w:1,h:1,p:19000,ds:'반동 -14% · 이동 퍼짐 -10%',fx:{rec:.86,move:.9}},
 sup_mini:{n:'Monster Mini 5.56 소음기',s:'Mini556',c:'mod',mt:'muzzle',w:1,h:1,p:54000,cals:['5.56'],ds:'5.56 초소형 · 총소리 -68% · 화염 없음',fx:{'alert=':.32,'flash=':0,rec:.92}},
-rig_1961:{n:'LBT-1961A 체스트 리그',s:'1961A',c:'rig',slot:'rig',w:3,h:3,gw:6,gh:3,p:54000,col:'#5a605e'},
+rig_1961:{n:'LBT-1961A 체스트 리그',s:'1961A',c:'rig',slot:'rig',w:3,h:3,gw:6,gh:3,layout:[[[1,2],[1,2],[1,2],[1,2],[1,2],[1,2]],[[1,1],[1,1],[1,1],[1,1],[1,1],[1,1]]],p:54000,col:'#5a605e'},
 ratnik:{n:'6B47 라트니크 EMRE 헬멧',s:'라트니크',c:'armor',slot:'helmet',w:2,h:2,p:64000,cls:4,dur:46,col:'#4a5838',ht:'tac'},
 trooper:{n:'HighCom 트루퍼 방탄복',s:'트루퍼',c:'armor',slot:'armor',w:3,h:3,p:118000,cls:4,dur:85,col:'#6e644c',vt:'pc'},
 xtg12:{n:'xTG-12 해독 주사기',s:'xTG-12',c:'med',w:1,h:1,p:38000,t:1,heal:70,cap:70,bleed:1,uses:1},
@@ -842,7 +842,7 @@ se5_t:{n:'SE-5 FDE 탄색 손잡이',s:'SE5탄',c:'mod',mt:'grip',w:1,h:1,p:3800
 sup_saker:{n:'Saker ASR 5.56 소음기',s:'Saker',c:'mod',mt:'muzzle',w:2,h:1,p:62000,cals:['5.56'],ds:'5.56 전용 · 총소리 -72% · 반동 -10%',fx:{'alert=':.28,'flash=':0,rec:.9}},
 ryst:{n:'Rys-T 5등급 방탄 헬멧',s:'Rys-T',c:'armor',slot:'helmet',w:2,h:2,p:198000,cls:5,dur:56,col:'#26282a',ht:'tac'},
 tag_arm:{n:'타길라 6등급 방탄복',s:'타길라갑',c:'armor',slot:'armor',w:3,h:3,p:315000,cls:6,dur:60,col:'#867454',vt:'pc'},
-rig_br:{n:'블랙록 전술 리그',s:'블랙록',c:'rig',slot:'rig',w:3,h:3,gw:6,gh:4,p:68000,col:'#4a4e52'},
+rig_br:{n:'블랙록 전술 리그',s:'블랙록',c:'rig',slot:'rig',w:3,h:3,gw:6,gh:4,layout:[[[2,2],[1,2],[1,2],[1,2],[1,2],[1,2]],[[1,1],[1,1],[1,1],[1,1],[1,1],[1,1]]],p:68000,col:'#4a4e52'},
 pnb:{n:'PNB 전투 회복 주사기',s:'PNB',c:'med',w:1,h:1,p:54000,t:1,heal:110,cap:110,pain:120,uses:1},
 kektape:{n:'KEK 전술 테이프',s:'KEK테이프',c:'val',w:1,h:1,p:22000},
 eslamp:{n:'절전형 형광 전구',s:'형광전구',c:'val',w:1,h:1,p:18000},
@@ -1093,12 +1093,12 @@ function ensureDaily(){const dk=todayKey();if(!S.daily||S.daily.day!==dk||!Array
 function dCur(d,i){const o=d.obs[i];if(o.t==='give')return Math.min(firCount(o.k),o.n);if(o.t==='pay')return Math.min(S.money,o.n);return Math.min((d.p&&d.p[i])||0,o.n)}
 function dReady(d){return d.s==='a'&&d.obs.every((o,i)=>dCur(d,i)>=o.n)}
 function dFinish(d){if(!dReady(d))return;for(const o of d.obs){if(o.t==='give')qTake(o.k,o.n);if(o.t==='pay')S.money-=o.n}d.s='d';S.money+=d.rw.m||0;trState(d.tr).rep+=d.rw.rep||0;const ov=[];for(const[k,n]of d.rw.it||[]){const cnt=DB[k].st?1:(n||1),q=DB[k].st?(n||1):1;for(let i=0;i<cnt;i++){const it=mk(k,q);if(!addItem(S.stash,it))ov.push(it)}}if(ov.length){S.ins=S.ins||[];S.ins.push({due:S.st.raids,items:ov});toast(`일일 과제 완료: ${d.n} (창고 초과분 ${ov.length}개 보험함 보관)`)}else toast(`일일 과제 완료: ${d.n} (+₽${fmt(d.rw.m||0)})`);SND.win();save();refresh()}
-function firCount(k){let n=0;const walk=g=>{for(const e of g.items){if(e.it.k===k&&e.it.fir)n+=e.it.n||1;if(e.it.grid)walk(e.it.grid)}};walk(S.stash);for(const g of pGrids())walk(g);return n}
+function firCount(k){let n=0;const walk=g=>{for(const e of g.items){if(e.it.k===k&&e.it.fir)n+=e.it.n||1;for(const gg of itemGrids(e.it))walk(gg)}};walk(S.stash);for(const g of pGrids())walk(g);return n}
 function obCur(q,i){const o=q.obs[i],st=qSt(q.id);if(o.t==='give')return Math.min(firCount(o.k),o.n);if(o.t==='pay')return Math.min(S.money,o.n);return Math.min((st&&st.p&&st.p[i])||0,o.n)}
 function qReady(q){if(q.mapLock)return false;const st=qSt(q.id);if(!st||st.s!=='a')return false;let need={};for(const o of q.obs)if(o.t==='give')need[o.k]=(need[o.k]||0)+o.n;for(const k in need)if(firCount(k)<need[k])return false;return q.obs.every((o,i)=>obCur(q,i)>=o.n)}
 function qBump(match){if(!R||R.scav)return;for(const q of QS){if(q.mapLock)continue;const st=qSt(q.id);if(!st||st.s!=='a')continue;q.obs.forEach((o,i)=>{if(o.t==='give'||o.t==='pay'||!match(o))return;st.p=st.p||[];const c=st.p[i]||0;if(c>=o.n)return;st.p[i]=c+1;addLog(`퀘스트 「${q.n}」 ${obTxt(o)} ${c+1}/${o.n}`);if(q.obs.every((oo,ii)=>oo.t==='give'||oo.t==='pay'||(st.p[ii]||0)>=oo.n)){toast(`퀘스트 목표 달성: ${q.n}`);SND.win()}})}
  const dl=ensureDaily().list;for(const d of dl){if(d.s!=='a')continue;d.obs.forEach((o,i)=>{if(o.t==='give'||o.t==='pay'||!match(o))return;d.p=d.p||[];const c=d.p[i]||0;if(c>=o.n)return;d.p[i]=c+1;addLog(`일일 과제 「${d.n}」 ${c+1}/${o.n}`);if(d.obs.every((oo,ii)=>oo.t==='give'||oo.t==='pay'||(d.p[ii]||0)>=oo.n)){toast(`일일 과제 달성: ${d.n}`);SND.win()}})}}
-function qTake(k,n){const walk=g=>{for(let i=g.items.length-1;i>=0&&n>0;i--){const it=g.items[i].it;if(it.k===k&&it.fir){if(it.n>n){it.n-=n;n=0}else{n-=it.n||1;g.items.splice(i,1)}}else if(it.grid)walk(it.grid)}};walk(S.stash);for(const g of pGrids())if(n>0)walk(g)}
+function qTake(k,n){const walk=g=>{for(let i=g.items.length-1;i>=0&&n>0;i--){const it=g.items[i].it;if(it.k===k&&it.fir){if(it.n>n){it.n-=n;n=0}else{n-=it.n||1;g.items.splice(i,1)}}else for(const gg of itemGrids(it))if(n>0)walk(gg)}};walk(S.stash);for(const g of pGrids())if(n>0)walk(g)}
 const rwTxt=rw=>`₽${fmt(rw.m||0)}${(rw.it||[]).map(([k,n])=>' · '+DB[k].n+(n>1?' ×'+n:'')).join('')}${(rw.un||[]).map(([t,k])=>` · ${TRD[t].n} 「${DB[k].n}」 판매 해제`).join('')}`;
 function qFinish(q){if(!qReady(q))return;for(const o of q.obs){if(o.t==='give')qTake(o.k,o.n);if(o.t==='pay')S.money-=o.n}qSt(q.id).s='d';S.money+=q.rw.m||0;trState(q.tr).rep+=q.rw.rep||0;const lost=[];for(const[k,n]of q.rw.it||[]){const cnt=DB[k].st?1:(n||1),qty=DB[k].st?(n||1):1;for(let i=0;i<cnt;i++){const it=mk(k,qty);if(!addItem(S.stash,it))lost.push(DB[k].n)}}SND.win();
  const nxt=QS.filter(x=>!x.mapLock&&qPre(x).includes(q.id)&&qAvail(x));
@@ -1209,7 +1209,7 @@ function traderView(rc,sc){S.curTr=S.curTr||'prapor';const id=S.curTr,T=TRD[id],
  sbar.append(sinp);if(tq)sbar.append(sclr);sbar.append(bfit,bcan);rc.append(sbar);
  const BAR=tcat==='bar',USED=tcat==='used';
  // 공통 항목: {key,k,q,lock,lockTxt,price,stockTxt,ready,act,actLabel,actOK,extra}
- const takeReq=req=>{for(const[rk,rn]of req){let n=rn;const walk=g=>{for(let i=g.items.length-1;i>=0&&n>0;i--){const it=g.items[i].it;if(it.k===rk){if(it.n>n){it.n-=n;n=0}else{n-=it.n||1;g.items.splice(i,1)}}else if(it.grid)walk(it.grid)}};walk(S.stash);for(const g of pGrids())if(n>0)walk(g)}};
+ const takeReq=req=>{for(const[rk,rn]of req){let n=rn;const walk=g=>{for(let i=g.items.length-1;i>=0&&n>0;i--){const it=g.items[i].it;if(it.k===rk){if(it.n>n){it.n-=n;n=0}else{n-=it.n||1;g.items.splice(i,1)}}else for(const gg of itemGrids(it))if(n>0)walk(gg)}};walk(S.stash);for(const g of pGrids())if(n>0)walk(g)}};
  let entries;
  if(USED)entries=mkt.used.map((u,i)=>{const d=DB[u.k],out=!!u.sold,durTxt=u.dur!=null?` · 중고 내구 ${u.dur}/${u.maxDur}`:' · 할인 매물';
    return{key:'u'+i,k:u.k,q:1,lock:false,lockTxt:'',out,price:out?'품절':'₽'+fmtK(u.price),stockTxt:u.dur!=null?`${u.dur}%`:'특가',ready:!out,actLabel:out?'품절':`중고 구매 ₽${fmt(u.price)}`,actOK:!out&&S.money>=u.price,
@@ -2529,11 +2529,18 @@ function openMods(w,keep){const d=DB[w.k];w.mods=w.mods||{};const b=$('#mbox');b
 
 // ---------- 격자 ----------
 const G=(w,h,kind)=>({w,h,kind,items:[]});
-function mk(k,n){const d=DB[k],it={k};if(d.st)it.n=n||1;if(d.c==='wpn'){it.mag=0;it.at=null;it.mods={};it.dur=100;it.maxDur=100;if(!d.int)it.mg=d.std}if(d.c==='mag'){it.cnt=0;it.at=null}if(d.c==='armor'){it.dur=d.dur;if(d.ps)it.pl={front:null,back:null}}if(d.c==='plate')it.dur=d.dur;if(d.c==='case'){it.grid=G(d.gw,d.gh,'case');if(d.acc)it.grid.acc=d.acc}if(d.c==='bag')it.grid=G(d.gw,d.gh,'bag');if(d.c==='rig')it.grid=G(d.gw,d.gh,'rig');if(d.c==='sec')it.grid=G(d.gw,d.gh,'secure');if(d.c==='key')it.u=d.uses||10;if(d.c==='med'){if(d.heal)it.hp=d.heal;if(d.uses||!d.heal)it.u=d.uses||1}return it}
+const itemGrids=it=>!it?[]:it.grids?it.grids:it.grid?[it.grid]:[];
+const itemCellTotal=it=>itemGrids(it).reduce((a,g)=>a+g.w*g.h,0);
+const itemCellUsed=it=>itemGrids(it).reduce((a,g)=>a+g.items.reduce((s,e)=>s+DB[e.it.k].w*DB[e.it.k].h,0),0);
+const itemSubCount=it=>itemGrids(it).reduce((a,g)=>a+g.items.length,0);
+function rigLayoutTxt(d){if(!d.layout)return`${d.gw}×${d.gh} (${d.gw*d.gh}칸)`;const cnt={};let tot=0;for(const row of d.layout)for(const[w,h]of row){const k=`${w}×${h}`;cnt[k]=(cnt[k]||0)+1;tot+=w*h}return`${tot}칸 (`+Object.entries(cnt).map(([k,v])=>`${k}×${v}`).join(' · ')+')'}
+function addItemToContainer(cont,it){for(const g of itemGrids(cont))if(bagOK(g,it)&&addItem(g,it))return true;return false}
+function canDropInto(cont,it){const d=DB[it.k];for(const g of itemGrids(cont))if(bagOK(g,it)&&spot(g,d.w,d.h))return true;return false}
+function mk(k,n){const d=DB[k],it={k};if(d.st)it.n=n||1;if(d.c==='wpn'){it.mag=0;it.at=null;it.mods={};it.dur=100;it.maxDur=100;if(!d.int)it.mg=d.std}if(d.c==='mag'){it.cnt=0;it.at=null}if(d.c==='armor'){it.dur=d.dur;if(d.ps)it.pl={front:null,back:null}}if(d.c==='plate')it.dur=d.dur;if(d.c==='case'){it.grid=G(d.gw,d.gh,'case');if(d.acc)it.grid.acc=d.acc}if(d.c==='bag')it.grid=G(d.gw,d.gh,'bag');if(d.c==='rig'){if(d.layout)it.grids=d.layout.flat().map(([w,h])=>G(w,h,'rig'));else it.grid=G(d.gw,d.gh,'rig')}if(d.c==='sec')it.grid=G(d.gw,d.gh,'secure');if(d.c==='key')it.u=d.uses||10;if(d.c==='med'){if(d.heal)it.hp=d.heal;if(d.uses||!d.heal)it.u=d.uses||1}return it}
 const dims=e=>{const d=DB[e.it.k];return e.r?[d.h,d.w]:[d.w,d.h]};
 function fits(g,x,y,w,h,ign){if(x<0||y<0||x+w>g.w||y+h>g.h)return false;for(const e of g.items){if(e===ign)continue;const[ew,eh]=dims(e);if(x<e.x+ew&&x+w>e.x&&y<e.y+eh&&y+h>e.y)return false}return true}
 function spot(g,w,h){for(let y=0;y<=g.h-h;y++)for(let x=0;x<=g.w-w;x++)if(fits(g,x,y,w,h))return{x,y,r:0};if(w!==h)for(let y=0;y<=g.h-w;y++)for(let x=0;x<=g.w-h;x++)if(fits(g,x,y,h,w))return{x,y,r:1};return null}
-function bagOK(g,it){const c=DB[it.k].c;if(g.acc&&!g.acc.includes(c))return false;if(c==='case'){if(it.grid===g||g.kind==='case')return false;return true}if(g.kind==='case'&&(c==='bag'||c==='rig'||c==='sec'))return false;if(c==='sec'){if(it.grid===g)return false;return g.kind==='stash'||(g.kind==='cont'&&state!=='raid')}if(c!=='bag'&&c!=='rig')return true;if(it.grid===g)return false;const inside=gg=>gg.items.some(e=>e.it.grid&&(e.it.grid===g||inside(e.it.grid)));if(inside(it.grid))return false;if(it.grid.items.length&&g.kind==='secure')return false;return true}
+function bagOK(g,it){const c=DB[it.k].c;if(g.acc&&!g.acc.includes(c))return false;const ig=itemGrids(it);if(c==='case'){if(ig.includes(g)||g.kind==='case')return false;return true}if(g.kind==='case'&&(c==='bag'||c==='rig'||c==='sec'))return false;if(c==='sec'){if(ig.includes(g))return false;return g.kind==='stash'||(g.kind==='cont'&&state!=='raid')}if(c!=='bag'&&c!=='rig')return true;if(ig.includes(g))return false;const inside=gg=>gg.items.some(e=>itemGrids(e.it).some(cg=>cg===g||inside(cg)));if(ig.some(inside))return false;if(itemSubCount(it)&&g.kind==='secure')return false;return true}
 function addItem(g,it){const d=DB[it.k];if(!bagOK(g,it))return false;
  if(d.st){let rem=it.n||1;const merges=[];for(const e of g.items){if(e.it.k===it.k&&!!e.it.fir===!!it.fir&&e.it.n<d.st){const m=Math.min(d.st-e.it.n,rem);merges.push([e,m]);rem-=m;if(rem<=0)break}}
   const sim=[];
@@ -2550,7 +2557,7 @@ function newSave(){const s={money:80000,stash:G(10,40,'stash'),eq:{primary:null,
  for(const [k,n] of [['mosin'],['a762',20],['a12',30],['a918',60],['helm1'],['f1'],['band'],['ai2']])addItem(s.stash,mk(k,n));return s}
 function migrate(s){if(!Array.isArray(s.ins))s.ins=[];if(!Array.isArray(s.presets))s.presets=[];if(!Array.isArray(s.trophies))s.trophies=[];if(!s.fac)s.fac={stash:1,bench:0,med:0,gen:0,range:0,intel:0,fuel:100,genOn:0};if(s.fac.range==null)s.fac.range=0;if(s.fac.intel==null)s.fac.intel=0;if(s.fac.fuel==null)s.fac.fuel=100;if(s.fac.genOn==null)s.fac.genOn=s.fac.gen>0?1:0;if(s.night==null)s.night=0;if(s.scavAt==null)s.scavAt=0;if(!s.onb)s.onb={hide:s.st&&s.st.raids>=3?1:0,drag:0,mag:0,q:0,sneak:0,loot:0,map:0};if(s.st){s.st.pmcKills=s.st.pmcKills||0;s.st.scavKills=s.st.scavKills||0;s.st.totalGain=s.st.totalGain||0;s.st.raidTime=s.st.raidTime||0}if(s.eq&&!('rig' in s.eq))s.eq.rig=null;if(s.eq&&!('ear' in s.eq))s.eq.ear=null;if(s.stash){const th=40+(Math.max(1,s.fac.stash||1)-1)*10;if(s.stash.h<th)s.stash.h=th}const fixPl=it=>{if(!it)return;const d=DB[it.k];if(d&&d.ps&&!it.pl){it.pl={front:d.dpl?mk(d.dpl):null,back:d.dpl?mk(d.dpl):null};it.dur=Math.min(it.dur||d.dur,d.dur)}if(it.grid)for(const e of it.grid.items)fixPl(e.it)};for(const e of (s.stash&&s.stash.items)||[])fixPl(e.it);for(const k in s.eq||{})fixPl(s.eq[k]);for(const e of (s.pockets&&s.pockets.items)||[])fixPl(e.it);for(const b of s.ins)for(const it of b.items||[])fixPl(it);
 if((s.qv||0)<3){const old=s.q||{};s.q={};const mapV2={q1:'p1',q2:'p2',q3:'t1',q4:'m1',q5:'p3',q7:'p5',q8:'m4',q11:'p7'};const mapV3={p1:'p1',p2:'p2',p3:'p3',p4:'p4',p5:'p8',p6:'p9',p7:'p10',t1:'t1',t2:'t2',t3:'t3',t4:'t7',t5:'t8',t6:'t10',m1:'m2',m2:'m3',m3:'m4',m4:'m5',m5:'m7',m6:'m8',r1:'r2',r2:'r4',r3:'r7',j1:'j1',j2:'j4',j3:'j8',w1:'w3',w2:'w5',w3:'w8',g1:'g1',g2:'g2',g3:'g4',g4:'g5',g5:'g5',k1:'k1',k2:'k2',k3:'k3'};const mp=s.qv===2?mapV3:mapV2;const done=Object.keys(old).filter(k=>old[k]&&old[k].s==='d');const chain=id=>{const q=QBY[id];if(!q||q.mapLock)return;for(const p of qPre(q))chain(p);s.q[id]={s:'d',p:[]}};for(const k of done){const nid=mp[k];if(nid)chain(nid)}s.qv=3}
-const fix=it=>{const d=DB[it.k];if(!d)return;if(d.c==='med'&&d.uses&&it.u==null)it.u=d.uses;if(d.c==='wpn'){if(it.dur==null)it.dur=100;if(it.maxDur==null)it.maxDur=100;if(!d.int&&it.mg===undefined){it.mg=(it.mods&&it.mods.mag&&d.ext)?d.ext:d.std;if(it.mods)delete it.mods.mag;it.mag=Math.min(it.mag||0,DB[it.mg].cap)}}if(it.grid)walk(it.grid)};const walk=g=>{if(g)for(const e of g.items)fix(e.it)};walk(s.stash);walk(s.pockets);walk(s.secure);for(const k in s.eq)if(s.eq[k])fix(s.eq[k]);for(const b of s.ins)for(const it of b.items||[])fix(it)}
+const fix=it=>{const d=DB[it.k];if(!d)return;if(d.c==='med'&&d.uses&&it.u==null)it.u=d.uses;if(d.c==='wpn'){if(it.dur==null)it.dur=100;if(it.maxDur==null)it.maxDur=100;if(!d.int&&it.mg===undefined){it.mg=(it.mods&&it.mods.mag&&d.ext)?d.ext:d.std;if(it.mods)delete it.mods.mag;it.mag=Math.min(it.mag||0,DB[it.mg].cap)}}if(d.c==='rig'&&d.layout){const want=d.layout.flat();if(!Array.isArray(it.grids)||it.grids.length!==want.length){const oldItems=[];for(const og of itemGrids(it))for(const e of og.items)oldItems.push(e.it);it.grids=want.map(([w,h])=>G(w,h,'rig'));delete it.grid;for(const oi of oldItems){if(!addItemToContainer(it,oi)&&s.stash)addItem(s.stash,oi)}}}for(const gg of itemGrids(it))walk(gg)};const walk=g=>{if(g)for(const e of g.items)fix(e.it)};walk(s.stash);walk(s.pockets);walk(s.secure);for(const k in s.eq)if(s.eq[k])fix(s.eq[k]);for(const b of s.ins)for(const it of b.items||[])fix(it)}
 function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.stash&&s.eq){if(!s.eq.secure){const sc=mk('sc_alpha');if(s.secure&&s.secure.items){sc.grid.items=s.secure.items}s.eq.secure=sc}delete s.secure;migrate(s);if(!s.pockets)s.pockets=G(4,1,'pocket');return s}}catch(e){}return null}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(BK?{...S,eq:BK.eq,pockets:BK.pockets}:S))}catch(e){}}
 let S=load()||newSave();
@@ -2561,12 +2568,12 @@ function toast(m){toastEl.textContent=m;toastEl.style.opacity=1;toastEl.style.to
 
 // ---------- 인벤토리 로직 ----------
 const secG=()=>S.eq.secure?S.eq.secure.grid:null;
-const pGrids=()=>[S.pockets,S.eq.rig&&S.eq.rig.grid,S.eq.backpack&&S.eq.backpack.grid,secG()].filter(Boolean);
-const aGrids=()=>[S.pockets,S.eq.rig&&S.eq.rig.grid,S.eq.backpack&&S.eq.backpack.grid].filter(Boolean);
+const pGrids=()=>[S.pockets,...itemGrids(S.eq.rig),...itemGrids(S.eq.backpack),secG()].filter(Boolean);
+const aGrids=()=>[S.pockets,...itemGrids(S.eq.rig),...itemGrids(S.eq.backpack)].filter(Boolean);
 const selItem=s=>s.slot?S.eq[s.slot]:s.e.it;
 function removeSel(s){if(s.slot)S.eq[s.slot]=null;else{const i=s.g.items.indexOf(s.e);if(i>=0)s.g.items.splice(i,1)}}
 function validSel(){if(!SEL)return;if(SEL.slot){if(!S.eq[SEL.slot])SEL=null}else if(!SEL.g.items.includes(SEL.e)||!gridVisible(SEL.g))SEL=null}
-function gridVisible(g){if(OPEN&&g===OPEN.grid)return true;if(g===S.stash)return state==='hideout';if(pGrids().includes(g))return true;return !!(R&&R.open&&R.open.grid===g)}
+function gridVisible(g){if(OPEN&&itemGrids(OPEN).includes(g))return true;if(g===S.stash)return state==='hideout';if(pGrids().includes(g))return true;return !!(R&&R.open&&R.open.grid===g)}
 function removeItem(it){for(const k in S.eq)if(S.eq[k]===it){S.eq[k]=null;return}for(const g of pGrids()){const i=g.items.findIndex(e=>e.it===it);if(i>=0){g.items.splice(i,1);return}}}
 function hasItem(it){for(const g of pGrids())if(g.items.some(e=>e.it===it))return true;return false}
 function moveTo(s,g,x,y){const it=selItem(s),d=DB[it.k];if(!bagOK(g,it))return toast(it.grid===g?'가방을 자기 안에 넣을 수 없습니다':'내용물이 든 가방은 창고나 상자에만 넣을 수 있습니다');
@@ -2584,10 +2591,10 @@ function equip(s){const it=selItem(s),d=DB[it.k];let sl=d.slot;if(sl==='primary'
  if(old){let ok=false;if(bagOK(s.g,old)){const d=DB[old.k];for(const rr of [0,1]){const w=rr?d.h:d.w,h=rr?d.w:d.h;if(fits(s.g,s.e.x,s.e.y,w,h)){s.g.items.push({it:old,x:s.e.x,y:s.e.y,r:rr});ok=true;break}}if(!ok)ok=addItem(s.g,old)}
   if(!ok){S.eq[sl]=old;s.g.items.push(s.e);toast('기존 장비를 놓을 공간이 없습니다');return refresh()}}
  SEL={slot:sl};refresh()}
-function quickTargets(s){const rg=S.eq.rig&&S.eq.rig.grid,bg=S.eq.backpack&&S.eq.backpack.grid;
- if(state==='hideout')return s.g===S.stash?['eq',rg,bg,S.pockets]:[S.stash];
- if(R&&R.open){if(s.g===R.open.grid)return['eq',rg,bg,S.pockets];return[R.open.grid]}
- return s.g===S.pockets?[rg,bg]:s.g===rg?[bg,S.pockets]:[rg,S.pockets,bg]}
+function quickTargets(s){const rgs=itemGrids(S.eq.rig),bg=S.eq.backpack&&S.eq.backpack.grid;
+ if(state==='hideout')return s.g===S.stash?['eq',...rgs,bg,S.pockets]:[S.stash];
+ if(R&&R.open){if(s.g===R.open.grid)return['eq',...rgs,bg,S.pockets];return[R.open.grid]}
+ return s.g===S.pockets?[...rgs,bg]:rgs.includes(s.g)?[bg,S.pockets]:[...rgs,S.pockets,bg]}
 function quick(s){if(s.slot==='secure'&&state==='raid')return toast('레이드 중에는 보안 컨테이너를 뺄 수 없습니다');const it=selItem(s);for(const t of quickTargets(s)){if(!t)continue;
   if(t==='eq'){const sl=freeSlot(DB[it.k]);if(sl&&!s.slot){if(sl==='ear'&&S.eq.helmet&&NO_EAR_HELM.has(S.eq.helmet.k))continue;if(sl==='helmet'&&NO_EAR_HELM.has(it.k)&&S.eq.ear)continue;removeSel(s);S.eq[sl]=it;SEL=null;lootNote(s.g,'eq',it.k,1);if(R&&R.open&&s.g===R.open.grid)NET.syncCont(R.open);refresh();return true}continue}
   if(t===s.g)continue;if(!bagOK(t,it))continue;const n0=it.n||1;if(addItem(t,it)){removeSel(s);SEL=null;LAST=it;SND.drop();lootNote(s.g,t,it.k,n0);if(R&&R.open&&(s.g===R.open.grid||t===R.open.grid))NET.syncCont(R.open);refresh();return true}}
@@ -2595,7 +2602,7 @@ function quick(s){if(s.slot==='secure'&&state==='raid')return toast('레이드 �
 function rotateSel(){const e=SEL.e;e.r^=1;const[w,h]=dims(e);if(!fits(SEL.g,e.x,e.y,w,h,e)){e.r^=1;toast('회전할 공간이 없습니다')}refresh()}
 function splitSel(){const it=selItem(SEL);const h=Math.floor(it.n/2);const s=spot(SEL.g,1,1);if(!s)return toast('공간이 부족합니다');it.n-=h;SEL.g.items.push({it:mk(it.k,h),x:s.x,y:s.y,r:0});refresh()}
 const SELLR=.35,SELLV=.3;
-function sellPrice(it){const d=DB[it.k];let v;if(it.k==='dogtag'&&it.tag)v=Math.max(4000,Math.round((it.tag.lvl||10)*450));else if(d.c==='val')v=Math.floor(d.p*SELLV);else if(d.c==='cash')v=it.n;else if(d.st)v=Math.floor(d.p*SELLR*it.n);else{v=Math.floor(d.p*SELLR);if(d.c==='armor'&&!d.ps)v=Math.floor(v*(.3+.7*it.dur/d.dur));if(d.c==='plate')v=Math.floor(v*(.2+.8*it.dur/d.dur));if(d.ps)for(const p of Object.values(it.pl||{}))if(p)v+=sellPrice(p);if(d.c==='med'&&d.heal)v=Math.floor(v*it.hp/d.heal);if(d.c==='mag'&&it.cnt)for(const[k,n]of LD(it))v+=Math.floor(DB[k].p*SELLR*n);if(d.c==='wpn'){v=Math.floor(v*(.4+.6*(it.dur==null?100:it.dur)/100));if(it.mg)v+=Math.floor(DB[it.mg].p*SELLR);if(it.mag)for(const[k,n]of LD(it))v+=Math.floor(DB[k].p*SELLR*n);for(const m of modList(it))v+=Math.floor(DB[m.k].p*SELLR)}}if(d.c==='bag'||d.c==='rig'||d.c==='sec'||d.c==='case')for(const e of it.grid.items)v+=sellPrice(e.it);return v}
+function sellPrice(it){const d=DB[it.k];let v;if(it.k==='dogtag'&&it.tag)v=Math.max(4000,Math.round((it.tag.lvl||10)*450));else if(d.c==='val')v=Math.floor(d.p*SELLV);else if(d.c==='cash')v=it.n;else if(d.st)v=Math.floor(d.p*SELLR*it.n);else{v=Math.floor(d.p*SELLR);if(d.c==='armor'&&!d.ps)v=Math.floor(v*(.3+.7*it.dur/d.dur));if(d.c==='plate')v=Math.floor(v*(.2+.8*it.dur/d.dur));if(d.ps)for(const p of Object.values(it.pl||{}))if(p)v+=sellPrice(p);if(d.c==='med'&&d.heal)v=Math.floor(v*it.hp/d.heal);if(d.c==='mag'&&it.cnt)for(const[k,n]of LD(it))v+=Math.floor(DB[k].p*SELLR*n);if(d.c==='wpn'){v=Math.floor(v*(.4+.6*(it.dur==null?100:it.dur)/100));if(it.mg)v+=Math.floor(DB[it.mg].p*SELLR);if(it.mag)for(const[k,n]of LD(it))v+=Math.floor(DB[k].p*SELLR*n);for(const m of modList(it))v+=Math.floor(DB[m.k].p*SELLR)}}if(d.c==='bag'||d.c==='rig'||d.c==='sec'||d.c==='case')for(const gg of itemGrids(it))for(const e of gg.items)v+=sellPrice(e.it);return v}
 function realSell(it){if(!it)return 0;const d=DB[it.k];if(!d)return 0;if(d.c==='cash')return it.n||0;const b=bestSell(it);return b?b.p:sellPrice(it)}
 function sellSel(src){src=src||SEL;const it=selItem(src);const b=bestSell(it);if(!b)return toast('매입하는 상인이 없습니다');const v=b.p;removeSel(src);S.money+=v;SEL=null;toast(`${b.n}에게 ₽${fmt(v)}에 판매`);SND.sell();save();refresh()}
 function dropSel(src){src=src||SEL;const it=selItem(src),pz=P.z||0;let pile=R.conts.find(c=>c.type==='pile'&&(c.z||0)===pz&&hyp(c.x-P.x,c.y-P.y)<45);if(!pile||!bagOK(pile.grid,it)||!spot(pile.grid,DB[it.k].w,DB[it.k].h)){pile={x:P.x,y:P.y,z:pz,type:'pile',name:'바닥',grid:G(8,8,'cont'),searched:true,t:0};R.conts.push(pile)}
@@ -2606,17 +2613,17 @@ function itemInfo(it){const d=DB[it.k];switch(d.c){case'mag':return`${d.cal} · 
  case'ammo':return`피해 ${d.dmg}${d.cal==='12g'&&!d.slug?'×8':''} · 관통 ${d.pen}`;case'armor':if(d.ps){const pl=d.ps.map(sl=>it.pl&&it.pl[sl]);return`플레이트 캐리어 · 앞 ${pl[0]?DB[pl[0].k].s+' '+DB[pl[0].k].cls+'등급('+Math.ceil(pl[0].dur)+'/'+maxDurOf(pl[0])+')':'비어 있음'} · 뒤 ${pl[1]?DB[pl[1].k].s+' '+DB[pl[1].k].cls+'등급('+Math.ceil(pl[1].dur)+'/'+maxDurOf(pl[1])+')':'비어 있음'}${d.cls?` · 소프트 ${d.cls}등급 ${Math.ceil(it.dur)}/${maxDurOf(it)}`:''}`}return`방호 ${d.cls}등급 · 내구도 ${Math.ceil(it.dur)}/${maxDurOf(it)} · ${d.slot==='helmet'?'머리':'흉부·복부'}${d.nvg?' · 야시경 내장 [N]':''}`;
  case'case':return`수납 ${d.gw}×${d.gh}${d.acc?' · '+d.acc.map(c=>({ammo:'탄약',mag:'탄창',med:'의약품',val:'귀중품',cash:'현금',plate:'방탄판',wpn:'무기',mod:'부착물',key:'열쇠',nade:'투척물'})[c]||c).join('·')+' 전용':' · 모든 물품'}`+(it.grid.items.length?` · 내용물 ${it.grid.items.length}개`:'');
   case'plate':return`방탄판 ${d.cls}등급 · 내구도 ${Math.ceil(it.dur)}/${maxDurOf(it)}`;
-  case'rig':return`전술 리그 · 수납 ${d.gw}×${d.gh}`+(it.grid.items.length?` · 내용물 ${it.grid.items.length}개`:'');
+  case'rig':return`전술 리그 · ${rigLayoutTxt(d)}`+(itemSubCount(it)?` · 내용물 ${itemSubCount(it)}개`:'');
   case'ear':return`전술 헤드셋 · 가청 +${Math.round((d.hear-1)*100)}% · 폭우 소음 -${Math.round(d.rainCut*100)}% · 층간(▲/▼) 음향 감지`;
   case'nade':return d.nt==='frag'?`파편 수류탄 · 피해 ${d.dmg} · 반경 ${Math.round(d.rad/40)}m · 신관 ${d.fuse}초`:d.nt==='flash'?`섬광탄 · 적 실명 4.5초 · 신관 ${d.fuse}초`:d.nt==='flare'?`신호탄 · Mira Ave 저격 60초 해제 · G키 투척`:`연막탄 · 시야 차단 ${d.dur}초 · 신관 ${d.fuse}초`;
   case'key':return`잠긴 문 열쇠 · 남은 사용 ${it.u}/${d.uses}회`+(d.ds?` · ${d.ds}`:'');
   case'bag':return`수납 ${d.gw}×${d.gh}`+(it.grid.items.length?` · 내용물 ${it.grid.items.length}개`:'');
  case'med':return[d.bleed&&'지혈',d.heal&&`회복 ${Math.ceil(it.hp)}`,d.hot&&`지속재생 +${d.hot.r}/초(${d.hot.t}초)`,d.spd&&`이속 +${Math.round((d.spd.m-1)*100)}%(${d.spd.t}초)`,d.stamReg&&`스태미나 강화(${d.stamReg.t}초)`,d.noBleed&&`출혈면역(${d.noBleed}초)`,d.dmgRed&&`피해-${Math.round((1-d.dmgRed.m)*100)}%(${d.dmgRed.t}초)`,d.fix&&`부위 복구 ${it.u}회`,d.pain&&`진통 ${d.pain}초`].filter(Boolean).join(' · ')+` · ${d.t}초`;
  case'cash':return`₽${fmt(it.n)}`;default:{if(it.k==='dogtag'&&it.tag)return`${it.tag.name} (Lv.${it.tag.lvl}) · ${it.tag.w}${it.tag.hs?' 헤드샷':''} · ${it.tag.map||''}`;if(it.k==='w_repkit')return'은신처에서 무기 내구도를 무료 수리 (최대 내구도 감소 절반)';const qn=QS.some(q=>!q.mapLock&&!qDone(q.id)&&q.obs.some(o=>o.t==='give'&&o.k===it.k)),bs=bestSell(it);return(bs?`판매가 ₽${fmt(bs.p)} (${bs.n})`:`판매가 ₽${fmt(realSell(it))}`)+(it.fir?' · ✔ 레이드 획득':'')+(qn?' · ★ 퀘스트 필요':'')}}}
-function itemLabel(it){const d=DB[it.k];if(d.st)return it.n>=10000?Math.floor(it.n/1000)+'k':it.n;if(d.c==='wpn')return it.jam?'JAM':isMagW(it)&&!it.mg?'—':(it.at?it.mag:0)+'/'+magCap(it);if(d.c==='mag')return it.cnt;if(d.c==='armor')return d.ps?Object.values(it.pl||{}).filter(Boolean).length+'판':Math.ceil(it.dur);if(d.c==='med')return d.heal?Math.ceil(it.hp):it.u;if(d.c==='bag'||d.c==='rig'||d.c==='case')return it.grid.items.length?'●':'';if(d.c==='key')return it.u;if(d.c==='plate')return Math.ceil(it.dur);if(it.k==='dogtag'&&it.tag)return'Lv'+it.tag.lvl;return''}
+function itemLabel(it){const d=DB[it.k];if(d.st)return it.n>=10000?Math.floor(it.n/1000)+'k':it.n;if(d.c==='wpn')return it.jam?'JAM':isMagW(it)&&!it.mg?'—':(it.at?it.mag:0)+'/'+magCap(it);if(d.c==='mag')return it.cnt;if(d.c==='armor')return d.ps?Object.values(it.pl||{}).filter(Boolean).length+'판':Math.ceil(it.dur);if(d.c==='med')return d.heal?Math.ceil(it.hp):it.u;if(d.c==='bag'||d.c==='rig'||d.c==='case')return itemSubCount(it)?'●':'';if(d.c==='key')return it.u;if(d.c==='plate')return Math.ceil(it.dur);if(it.k==='dogtag'&&it.tag)return'Lv'+it.tag.lvl;return''}
 
 // ---------- 보조 ----------
-function allItems(){const out=[];const walk=g=>{for(const e of g.items){out.push(e.it);if(e.it.grid)walk(e.it.grid)}};for(const k in S.eq){const it=S.eq[k];if(it){out.push(it);if(it.grid)walk(it.grid)}}walk(S.pockets);return out}
+function allItems(){const out=[];const walk=g=>{for(const e of g.items){out.push(e.it);for(const gg of itemGrids(e.it))walk(gg)}};for(const k in S.eq){const it=S.eq[k];if(it){out.push(it);for(const gg of itemGrids(it))walk(gg)}}walk(S.pockets);return out}
 function ammoCount(cal){let n=0;for(const g of aGrids())for(const e of g.items)if(DB[e.it.k].c==='ammo'&&DB[e.it.k].cal===cal)n+=e.it.n;return n}
 function preflight(){const iss=[],need=[];const ws=['primary','primary2','secondary'].map(s=>S.eq[s]).filter(Boolean);if(!ws.length)iss.push('장착한 무기가 없습니다');
  for(const w of ws){const d=DB[w.k];if(isMagW(w)){const ms=[];for(const g of aGrids())for(const e of g.items)if(fitsMag(w,e.it))ms.push(e.it);const loaded=ms.filter(m=>m.cnt>0).length,rounds=w.mag+ms.reduce((a,m)=>a+m.cnt,0);
@@ -2649,7 +2656,7 @@ function sortGrid(g){
  g.items=[];for(const it of its){if(!addItem(g,it)){g.items=old;return toast('정렬할 공간이 부족합니다')}}toast('스택 병합 및 정렬 완료')
 }
 function lootNote(from,to,k,n){if(state!=='raid'||!R||!R.open||from!==R.open.grid||to===R.open.grid)return;toast(`+ ${DB[k].n}${n>1?' ×'+n:''}`);SND.pick(DB[k].c)}
-function countItem(k){let n=0;const walk=g=>{for(const e of g.items){if(e.it.k===k)n+=e.it.n||1;if(e.it.grid)walk(e.it.grid)}};walk(S.stash);for(const g of [S.pockets,secG(),S.eq.rig&&S.eq.rig.grid,S.eq.backpack&&S.eq.backpack.grid].filter(Boolean))walk(g);return n}
+function countItem(k){let n=0;const walk=g=>{for(const e of g.items){if(e.it.k===k)n+=e.it.n||1;for(const gg of itemGrids(e.it))walk(gg)}};walk(S.stash);for(const g of pGrids())walk(g);return n}
 
 // ---------- UI ----------
 const CS=()=>{const d=devicePixelRatio||1,t=innerWidth<760?34:46;return ICS*Math.max(2,Math.round(t*d/ICS))/d};
@@ -2774,13 +2781,26 @@ function playerCol(){const c=el('div','pan px');c.id='pcol';const ph=el('div',''
  const h=S.eq.helmet,a=S.eq.armor,er=S.eq.ear;const sm=el('div','sum',`<span>머리 <b>${h?DB[h.k].cls+'등급'+(DB[h.k].nvg?' · NVG':''):'없음'}</b></span><span>몸통 <b>${a?armCls(a)+'등급':'없음'}</b></span><span>청각 <b>${er?'+'+Math.round((DB[er.k].hear-1)*100)+'%':'기본'}</b></span><span>소지품 <b>₽${fmt(carriedValue())}</b></span>`);dl.append(sm);c.append(dl);
  if(state==='hideout'){const ib=el('div','');ib.style.cssText='display:flex;gap:6px;flex-wrap:wrap';const unins=INS_SLOTS.map(s=>S.eq[s]).filter(it=>it&&insurable(it)&&!it.ins);const ic=unins.reduce((a,it)=>a+insCost(it),0);const b1=el('button','',unins.length?`장비 보험 ₽${fmt(ic)}`:'보험 완료');b1.disabled=!unins.length;b1.onclick=()=>{if(S.money<ic)return toast('자금이 부족합니다');S.money-=ic;for(const it of unins)it.ins=1;SND.buy();toast(`장비 ${unins.length}개 보험 가입 · ₽${fmt(ic)}`);save();refresh()};ib.append(b1);const bp_=el('button','','프리셋');bp_.onclick=openPresets;ib.append(bp_);const ready=insReady();if(ready.length){const b2=el('button','pri',`보험 회수 (${ready.length})`);b2.onclick=openInsClaim;ib.append(b2)}c.append(ib)}
  const r2=el('div','row2');r2.append(gridEl(S.pockets,'주머니'));if(secG())r2.append(gridEl(secG(),DB[S.eq.secure.k].n));c.append(r2);
- const gridUsed=g=>g.items.reduce((a,e)=>a+DB[e.it.k].w*DB[e.it.k].h,0);
- const rg=S.eq.rig;if(rg){const rw=el('div','');const rh=el('div','');rh.style.cssText='display:flex;justify-content:space-between;align-items:center';rh.append(el('span','hint',`${DB[rg.k].n} · ${gridUsed(rg.grid)}/${rg.grid.w*rg.grid.h}칸`));const rs=el('button','','정렬');rs.style.cssText='min-height:24px;padding:1px 6px 3px';rs.onclick=()=>{sortGrid(rg.grid);save();refresh()};rh.append(rs);rw.append(rh,gridEl(rg.grid,''));c.append(rw)}else c.append(el('div','hint','전술 리그 없음'));
- const bp=S.eq.backpack;if(bp){const bw=el('div','');const bh=el('div','');bh.style.cssText='display:flex;justify-content:space-between;align-items:center;gap:4px';bh.append(el('span','hint',`${DB[bp.k].n} · ${gridUsed(bp.grid)}/${bp.grid.w*bp.grid.h}칸`));const bbx=el('div','');bbx.style.cssText='display:flex;gap:4px';if(state==='hideout'&&bp.grid.items.length){const bo=el('button','','창고로');bo.style.cssText='min-height:24px;padding:1px 6px 3px';bo.onclick=()=>{let mv=0;for(const e of [...bp.grid.items]){if(addItem(S.stash,e.it)){bp.grid.items.splice(bp.grid.items.indexOf(e),1);mv++}}if(mv){SND.zip();toast(`가방에서 ${mv}개 창고로 이동`);save();refresh()}else toast('창고 공간이 부족합니다')};bbx.append(bo)}const bs=el('button','','정렬');bs.style.cssText='min-height:24px;padding:1px 6px 3px';bs.onclick=()=>{sortGrid(bp.grid);save();refresh()};bbx.append(bs);bh.append(bbx);bw.append(bh,gridEl(bp.grid,''));c.append(bw)}else c.append(el('div','hint','가방 없음'));return c}
+ function renderRigGrids(rig){
+ const wrap=el('div','');wrap.style.cssText='display:flex;flex-direction:column;gap:5px';
+ const d=DB[rig.k],gs=itemGrids(rig);
+ if(d.layout&&rig.grids){
+  let idx=0;
+  for(const row of d.layout){
+   const r=el('div','');r.style.cssText='display:flex;gap:5px;flex-wrap:wrap;align-items:flex-start';
+   for(let j=0;j<row.length;j++){if(gs[idx])r.append(gridEl(gs[idx],''));idx++}
+   wrap.append(r);
+  }
+ }else if(gs[0])wrap.append(gridEl(gs[0],''));
+ return wrap;
+}
+function sortRig(rig){for(const g of itemGrids(rig))sortGrid(g)}
+ const rg=S.eq.rig;if(rg){const rw=el('div','');const rh=el('div','');rh.style.cssText='display:flex;justify-content:space-between;align-items:center';rh.append(el('span','hint',`${DB[rg.k].n} · ${itemCellUsed(rg)}/${itemCellTotal(rg)}칸`));const rs=el('button','','정렬');rs.style.cssText='min-height:24px;padding:1px 6px 3px';rs.onclick=()=>{sortRig(rg);save();refresh()};rh.append(rs);rw.append(rh,renderRigGrids(rg));c.append(rw)}else c.append(el('div','hint','전술 리그 없음'));
+ const bp=S.eq.backpack;if(bp){const bw=el('div','');const bh=el('div','');bh.style.cssText='display:flex;justify-content:space-between;align-items:center;gap:4px';bh.append(el('span','hint',`${DB[bp.k].n} · ${itemCellUsed(bp)}/${itemCellTotal(bp)}칸`));const bbx=el('div','');bbx.style.cssText='display:flex;gap:4px';if(state==='hideout'&&bp.grid.items.length){const bo=el('button','','창고로');bo.style.cssText='min-height:24px;padding:1px 6px 3px';bo.onclick=()=>{let mv=0;for(const e of [...bp.grid.items]){if(addItem(S.stash,e.it)){bp.grid.items.splice(bp.grid.items.indexOf(e),1);mv++}}if(mv){SND.zip();toast(`가방에서 ${mv}개 창고로 이동`);save();refresh()}else toast('창고 공간이 부족합니다')};bbx.append(bo)}const bs=el('button','','정렬');bs.style.cssText='min-height:24px;padding:1px 6px 3px';bs.onclick=()=>{sortGrid(bp.grid);save();refresh()};bbx.append(bs);bh.append(bbx);bw.append(bh,gridEl(bp.grid,''));c.append(bw)}else c.append(el('div','hint','가방 없음'));return c}
 function maxDurOf(it){const d=DB[it.k];return Math.max(1,Math.round(it.maxDur!=null?it.maxDur:(d.c==='wpn'?100:(d.dur||1))))}
 function repairParts(it){const out=[],d=DB[it.k];const chk=o=>{if(!o)return;const dd=DB[o.k];if(dd.c==='wpn'){const cur=o.dur==null?100:o.dur;if(cur<maxDurOf(o)-.5)out.push(o)}else if((dd.c==='armor'||dd.c==='plate')&&dd.dur>0&&o.dur<maxDurOf(o)-.5)out.push(o)};chk(it);if(d.ps&&it.pl)for(const sl of d.ps)chk(it.pl[sl]);return out}
 function repairCost(it){const ps=repairParts(it);if(!ps.length)return 0;const disc=S.fac&&S.fac.bench?.34:.42;let tot=0;for(const o of ps){const d=DB[o.k],bd=d.c==='wpn'?100:Math.max(1,d.dur),cur=o.dur==null?bd:o.dur,miss=Math.max(0,maxDurOf(o)-cur);tot+=Math.max(400,Math.round(miss*(d.p/bd)*disc))}return tot}
-function findRepKit(){for(const g of [S.stash,...pGrids()]){const walk=gg=>{for(const e of gg.items){if(e.it.k==='w_repkit')return{g:gg,e};if(e.it.grid){const r=walk(e.it.grid);if(r)return r}}return null};const r=walk(g);if(r)return r}return null}
+function findRepKit(){for(const g of [S.stash,...pGrids()]){const walk=gg=>{for(const e of gg.items){if(e.it.k==='w_repkit')return{g:gg,e};for(const cg of itemGrids(e.it)){const r=walk(cg);if(r)return r}}return null};const r=walk(g);if(r)return r}return null}
 function doRepair(it,useKit){const ps=repairParts(it);if(!ps.length)return toast('수리할 손상이 없습니다');
  if(useKit&&DB[it.k].c==='wpn'){const fk=findRepKit();if(!fk)return toast('무기 정비 키트가 없습니다');fk.g.items.splice(fk.g.items.indexOf(fk.e),1);const cm=maxDurOf(it),miss=cm-(it.dur==null?100:it.dur),loss=Math.max(0,Math.round(miss*.05)),nm=Math.max(30,cm-loss);it.maxDur=nm;it.dur=nm;it.jam=0;SND.click();toast(`${DB[it.k].s} 정비 키트로 수리 완료 (${nm}/${nm})`);save();refresh();return}
  const cost=repairCost(it);if(S.money<cost)return toast(`루블이 부족합니다 (필요 ₽${fmt(cost)})`);S.money-=cost;const wear=S.fac&&S.fac.bench?.10:.15;for(const o of ps){const d=DB[o.k],bd=d.c==='wpn'?100:d.dur,cm=maxDurOf(o),cur=o.dur==null?bd:o.dur,miss=cm-cur,loss=Math.max(1,Math.round(miss*wear)),nm=Math.max(Math.ceil(bd*.25),cm-loss);o.maxDur=nm;o.dur=nm;if(d.c==='wpn')o.jam=0}SND.click();toast(`${DB[it.k].s} 수리 완료 (-₽${fmt(cost)})`);save();refresh()}
@@ -2818,7 +2838,7 @@ function itemCard(it,o){o=o||{};$('#mbox').style.width='';$('#mbox').style.maxWi
  else if(d.c==='armor'){if(d.ps){R_('종류','플레이트 캐리어');R_('현재 방호',armCls(it)+'등급');for(const sl of d.ps){const p=it.pl&&it.pl[sl];R_(sl==='front'?'앞판':'뒤판',p?`${DB[p.k].n} ${DB[p.k].cls}등급 · ${Math.ceil(p.dur)}/${DB[p.k].dur}`:'비어 있음')}if(d.cls)R_('소프트 아머',`${d.cls}등급 · ${Math.ceil(it.dur)}/${d.dur}`)}else{R_('방호',d.cls+'등급');R_('내구도',`${Math.ceil(it.dur)} / ${d.dur}`);R_('보호 부위',d.slot==='helmet'?'머리':'흉부·복부');if(d.nvg)R_('야시경','야간 시야 확보 · 레이드 중 N키로 전환')}}
  else if(d.c==='plate'){R_('방호',d.cls+'등급');R_('내구도',`${Math.ceil(it.dur)} / ${d.dur}`);R_('사용','플레이트 캐리어 앞판·뒤판')}
  else if(d.c==='ear'){R_('가청 거리',`+${Math.round((d.hear-1)*100)}%`);R_('폭우 소음 감쇄',`-${Math.round(d.rainCut*100)}%`);R_('특수 기능','벽·층(▲/▼) 너머 발소리·재장전 음향 틱 감지');R_('제한','중장갑 헬멧(알틴·Rys-T·킬라 등)과 동시 착용 불가')}
- else if(d.c==='bag'||d.c==='rig'||d.c==='sec'||d.c==='case'){R_('수납',`${d.gw}×${d.gh} (${d.gw*d.gh}칸)`);if(d.c==='case')R_('허용',d.acc?d.acc.map(c=>CN[c]).join(' · '):'모든 물품 (가방·보관함 제외)');if(it.grid)R_('내용물',`${it.grid.items.length}개 · ₽${fmt(it.grid.items.reduce((a,e)=>a+realSell(e.it),0))}`)}
+ else if(d.c==='bag'||d.c==='rig'||d.c==='sec'||d.c==='case'){R_('수납',d.c==='rig'&&d.layout?rigLayoutTxt(d):`${d.gw}×${d.gh} (${d.gw*d.gh}칸)`);if(d.c==='case')R_('허용',d.acc?d.acc.map(c=>CN[c]).join(' · '):'모든 물품 (가방·보관함 제외)');if(itemGrids(it).length)R_('내용물',`${itemSubCount(it)}개 · ₽${fmt(itemGrids(it).reduce((a,g)=>a+g.items.reduce((s,e)=>s+realSell(e.it),0),0))}`)}
  else if(d.c==='nade'){R_('종류',d.nt==='frag'?'파편 수류탄':d.nt==='flash'?'섬광탄':d.nt==='flare'?'신호탄 (Mira Ave 저격 해제)':'연막탄');R_('신관',d.fuse+'초');R_('반경',Math.round(d.rad/40)+'m');if(d.dmg)R_('최대 피해',d.dmg);if(d.dur)R_('지속 시간',d.dur+'초');R_('조작','레이드 중 G키로 투척')}
  else if(d.c==='key'){R_('남은 사용',`${it.u} / ${d.uses}회`);R_('용도','잠긴 방 문 앞에서 F키로 해제')}
  else if(d.c==='med'){if(d.heal)R_('회복',`${Math.ceil(it.hp)} / ${d.heal} (1회 최대 ${d.cap})`);if(d.bleed)R_('지혈','가능');if(d.fix)R_('부위 복구',`${it.u}회`);if(d.pain)R_('진통',`${d.pain}초 · ${it.u}회`);R_('사용 시간',d.t+'초')}
@@ -2861,13 +2881,13 @@ function dragUpdate(){ghostPaint();clearMarks();DR.mode=null;const t=document.el
   if(d.c==='mag'&&od.c==='wpn'&&fitsMag(oe.it,it)){put(oe.x,oe.y,ow,oh,'mg');DR.mode={k:'imag',w:oe.it};return}
   if(d.c==='ammo'&&od.c==='mag'&&DB[it.k].cal===od.cal&&oe.it.cnt<od.cap){put(oe.x,oe.y,ow,oh,'mg');DR.mode={k:'load',m:oe.it};return}
   if(d.st&&oe.it.k===it.k&&oe.it.n<d.st){put(oe.x,oe.y,ow,oh,'mg');DR.mode={k:'merge',e:oe};return}
-  if((od.c==='bag'||od.c==='rig'||od.c==='case')&&oe.it!==it&&bagOK(oe.it.grid,it)&&spot(oe.it.grid,d.w,d.h)){put(oe.x,oe.y,ow,oh,'mg');DR.mode={k:'into',bag:oe.it};return}}
+  if((od.c==='bag'||od.c==='rig'||od.c==='case')&&oe.it!==it&&canDropInto(oe.it,it)){put(oe.x,oe.y,ow,oh,'mg');DR.mode={k:'into',bag:oe.it};return}}
  const cx=Math.round((DR.x-DR.ox-r.left-3)/cs),cy=Math.round((DR.y-DR.oy-r.top-3)/cs);const x=clamp(cx,0,Math.max(0,g.w-gw)),y=clamp(cy,0,Math.max(0,g.h-gh));
  const ok=bagOK(g,it)&&fits(g,x,y,gw,gh,DR.src.g===g?DR.src.e:null);put(x,y,gw,gh,ok?'ok':'bad');DR.mode=ok?{k:'place',g,x,y}:{k:'bad',why:bagOK(g,it)?'공간이 부족합니다':'내용물이 든 가방은 거기에 넣을 수 없습니다'}}
 function dragDrop(){const m=DR.mode,src=DR.src,it=DR.it;if(!m)return;if(S.onb)S.onb.drag=1;
  if(m.k==='place'){removeSel(src);const ne={it,x:m.x,y:m.y,r:DR.r};m.g.items.push(ne);SEL=null;LAST=it;lootNote(src.g,m.g,it.k,it.n||1);if(R&&R.open&&(src.g===R.open.grid||m.g===R.open.grid))NET.syncCont(R.open);SND.drop()}
  else if(m.k==='merge'){mergeInto(src,m.e);if(R&&R.open&&(src.g===R.open.grid))NET.syncCont(R.open)}
- else if(m.k==='into'){const n0=it.n||1;if(addItem(m.bag.grid,it)){removeSel(src);lootNote(src.g,m.bag.grid,it.k,n0);if(R&&R.open&&(src.g===R.open.grid))NET.syncCont(R.open)}else toast('가방에 공간이 부족합니다')}
+ else if(m.k==='into'){const n0=it.n||1;if(addItemToContainer(m.bag,it)){removeSel(src);lootNote(src.g,itemGrids(m.bag)[0],it.k,n0);if(R&&R.open&&(src.g===R.open.grid))NET.syncCont(R.open)}else toast('공간이 부족합니다')}
  else if(m.k==='mod'){if(src.g){attachMod(m.w,src.g,src.e);if(R&&R.open&&src.g===R.open.grid)NET.syncCont(R.open)}}
  else if(m.k==='plate'){if(src.g){const ps=DB[m.a.k].ps,sl=ps.find(s=>!(m.a.pl&&m.a.pl[s]))||ps[0];attachPlate(m.a,sl,src.g,src.e);if(R&&R.open&&src.g===R.open.grid)NET.syncCont(R.open)}}
  else if(m.k==='imag'){if(src.g){insertMag(m.w,src.g,src.e);if(R&&R.open&&src.g===R.open.grid)NET.syncCont(R.open)}}
@@ -2884,10 +2904,10 @@ addEventListener('contextmenu',ev=>{if(DR&&DR.on)ev.preventDefault()},true);
 addEventListener('click',ev=>{if(noClick){ev.stopPropagation();ev.preventDefault()}},true);
 addEventListener('keydown',ev=>{if(DR&&DR.on&&ev.key.toLowerCase()==='r'){ev.stopImmediatePropagation();ev.preventDefault();dragRot()}},true);
 let OPEN=null,OPOS=null;
-function bagReach(it){const walk=g=>{for(const e of g.items){if(e.it===it)return true;if(e.it.grid&&walk(e.it.grid))return true}return false};const gs=[...pGrids()];if(state==='hideout')gs.push(S.stash);else if(!invOpen)return false;if(R&&R.open)gs.push(R.open.grid);for(const g of gs)if(walk(g))return true;for(const k in S.eq)if(S.eq[k]===it)return true;return false}
-let OPAT=null;function openBag(it,x,y){if(!it.grid)return;OPEN=it;OPOS=null;OPAT=x!=null?{x,y}:null;SND.zip();refresh()}
+function bagReach(it){const walk=g=>{for(const e of g.items){if(e.it===it)return true;for(const gg of itemGrids(e.it))if(walk(gg))return true}return false};const gs=[...pGrids()];if(state==='hideout')gs.push(S.stash);else if(!invOpen)return false;if(R&&R.open)gs.push(R.open.grid);for(const g of gs)if(walk(g))return true;for(const k in S.eq)if(S.eq[k]===it)return true;return false}
+let OPAT=null;function openBag(it,x,y){if(!itemGrids(it).length)return;OPEN=it;OPOS=null;OPAT=x!=null?{x,y}:null;SND.zip();refresh()}
 function renderBagWin(){const w=$('#cwin');if(!OPEN||(state!=='hideout'&&!invOpen)||!bagReach(OPEN)){w.classList.add('hide');OPEN=null;return}
- w.innerHTML='';const ou=OPEN.grid.items.reduce((a,e)=>a+DB[e.it.k].w*DB[e.it.k].h,0),ot=OPEN.grid.w*OPEN.grid.h;const hd=el('div','cwh',`<b>${DB[OPEN.k].n}</b><span class="hint">${ou}/${ot}칸</span>`);const so=el('button','','정렬');so.onclick=()=>{sortGrid(OPEN.grid);save();refresh()};const x=el('button','','✕');x.onclick=()=>{OPEN=null;renderBagWin()};hd.append(so,x);w.append(hd,gridEl(OPEN.grid,''));w.classList.remove('hide');
+ w.innerHTML='';const ou=itemCellUsed(OPEN),ot=itemCellTotal(OPEN);const hd=el('div','cwh',`<b>${DB[OPEN.k].n}</b><span class="hint">${ou}/${ot}칸</span>`);const so=el('button','','정렬');so.onclick=()=>{sortRig(OPEN);save();refresh()};const x=el('button','','✕');x.onclick=()=>{OPEN=null;renderBagWin()};hd.append(so,x);w.append(hd,OPEN.grids?renderRigGrids(OPEN):gridEl(OPEN.grid,''));w.classList.remove('hide');
  if(!OPOS){const r=w.getBoundingClientRect();OPOS=OPAT?{x:Math.round(clamp(OPAT.x+24,6,innerWidth-r.width-6)),y:Math.round(clamp(OPAT.y-30,70,innerHeight-r.height-80))}:{x:Math.round((innerWidth-r.width)/2),y:Math.round(Math.max(70,(innerHeight-r.height)/2-40))}}w.style.left=OPOS.x+'px';w.style.top=OPOS.y+'px';
  hd.onpointerdown=ev=>{if(ev.target.closest('button'))return;const sx=ev.clientX-OPOS.x,sy=ev.clientY-OPOS.y;hd.setPointerCapture(ev.pointerId);hd.onpointermove=e2=>{OPOS={x:clamp(e2.clientX-sx,0,innerWidth-60),y:clamp(e2.clientY-sy,0,innerHeight-40)};w.style.left=OPOS.x+'px';w.style.top=OPOS.y+'px'};hd.onpointerup=()=>{hd.onpointermove=null}}}
 function refresh(){tipHide();if(state==='hideout')renderHideout();else if(invOpen)renderInv();renderBagWin();setTimeout(()=>{LAST=null;BOUGHT=null},60)}
@@ -2927,7 +2947,7 @@ const CRAFTS=[
  {fac:'intel',lv:2,out:['k_office',1],m:14000,req:[['usb',1],['mparts',1]]},
  {fac:'intel',lv:3,out:['k_armory',1],m:32000,req:[['intel',1],['mparts',2]]}
 ];
-function takeCraftReq(req){for(const[rk,rn]of req){let n=rn;const walk=g=>{for(let i=g.items.length-1;i>=0&&n>0;i--){const it=g.items[i].it;if(it.k===rk){if(it.n>n){it.n-=n;n=0}else{n-=it.n||1;g.items.splice(i,1)}}else if(it.grid)walk(it.grid)}};walk(S.stash);for(const g of pGrids())if(n>0)walk(g)}}
+function takeCraftReq(req){for(const[rk,rn]of req){let n=rn;const walk=g=>{for(let i=g.items.length-1;i>=0&&n>0;i--){const it=g.items[i].it;if(it.k===rk){if(it.n>n){it.n-=n;n=0}else{n-=it.n||1;g.items.splice(i,1)}}else for(const gg of itemGrids(it))if(n>0)walk(gg)}};walk(S.stash);for(const g of pGrids())if(n>0)walk(g)}}
 let FAC_FILT='all';
 const genActive=()=>!!(S.fac&&S.fac.gen>0&&S.fac.genOn&&(S.fac.fuel||0)>0);
 const scavCdSec=()=>{const lv=(S.fac&&S.fac.intel)||0;return lv>=3?240:lv===2?330:lv===1?450:600};
@@ -3034,7 +3054,7 @@ function renderHideout(){depositCash();S.mapSel=S.mapSel||'gz';S.raidMod=S.raidM
  renderAct($('#hact'))}
 function trophyView(sc){
  S.trophies=S.trophies||[];
- const tags=[];const walk=g=>{if(!g)return;for(const e of g.items){if(e.it.k==='dogtag')tags.push(e.it);if(e.it.grid)walk(e.it.grid)}};
+ const tags=[];const walk=g=>{if(!g)return;for(const e of g.items){if(e.it.k==='dogtag')tags.push(e.it);for(const gg of itemGrids(e.it))walk(gg)}};
  walk(S.stash);for(const g of pGrids())walk(g);
  const hsN=S.trophies.filter(t=>t.hs).length,maxD=S.trophies.reduce((m,t)=>Math.max(m,t.dist||0),0);
  const hdr=el('div','');hdr.style.cssText='display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:8px';
@@ -3062,8 +3082,8 @@ function trophyView(sc){
  sc.append(wrap);
 }
 function renderInv(){const b=$('#ibody'),pt=b.scrollTop;b.innerHTML='';const pc=playerCol();b.append(pc);if(R.open){const c=el('div','pan px'),cnt0=R.open.grid.items.length,cv_=R.open.grid.items.reduce((a,e)=>a+realSell(e.it),0);c.append(el('h3','',`${R.open.name} · ${cnt0?`₽${fmt(cv_)}`:'비어 있음'}`),gridEl(R.open.grid,''));const t=el('button','pri',cnt0?'모두 가져오기':'비어 있음');t.disabled=!cnt0;
-  t.onclick=()=>{const g=R.open.grid;let cnt=0,val=0;const before=new Set(g.items.map(e=>e.it));for(const e of [...g.items]){const bg=S.eq.backpack&&S.eq.backpack.grid,rg=S.eq.rig&&S.eq.rig.grid;const sl=freeSlot(DB[e.it.k]);if(sl&&DB[e.it.k].c!=='bag'&&DB[e.it.k].c!=='rig'){g.items.splice(g.items.indexOf(e),1);S.eq[sl]=e.it;continue}for(const tg of [rg,bg,S.pockets]){if(tg&&bagOK(tg,e.it)&&addItem(tg,e.it)){g.items.splice(g.items.indexOf(e),1);break}}}for(const it of before)if(!g.items.some(e=>e.it===it)){cnt++;val+=realSell(it)}if(cnt){NET.syncCont(R.open);toast(`+ ${cnt}개 획득 · ₽${fmt(val)}`);SND.pick('val');SND.zip()}else toast('넣을 공간이 없습니다');SEL=null;refresh()};c.append(t);if(touchMode&&innerHeight>innerWidth)b.prepend(c);else b.append(c)}
- let freeC=0,firV=0;for(const g of [S.eq.rig&&S.eq.rig.grid,S.eq.backpack&&S.eq.backpack.grid,S.pockets].filter(Boolean)){freeC+=g.w*g.h-g.items.reduce((a,e)=>a+DB[e.it.k].w*DB[e.it.k].h,0)}for(const g of pGrids())for(const e of g.items)if(e.it.fir)firV+=realSell(e.it);
+  t.onclick=()=>{const g=R.open.grid;let cnt=0,val=0;const before=new Set(g.items.map(e=>e.it));for(const e of [...g.items]){const bg=S.eq.backpack&&S.eq.backpack.grid,rgs=itemGrids(S.eq.rig);const sl=freeSlot(DB[e.it.k]);if(sl&&DB[e.it.k].c!=='bag'&&DB[e.it.k].c!=='rig'){g.items.splice(g.items.indexOf(e),1);S.eq[sl]=e.it;continue}for(const tg of [...rgs,bg,S.pockets]){if(tg&&bagOK(tg,e.it)&&addItem(tg,e.it)){g.items.splice(g.items.indexOf(e),1);break}}}for(const it of before)if(!g.items.some(e=>e.it===it)){cnt++;val+=realSell(it)}if(cnt){NET.syncCont(R.open);toast(`+ ${cnt}개 획득 · ₽${fmt(val)}`);SND.pick('val');SND.zip()}else toast('넣을 공간이 없습니다');SEL=null;refresh()};c.append(t);if(touchMode&&innerHeight>innerWidth)b.prepend(c);else b.append(c)}
+ let freeC=0,firV=0;for(const g of [...itemGrids(S.eq.rig),S.eq.backpack&&S.eq.backpack.grid,S.pockets].filter(Boolean)){freeC+=g.w*g.h-g.items.reduce((a,e)=>a+DB[e.it.k].w*DB[e.it.k].h,0)}for(const g of pGrids())for(const e of g.items)if(e.it.fir)firV+=realSell(e.it);
  $('#ititle').textContent=(R.open?R.open.name+' 뒤지는 중':'인벤토리')+` · 빈 칸 ${freeC}`+(firV?` · 획득 ₽${fmtK(firV)}`:'');b.scrollTop=pt;renderAct($('#iact'))}
 function resetInput(){for(const k in keys)keys[k]=false;mouse.down=mouse.right=false;fireId=null;for(const S_ of [TL,TR]){S_.id=null;const st=$(S_===TL?'#stkL':'#stkR');st.style.display='none';st.querySelector('i').style.transform=''}}
 function focusGame(){try{window.focus();cv.focus({preventScroll:true})}catch(e){}}
@@ -4761,10 +4781,10 @@ function startRange(){
  state='raid';SEL=null;paused=false;$('#pause').classList.add('hide');resize();$('#hideout').classList.add('hide');['#cv','#ui','#hud'].forEach(s=>$(s).classList.remove('hide'));if(touchMode)$('#touch').classList.remove('hide');
  focusGame();SND.click();fadeIn();addLog('🎯 은신처 사격장 — 탄약 소모 없음 · [R] 무료 재장전 · [Esc] 나가기');
 }
-function endRaid(res){if(state!=='raid')return;if(R&&R.isRange)return exitRange();if(NET.onEnd(res))return;closeInv();$('#brief').classList.add('hide');state='result';const kills=R.kills,val=carriedValue(),gain=val-R.lootStart;const gained=allItems().filter(it=>!R.startItems.has(it)&&DB[it.k].c!=='sec');if(res==='ext')for(const it of gained)it.fir=1;const gv=gained.reduce((a,it)=>a+((DB[it.k].c==='bag'||DB[it.k].c==='rig'||DB[it.k].c==='case')?realSell({...it,grid:{items:[]}}):realSell(it)),0);
+function endRaid(res){if(state!=='raid')return;if(R&&R.isRange)return exitRange();if(NET.onEnd(res))return;closeInv();$('#brief').classList.add('hide');state='result';const kills=R.kills,val=carriedValue(),gain=val-R.lootStart;const gained=allItems().filter(it=>!R.startItems.has(it)&&DB[it.k].c!=='sec');if(res==='ext')for(const it of gained)it.fir=1;const gv=gained.reduce((a,it)=>a+((DB[it.k].c==='bag'||DB[it.k].c==='rig'||DB[it.k].c==='case')?realSell({...it,grid:{items:[]},grids:null}):realSell(it)),0);
  let insCnt=0;
  if(res==='ext'){S.st.surv++;S.st.totalGain=(S.st.totalGain||0)+Math.max(0,gv);{const gain=carriedValue()-(R.lootStart||0);qBump(o=>o.t==='ext'&&(!o.map||o.map===(R.mapId||S.mapSel))&&(!o.night||R.night)&&(!o.extName||(R.extUsed&&R.extUsed.includes(o.extName)))&&(!o.k||R.kills>=o.k)&&(!o.v||gain>=o.v))};if(R.scav){depositCash();const ov=[];for(const k in S.eq)if(S.eq[k]&&!addItem(S.stash,S.eq[k]))ov.push(S.eq[k]);for(const e of S.pockets.items)if(!addItem(S.stash,e.it))ov.push(e.it);if(ov.length){S.ins=S.ins||[];S.ins.push({due:S.st.raids,items:ov})}restore()}}
- else{S.st.deaths++;if(R.scav)restore();else{if(res==='dead'){const ret=[],ir=insRate();for(const sl of INS_SLOTS){const it=S.eq[sl];if(!it||!it.ins)continue;insCnt++;if(Math.random()<ir){delete it.ins;if((DB[it.k].c==='bag'||DB[it.k].c==='rig')&&it.grid)it.grid.items=[];ret.push(it)}}if(ret.length){S.ins=S.ins||[];S.ins.push({due:S.st.raids+insDelay(),items:ret})}}S.eq={primary:null,primary2:null,secondary:null,helmet:null,ear:null,armor:null,rig:null,backpack:null,secure:S.eq.secure};S.pockets=G(4,1,'pocket')}}
+ else{S.st.deaths++;if(R.scav)restore();else{if(res==='dead'){const ret=[],ir=insRate();for(const sl of INS_SLOTS){const it=S.eq[sl];if(!it||!it.ins)continue;insCnt++;if(Math.random()<ir){delete it.ins;if(DB[it.k].c==='bag'||DB[it.k].c==='rig')for(const gg of itemGrids(it))gg.items=[];ret.push(it)}}if(ret.length){S.ins=S.ins||[];S.ins.push({due:S.st.raids+insDelay(),items:ret})}}S.eq={primary:null,primary2:null,secondary:null,helmet:null,ear:null,armor:null,rig:null,backpack:null,secure:S.eq.secure};S.pockets=G(4,1,'pocket')}}
  if(genActive()){S.fac.fuel=Math.max(0,(S.fac.fuel||0)-12);if(S.fac.fuel<=0)S.fac.genOn=0}
  if(R.scav)S.scavAt=Date.now();else S.scavAt=0;
  S.st.raids++;S.st.kills+=kills;S.st.raidTime=(S.st.raidTime||0)+Math.round(R.time||0);restock();depositCash();save();
@@ -5137,7 +5157,7 @@ const LDtxt=o=>{const l=LD(o);return l.length?l.slice().reverse().map(([k,n])=>`
 function loadMag(m,am,instant){if(S.onb)S.onb.mag=1;const dm=DB[m.k];if(DB[am.k].cal!==dm.cal)return toast('구경이 맞지 않습니다');LD(m);if(m.cnt>=dm.cap)return toast('이미 가득 찼습니다');
  if(instant||state!=='raid'){const n=Math.min(dm.cap-m.cnt,am.n);LDpush(m,am.k,n);am.n-=n;if(am.n<=0)purge(am);SND.magin();save();refresh();return}
  P.load={m,am,t:.05,tot:Math.min(dm.cap-m.cnt,am.n)*.14,el:0};toast(`${dm.n} 채우는 중`)}
-function purge(it){const walk=g=>{const i=g.items.findIndex(e=>e.it===it);if(i>=0){g.items.splice(i,1);return true}for(const e of g.items)if(e.it.grid&&walk(e.it.grid))return true;return false};for(const g of [S.stash,...pGrids(),R&&R.open&&R.open.grid].filter(Boolean))if(walk(g))return}
+function purge(it){const walk=g=>{const i=g.items.findIndex(e=>e.it===it);if(i>=0){g.items.splice(i,1);return true}for(const e of g.items)for(const gg of itemGrids(e.it))if(walk(gg))return true;return false};for(const g of [S.stash,...pGrids(),R&&R.open&&R.open.grid].filter(Boolean))if(walk(g))return}
 function unloadMag(m,g){LD(m);if(!m.cnt)return;const segs=LDpop(m,m.cnt);let lost=0;for(const[k,n]of segs){const a=mk(k,n);let ok=false;for(const gg of [g,...modGrids()].filter(Boolean))if(addItem(gg,a)){ok=true;break}if(!ok){LDpush(m,k,n);lost++}}if(lost)toast('공간이 부족해 일부 탄이 탄창에 남았습니다');SND.magout();save();refresh()}
 function ejectMag(w,g){if(!w.mg)return;const m=mk(w.mg);LDcopy(w,m);let ok=false;for(const gg of [g,...modGrids()].filter(Boolean))if(addItem(gg,m)){ok=true;break}if(!ok)return toast('공간이 부족합니다');w.mg=null;w.ld=[];LDs(w);SND.magout();save();refresh()}
 function insertMag(w,g,e){const m=e.it;if(!fitsMag(w,m))return toast('이 무기에 맞지 않는 탄창입니다');g.items.splice(g.items.indexOf(e),1);if(w.mg){const old=mk(w.mg);LDcopy(w,old);if(!addItem(g,old)){let ok=false;for(const gg of modGrids())if(addItem(gg,old)){ok=true;break}if(!ok){g.items.push(e);return toast('기존 탄창을 둘 공간이 없습니다')}}}w.mg=m.k;LDcopy(m,w);SND.magin();save();refresh()}
@@ -5434,7 +5454,7 @@ function toggleDoor(d,forceOpen,fromNet){
  if(!fromNet)alertAt(d.x,d.y,(P&&P.sneak)?110:260,P,d.z||0);
  if(!fromNet&&NET.live){const idx=R.doors.indexOf(d);if(idx>=0){if(NET.mode==='guest')NET.send(NET.hostConn,{t:'dr',i:idx,o:next?1:0});else NET.ev.push(['dr',idx,next?1:0])}}
 }
-function findKey(need){const walk=(g,k)=>{for(const e of g.items){if(e.it.k===k)return{g,e,master:k==='redcard'};if(e.it.grid){const r=walk(e.it.grid,k);if(r)return r}}return null};
+function findKey(need){const walk=(g,k)=>{for(const e of g.items){if(e.it.k===k)return{g,e,master:k==='redcard'};for(const gg of itemGrids(e.it)){const r=walk(gg,k);if(r)return r}}return null};
  for(const g of pGrids()){const r=walk(g,need);if(r)return r}
  for(const g of pGrids()){const r=walk(g,'redcard');if(r)return r}
  return null}
