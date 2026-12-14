@@ -298,8 +298,8 @@ const DB = {
 const CAL_AMMO = { '9x18': 'a918', '9x19': 'a919', '12g': 'a12', '5.45': 'a545', '5.56': 'a556', '7.62R': 'a762', '9x39': 'a939sp5', '4.6': 'a46fmj', '7.62x39': 'a762x39ps', '.45': 'a45fmj', '7.62x51': 'a762x51m80', '5.7': 'a57l191' };
 const CAL_AP = { '9x18': 'a918', '9x19': 'a919ap', '12g': 'a12s', '5.45': 'a545bp', '5.56': 'a556ap', '7.62R': 'a762bs', '9x39': 'a939bp', '4.6': 'a46ap', '7.62x39': 'a762x39bp', '.45': 'a45ap', '7.62x51': 'a762x51m61', '5.7': 'a57ss190' };
 const MAPCFG = {
-  gz: { n: '그라운드 제로', scav: 7, raider: 0, pmc: [2], limit: 25 * 60, easy: 1 },
-  ruin: { n: '폐허 도시', scav: 11, raider: 1, pmc: [2, 2], limit: 18 * 60, easy: 0 }
+  gz: { n: '그라운드 제로', scav: 15, raider: 0, pmc: [2, 2, 2], limit: 25 * 60, easy: 1 },
+  ruin: { n: '폐허 도시', scav: 14, raider: 1, pmc: [2, 2, 2], limit: 18 * 60, easy: 0 }
 };
 const SCAV_BODY = ['#3a4f7a', '#5a4a36', '#555a5e', '#6a2e2e', '#4a5a3a', '#2e2e34'];
 const PMC_BODY = [['#6b5e44', '#3a3a30', '#e0b030'], ['#3f4a30', '#2a3020', '#4a9ad8'], ['#4a4f58', '#24272c', '#d85040']];
@@ -1090,32 +1090,46 @@ class RaidRoom {
     }
     return false;
   }
-  randWalkZ(cx, cy, rad, minD, z) {
+  randWalkZ(cx, cy, rad, minD, z, avoid) {
     const R = this.R, zz = z || 0;
+    const refs = (avoid && avoid.length) ? avoid : [R.spawn];
+    const okSafe = (x, y, md) => {
+      if (!md) return true;
+      for (const rf of refs) {
+        if (!rf) continue;
+        const dist = hyp(x - rf.x, y - rf.y);
+        if (dist < md) return false;
+        if (zz === 0 && dist < md + 450 && this.los(rf.x, rf.y, x, y)) return false;
+      }
+      return true;
+    };
     if (cx == null && zz !== 0) {
       const M = this.layerM(zz); if (!M) return null;
       const pts = [];
       for (let ty = 1; ty < R.H - 1; ty++) for (let tx = 1; tx < R.W - 1; tx++) if (this.walkableZ(tx, ty, zz)) pts.push([tx, ty]);
       if (!pts.length) return null;
-      for (let i = 0; i < 60; i++) {
-        const [tx, ty] = pick(pts), x = (tx + .5) * T, y = (ty + .5) * T;
-        if (minD && hyp(x - R.spawn.x, y - R.spawn.y) < minD) continue;
+      for (const mult of [1, .78]) {
+        for (let i = 0; i < 90; i++) {
+          const [tx, ty] = pick(pts), x = (tx + .5) * T, y = (ty + .5) * T;
+          if (!okSafe(x, y, minD * mult)) continue;
+          return { x, y, z: zz };
+        }
+      }
+      return null;
+    }
+    for (const mult of [1, .8]) {
+      for (let i = 0; i < 140; i++) {
+        const tx = ri(1, R.W - 2), ty = ri(1, R.H - 2);
+        if (cx != null && (Math.abs(tx - cx) > rad || Math.abs(ty - cy) > rad)) continue;
+        if (!this.walkableZ(tx, ty, zz)) continue;
+        const x = (tx + .5) * T, y = (ty + .5) * T;
+        if (!okSafe(x, y, minD * mult)) continue;
         return { x, y, z: zz };
       }
-      const [tx, ty] = pick(pts);
-      return { x: (tx + .5) * T, y: (ty + .5) * T, z: zz };
-    }
-    for (let i = 0; i < 90; i++) {
-      const tx = ri(1, R.W - 2), ty = ri(1, R.H - 2);
-      if (cx != null && (Math.abs(tx - cx) > rad || Math.abs(ty - cy) > rad)) continue;
-      if (!this.walkableZ(tx, ty, zz)) continue;
-      const x = (tx + .5) * T, y = (ty + .5) * T;
-      if (minD && hyp(x - R.spawn.x, y - R.spawn.y) < minD) continue;
-      return { x, y, z: zz };
     }
     return null;
   }
-  randWalk(cx, cy, rad, minD) { return this.randWalkZ(cx, cy, rad, minD, 0); }
+  randWalk(cx, cy, rad, minD, avoid) { return this.randWalkZ(cx, cy, rad, minD, 0, avoid); }
   bfsZ(sx, sy, tx, ty, z) {
     const R = this.R, W = R.W, N = W * R.H, zz = z || 0;
     if (!this.walkableZ(tx, ty, zz)) return null;
@@ -1275,39 +1289,8 @@ class RaidRoom {
     withSeed(seed, () => (cfg.easy ? genGZ(R) : genMap(R)));
     buildGeo(R);
 
-    // 적 생성
+    // 플레이어 스폰 먼저 확정 (랜덤 스폰 주변에 적이 배치되지 않도록)
     const n = this.players.length;
-    for (let i = 0; i < cfg.scav + Math.max(0, n - 1) * ri(2, 3); i++) {
-      const sz = (R.mapB1 && i < 2) ? -1 : (R.map2 && i >= 2 && i < 4) ? 1 : (R.map3 && i === 4) ? 2 : 0;
-      const p = this.randWalkZ(null, null, 0, sz === 0 ? 1000 : 400, sz) || this.randWalk(null, null, 0, 1000);
-      if (p) R.enemies.push(this.mkEnemy('scav', p.x, p.y, null, null, p.z || 0));
-    }
-    for (let si = 0; si < (cfg.pmc || []).length; si++) {
-      const sp_ = this.randWalk(null, null, 0, 1500);
-      if (!sp_) continue;
-      const pc = PMC_BODY[si % PMC_BODY.length];
-      for (let m = 0; m < cfg.pmc[si]; m++) {
-        const q = this.randWalk(sp_.x / T | 0, sp_.y / T | 0, 3, 0) || sp_;
-        R.enemies.push(this.mkEnemy('pmc', q.x, q.y, 'sq' + si, { body: pc[0], glove: pc[1], band: pc[2] }));
-      }
-    }
-    const rp = cfg.raider && this.randWalk(null, null, 0, 1500);
-    if (rp) for (let i = 0; i < ri(1, 2); i++) {
-      const q = this.randWalk(rp.x / T | 0, rp.y / T | 0, 4, 0);
-      if (q) R.enemies.push(this.mkEnemy('raider', q.x, q.y));
-    }
-    // 그라운드 제로 보스 '콜론타이' 비활성화 (사용자 요청)
-    if (false && cfg.easy && Math.random() < .35) {
-      const bz = Math.random() < .5 ? 1 : 0;
-      const bp = this.randWalkZ(94, 102, 10, 400, bz) || this.randWalkZ(52, 144, 10, 400, bz);
-      if (bp) {
-        R.enemies.push(this.mkEnemy('boss', bp.x, bp.y, 'boss', null, bp.z || 0));
-        const bg = this.randWalkZ(bp.x / T | 0, bp.y / T | 0, 4, 0, bp.z || 0);
-        if (bg) R.enemies.push(this.mkEnemy('raider', bg.x, bg.y, 'boss', null, bg.z || 0));
-      }
-    }
-
-    // 플레이어 스폰
     const sp = {}, used = [];
     this.players.forEach((pl, i) => {
       let pt = null;
@@ -1329,6 +1312,38 @@ class RaidRoom {
       pl.look = { body: pc[0], glove: pc[1], band: pc[2] };
       sp[pl.id] = { x: pl.x, y: pl.y };
     });
+
+    // 적 생성 (모든 플레이어 스폰 지점에서 안전 거리·시야선 차단 보장)
+    for (let i = 0; i < cfg.scav + Math.max(0, n - 1) * ri(2, 3); i++) {
+      const sz = (R.mapB1 && i < 3) ? -1 : (R.map2 && i >= 3 && i < 6) ? 1 : (R.map3 && i === 6) ? 2 : 0;
+      const p = this.randWalkZ(null, null, 0, sz === 0 ? 1500 : 1150, sz, used) || this.randWalk(null, null, 0, 1500, used);
+      if (p) R.enemies.push(this.mkEnemy('scav', p.x, p.y, null, null, p.z || 0));
+    }
+    for (let si = 0; si < (cfg.pmc || []).length; si++) {
+      const pz_ = (R.map2 && si === 2 && Math.random() < .55) ? 1 : 0;
+      const sp_ = this.randWalkZ(null, null, 0, pz_ ? 1350 : 1800, pz_, used) || this.randWalk(null, null, 0, 1800, used);
+      if (!sp_) continue;
+      const pc = PMC_BODY[si % PMC_BODY.length];
+      for (let m = 0; m < cfg.pmc[si]; m++) {
+        const q = this.randWalkZ(sp_.x / T | 0, sp_.y / T | 0, 3, pz_ ? 1200 : 1650, sp_.z || 0, used) || sp_;
+        R.enemies.push(this.mkEnemy('pmc', q.x, q.y, 'sq' + si, { body: pc[0], glove: pc[1], band: pc[2] }, q.z || 0));
+      }
+    }
+    const rp = cfg.raider && this.randWalk(null, null, 0, 1800, used);
+    if (rp) for (let i = 0; i < ri(1, 2); i++) {
+      const q = this.randWalk(rp.x / T | 0, rp.y / T | 0, 4, 1650, used);
+      if (q) R.enemies.push(this.mkEnemy('raider', q.x, q.y));
+    }
+    // 그라운드 제로 보스 '콜론타이' 비활성화 (사용자 요청)
+    if (false && cfg.easy && Math.random() < .35) {
+      const bz = Math.random() < .5 ? 1 : 0;
+      const bp = this.randWalkZ(94, 102, 10, 1150, bz, used) || this.randWalkZ(52, 144, 10, 1150, bz, used);
+      if (bp) {
+        R.enemies.push(this.mkEnemy('boss', bp.x, bp.y, 'boss', null, bp.z || 0));
+        const bg = this.randWalkZ(bp.x / T | 0, bp.y / T | 0, 4, 1000, bp.z || 0, used);
+        if (bg) R.enemies.push(this.mkEnemy('raider', bg.x, bg.y, 'boss', null, bg.z || 0));
+      }
+    }
 
     this.live = true;
     this.bq = []; this.ev = []; this.sT = 0; this.dT = 0;
