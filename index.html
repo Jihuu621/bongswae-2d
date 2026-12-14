@@ -4956,91 +4956,150 @@ function interact(){if(invOpen){closeInv();return}if(R.act||P.gone)return;
  }
  const c=nearCont();if(!c)return;if(c.searched)openInv(c);else R.act={c,t:c.t,tot:c.t}}
 
-// ---------- 오디오 ----------
-let AC=null,MG=null,REV=null,NB=null,ambG=null,ambF=null;const SV=()=>S.vol==null?.7:S.vol;
+// ---------- 오디오 (다층 공간음향 · 구경별 총성 · 파형 포화 · 디테일 폴리 · 환경음) ----------
+let AC=null,MG=null,REV=null,NB=null,SAT=null,ambG=null,ambF=null;const SV=()=>S.vol==null?.7:S.vol;
 function audioInit(){if(AC){if(AC.state==='suspended')AC.resume();return}try{AC=new(window.AudioContext||window.webkitAudioContext)();
- const comp=AC.createDynamicsCompressor();comp.threshold.value=-14;comp.ratio.value=4;MG=AC.createGain();MG.gain.value=SV();MG.connect(comp);comp.connect(AC.destination);
- const len=AC.sampleRate;NB=AC.createBuffer(1,len,AC.sampleRate);const d=NB.getChannelData(0);for(let i=0;i<len;i++)d[i]=Math.random()*2-1;
- const il=AC.sampleRate*1.6|0,ib=AC.createBuffer(2,il,AC.sampleRate);for(let c=0;c<2;c++){const x=ib.getChannelData(c);for(let i=0;i<il;i++)x[i]=(Math.random()*2-1)*Math.pow(1-i/il,3)}
- REV=AC.createConvolver();REV.buffer=ib;const rg=AC.createGain();rg.gain.value=.35;REV.connect(rg);rg.connect(MG);
- const src=AC.createBufferSource();src.buffer=NB;src.loop=true;ambF=AC.createBiquadFilter();ambF.type='lowpass';ambF.frequency.value=380;ambG=AC.createGain();ambG.gain.value=0;src.connect(ambF);ambF.connect(ambG);ambG.connect(MG);src.start()}catch(e){AC=null}}
+ const comp=AC.createDynamicsCompressor();comp.threshold.value=-12;comp.knee.value=10;comp.ratio.value=4.5;comp.attack.value=.003;comp.release.value=.14;
+ MG=AC.createGain();MG.gain.value=SV();MG.connect(comp);comp.connect(AC.destination);
+ // 2초 노이즈 버퍼
+ const len=AC.sampleRate*2;NB=AC.createBuffer(1,len,AC.sampleRate);const d=NB.getChannelData(0);for(let i=0;i<len;i++)d[i]=Math.random()*2-1;
+ // 소프트 클립 포화 커브 (총성·폭발 펀치감)
+ const sc=new Float32Array(256);for(let i=0;i<256;i++){const x=i*2/255-1;sc[i]=Math.tanh(x*2.6)}
+ SAT=AC.createWaveShaper();SAT.curve=sc;SAT.oversample='2x';SAT.connect(MG);
+ // 스테레오 공간 잔향 (IR)
+ const il=AC.sampleRate*1.7|0,ib=AC.createBuffer(2,il,AC.sampleRate);for(let c=0;c<2;c++){const x=ib.getChannelData(c);for(let i=0;i<il;i++)x[i]=(Math.random()*2-1)*Math.pow(1-i/il,2.8)}
+ REV=AC.createConvolver();REV.buffer=ib;const rg=AC.createGain();rg.gain.value=.34;REV.connect(rg);rg.connect(MG);
+ // 베이스 환경음 (바람/실내공조/지하드론)
+ const src=AC.createBufferSource();src.buffer=NB;src.loop=true;ambF=AC.createBiquadFilter();ambF.type='lowpass';ambF.frequency.value=360;ambG=AC.createGain();ambG.gain.value=0;src.connect(ambF);ambF.connect(ambG);ambG.connect(MG);src.start()}catch(e){AC=null}}
 addEventListener('pointerdown',audioInit,{capture:true});addEventListener('keydown',audioInit,{capture:true});
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button');if(b&&!b.disabled&&!b.closest('#touch'))SND.click()},true);
 document.addEventListener('pointerover',e=>{if(e.pointerType!=='mouse')return;const b=e.target.closest&&e.target.closest('button,.it,.slot.full');if(b&&b!==hovEl){hovEl=b;SND.hover()}},true);let hovEl=null;
 function setVol(v){S.vol=v;save();if(MG)MG.gain.value=v}
 function V(o){if(!AC||SV()<=0)return;try{const t=AC.currentTime+(o.at||0);let src;
- if(o.n){src=AC.createBufferSource();src.buffer=NB;src.loop=true;src.playbackRate.value=o.rate||1}else{src=AC.createOscillator();src.type=o.w||'sine';src.frequency.setValueAtTime(o.f,t);if(o.f2)src.frequency.exponentialRampToValueAtTime(o.f2,t+o.d)}
- let node=src;const fv=o.lp||o.hp||o.bp;if(fv){const f=AC.createBiquadFilter();f.type=o.lp?'lowpass':o.hp?'highpass':'bandpass';f.frequency.setValueAtTime(fv,t);if(o.f2f)f.frequency.exponentialRampToValueAtTime(o.f2f,t+o.d);if(o.q)f.Q.value=o.q;node.connect(f);node=f}
+ if(o.n){src=AC.createBufferSource();src.buffer=NB;src.loop=true;src.playbackRate.value=o.rate||1}else{src=AC.createOscillator();src.type=o.w||'sine';src.frequency.setValueAtTime(Math.max(18,o.f),t);if(o.f2)src.frequency.exponentialRampToValueAtTime(Math.max(18,o.f2),t+o.d)}
+ let node=src;const fv=o.lp||o.hp||o.bp;if(fv){const f=AC.createBiquadFilter();f.type=o.lp?'lowpass':o.hp?'highpass':'bandpass';f.frequency.setValueAtTime(Math.max(30,fv),t);if(o.f2f)f.frequency.exponentialRampToValueAtTime(Math.max(30,o.f2f),t+o.d);if(o.q)f.Q.value=o.q;node.connect(f);node=f}
  const g=AC.createGain(),v=Math.max(.0002,o.v||.2);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+(o.a||.003));g.gain.exponentialRampToValueAtTime(.0001,t+o.d);node.connect(g);node=g;
  if(o.dl){const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=o.dl;node.connect(f);node=f}
  if(o.pan&&AC.createStereoPanner){const p=AC.createStereoPanner();p.pan.value=clamp(o.pan,-1,1);node.connect(p);node=p}
- node.connect(MG);if(o.rev){const sg=AC.createGain();sg.gain.value=o.rev;node.connect(sg);sg.connect(REV)}
- src.start(t,o.n?Math.random()*.5:0);src.stop(t+o.d+.05)}catch(e){}}
+ node.connect(o.sat&&SAT?SAT:MG);if(o.rev){const sg=AC.createGain();sg.gain.value=o.rev;node.connect(sg);sg.connect(REV)}
+ src.start(t,o.n?Math.random()*1.2:0);src.stop(t+o.d+.06)}catch(e){}}
 function blip(f,dur,v){V({f,d:dur,v:v||.05,w:'square'})}
-function sp(x,y,maxd,z){if(!P||!R||x==null)return{k:1,pan:0,dl:null,rev:.1,at:0};
+function sp(x,y,maxd,z){if(!P||!R||x==null)return{k:1,pan:0,dl:null,rev:.1,at:0,d:0};
  const dx=x-P.x,d=hyp(dx,y-P.y),m=maxd||1800,pz=P.z||0,sz=z!=null?z:pz,dz=Math.abs(sz-pz);
- let k=Math.pow(clamp(1-d/m,0,1),1.4),dl=d>250?Math.max(450,9000-d*4.5):null,rev=.08+Math.min(.5,d/2500);
+ let k=Math.pow(clamp(1-d/m,0,1),1.38),dl=d>220?Math.max(380,9200-d*4.4):null,rev=.08+Math.min(.52,d/2400);
  if(dz>0){
   const ugSep=(pz<0)!==(sz<0);
   k*=ugSep?(nearLink(P.x,P.y,x,y,pz,sz)?.6:.18):(dz===1?.48:.22);
-  dl=Math.min(dl||1400,ugSep?500:dz===1?900:550);
+  dl=Math.min(dl||1300,ugSep?480:dz===1?880:520);
  }
- if(pz<0)rev=Math.min(.65,rev+.22);
- return{k,pan:clamp(dx/700,-1,1)*.8,dl,rev,at:Math.min(.4,d/4000)}}
-const GUN={p:[{n:1,hp:1800,d:.06,v:.45},{n:1,lp:3000,f2f:500,d:.2,v:.5},{f:180,f2:60,d:.1,v:.35,w:'triangle'}],
- r:[{n:1,hp:2200,d:.05,v:.5},{n:1,lp:3500,f2f:350,d:.32,v:.65},{f:130,f2:40,d:.14,v:.5,w:'triangle'}],
- h:[{n:1,hp:1600,d:.07,v:.55},{n:1,lp:2400,f2f:250,d:.5,v:.8},{f:95,f2:30,d:.22,v:.6,w:'triangle'}],
- s:[{n:1,hp:1200,d:.06,v:.5},{n:1,lp:1800,f2f:200,d:.45,v:.85},{f:80,f2:28,d:.25,v:.7,w:'triangle'}],
- x:[{n:1,lp:1100,f2f:300,d:.09,v:.35},{n:1,hp:3500,d:.02,v:.12}]};
-function gunSnd(cal,x,y,supp,far,z){const pf=supp?'x':cal==='12g'?'s':cal==='7.62R'?'h':cal[0]==='9'?'p':'r';const q=sp(x,y,far||(supp?700:2600),z);if(q.k<=.01)return;for(const L of GUN[pf])V({...L,v:L.v*q.k,pan:q.pan,dl:q.dl,rev:supp?.05:q.rev,at:q.at,rate:.8+Math.random()*.4})}
+ if(pz<0)rev=Math.min(.68,rev+.24);
+ return{k,pan:clamp(dx/700,-1,1)*.82,dl,rev,at:Math.min(.38,d/4200),d}}
+// 구경별 다층 레이어 총성 (크랙 + 바디 펀치 + 볼트 기계음 + 잔향 꼬리)
+const GUN={
+ // 9x19 / 9x18 권총·SMG: 날카롭고 가벼운 팝
+ p:[{n:1,hp:2100,d:.045,v:.42,sat:1},{n:1,bp:1450,f2f:480,q:1.2,d:.14,v:.48},{f:210,f2:68,d:.085,v:.32,w:'triangle'},{n:1,bp:3200,q:3,d:.025,v:.14,at:.022}],
+ // 4.6x30 / 5.7x28 PDW: 매우 빠르고 찢어지는 고음 크랙
+ pdw:[{n:1,hp:2800,d:.038,v:.46,sat:1},{n:1,bp:2200,f2f:650,q:1.4,d:.12,v:.44},{f:260,f2:82,d:.07,v:.28,w:'sawtooth',lp:900},{n:1,hp:3800,d:.02,v:.15,at:.018}],
+ // 5.56x45 NATO: 날카로운 초음속 채찍 크랙 + 중간 펀치
+ r556:[{n:1,hp:2400,d:.05,v:.55,sat:1},{n:1,lp:3800,f2f:420,d:.26,v:.62,sat:1},{f:155,f2:46,d:.12,v:.46,w:'triangle'},{n:1,bp:2900,q:2.5,d:.03,v:.16,at:.026}],
+ // 5.45x39 AK: 살짝 굵고 거친 중저음 철제 볼트 울림
+ r545:[{n:1,hp:2000,d:.055,v:.52,sat:1},{n:1,lp:3100,f2f:340,d:.30,v:.66,sat:1},{f:132,f2:40,d:.14,v:.52,w:'triangle'},{f:480,f2:220,d:.04,v:.12,w:'square',at:.028}],
+ // 7.62x39: 묵직하고 굵은 저음 펀치 + 강한 가스음
+ r762:[{n:1,hp:1600,d:.065,v:.58,sat:1},{n:1,lp:2600,f2f:260,d:.38,v:.76,sat:1},{f:110,f2:32,d:.18,v:.62,w:'triangle',sat:1},{n:1,bp:2200,q:2,d:.035,v:.18,at:.03}],
+ // 7.62x54R / 7.62x51 / .338 대구경 저격·DMR: 천둥 같은 충격파
+ h:[{n:1,hp:1400,d:.08,v:.65,sat:1},{n:1,lp:2200,f2f:200,d:.54,v:.88,sat:1},{f:92,f2:26,d:.26,v:.72,w:'triangle',sat:1},{n:1,lp:900,f2f:160,d:.42,v:.36,at:.05}],
+ // 12g 산탄총: 넓고 무거운 폭발형 저음 블래스트
+ s:[{n:1,hp:1000,d:.07,v:.58,sat:1},{n:1,lp:1750,f2f:180,d:.48,v:.9,sat:1},{f:76,f2:24,d:.28,v:.78,w:'triangle',sat:1},{n:1,bp:1200,q:1,d:.22,v:.32,at:.035}],
+ // 9x39 아음속 내장 소음기 (VSS/AS VAL): 특유의 묵직한 "툽-착" 볼트음
+ sub:[{n:1,lp:950,f2f:240,d:.075,v:.34},{f:145,f2:55,d:.065,v:.26,w:'triangle'},{n:1,bp:3400,q:3.5,d:.025,v:.18,at:.016},{f:620,f2:340,d:.03,v:.07,w:'square',at:.022}],
+ // 소음기 권총/SMG
+ xp:[{n:1,lp:1250,f2f:320,d:.065,v:.28},{n:1,hp:3400,d:.018,v:.14},{f:190,f2:80,d:.05,v:.16,w:'triangle'},{n:1,bp:3800,q:4,d:.02,v:.11,at:.018}],
+ // 소음기 소총: 압력 뱉는 소리 + 볼트 슬랩 + 약한 초음속 크랙
+ xr:[{n:1,lp:1450,f2f:280,d:.11,v:.36},{n:1,hp:3200,d:.025,v:.18},{f:135,f2:48,d:.075,v:.22,w:'triangle'},{n:1,bp:2800,q:3,d:.028,v:.15,at:.024}]
+};
+function gunSnd(cal,x,y,supp,far,z){
+ const c=String(cal||'');
+ let pf='r545';
+ if(c==='9x39')pf='sub';
+ else if(supp)pf=(c[0]==='9'||c==='4.6'||c==='5.7')?'xp':'xr';
+ else if(c==='12g')pf='s';
+ else if(c==='7.62R'||c==='7.62x51'||c==='.338')pf='h';
+ else if(c==='7.62x39')pf='r762';
+ else if(c==='5.56')pf='r556';
+ else if(c==='4.6'||c==='5.7')pf='pdw';
+ else if(c[0]==='9')pf='p';
+ const q=sp(x,y,far||(supp||pf==='sub'?720:2700),z);if(q.k<=.01)return;
+ const ind=R&&P&&isIndoor(x,y,z!=null?z:(P.z||0));
+ const revBase=(supp||pf==='sub')?.06:(ind?Math.min(.55,q.rev+.16):q.rev);
+ for(const L of GUN[pf])V({...L,v:L.v*q.k,pan:q.pan,dl:q.dl,rev:revBase,at:q.at+(L.at||0),rate:.86+Math.random()*.28});
+ // 원거리(700u+) 총성 잔향 저음 울림
+ if(!supp&&pf!=='sub'&&q.d>700)V({n:1,lp:520,f2f:140,d:.52,v:.28*q.k,pan:q.pan,rev:.55,at:q.at+.04});
+}
 const SND={
- click:()=>V({f:900,d:.03,v:.035,w:'square'}),hover:()=>V({f:1500,d:.015,v:.01,w:'square'}),
- err:()=>V({f:110,d:.16,v:.07,w:'square'}),
- buy:()=>{V({f:1320,d:.08,v:.06,w:'triangle'});V({f:1760,d:.16,v:.06,w:'triangle',at:.07})},
- sell:()=>{for(let i=0;i<4;i++)V({f:1800+Math.random()*900,d:.06,v:.04,w:'triangle',at:i*.045})},
- lift:()=>V({n:1,hp:2500,d:.04,v:.05}),drop:()=>{V({n:1,lp:900,d:.05,v:.12});V({f:200,f2:120,d:.05,v:.06})},
- equip:()=>{V({n:1,bp:1200,q:3,d:.06,v:.12});V({f:240,f2:160,d:.08,v:.08,w:'triangle',at:.03})},
- whoosh:()=>V({n:1,bp:600,f2f:2400,q:1.5,d:.18,v:.06}),
- dry:()=>V({n:1,hp:3000,d:.02,v:.15}),
- magout:()=>{V({n:1,hp:2500,d:.03,v:.18});V({f:700,d:.03,v:.05,w:'square'})},
- magin:()=>{V({n:1,bp:1400,q:2,d:.05,v:.22});V({f:180,f2:120,d:.06,v:.12,w:'triangle'})},
- rack:()=>{V({n:1,hp:2000,d:.03,v:.2});V({n:1,hp:2400,d:.03,v:.2,at:.09})},
- shell:()=>{V({n:1,bp:1800,q:3,d:.04,v:.15});V({f:320,f2:200,d:.04,v:.06,w:'triangle'})},
- bolt:()=>{V({n:1,hp:1800,d:.04,v:.18});V({n:1,hp:2200,d:.04,v:.18,at:.14});V({f:500,d:.03,v:.04,w:'square',at:.14})},
- flesh:(x,y)=>{const q=sp(x,y);V({n:1,lp:500,d:.09,v:.3*q.k,pan:q.pan})},
- head:()=>V({f:2400,f2:2200,d:.12,v:.06,w:'triangle'}),
- armor:(x,y)=>{const q=sp(x,y);V({f:1500,d:.12,v:.08*q.k,w:'triangle',pan:q.pan});V({f:2300,d:.1,v:.05*q.k,w:'triangle',pan:q.pan})},
- wall:(x,y)=>{const q=sp(x,y,900);if(q.k<.02)return;V({n:1,hp:2500,d:.035,v:.14*q.k,pan:q.pan});if(Math.random()<.18)V({f:3200,f2:1100,d:.28,v:.025*q.k,pan:q.pan,at:.02})},
- whiz:(x,y)=>{const q=sp(x,y,300);V({n:1,hp:3000,d:.05,v:.3,pan:q.pan});V({n:1,bp:5000,q:2,d:.09,v:.08,pan:q.pan})},
- hurt:()=>{V({n:1,lp:300,d:.14,v:.6});V({f:70,f2:40,d:.18,v:.3})},
- step:(x,y,surf,me,z)=>{const q=me?{k:1,pan:0,dl:null}:sp(x,y,480,z);if(q.k<.02)return;const v=(me?.06:.12)*q.k,r=.8+Math.random()*.4;
-  if(surf===0||surf===5)V({n:1,lp:700,d:.07,v,pan:q.pan,dl:q.dl,rate:r});else if(surf===2){V({n:1,bp:900,q:1.5,d:.06,v,pan:q.pan,dl:q.dl,rate:r});V({f:160,f2:110,d:.05,v:v*.5,pan:q.pan,dl:q.dl,w:'triangle'})}else V({n:1,bp:1600,q:1,d:.05,v:v*.9,pan:q.pan,dl:q.dl,rate:r})},
- rustle:()=>V({n:1,bp:2200+Math.random()*1500,q:1.2,d:.12+Math.random()*.1,v:.06}),
- zip:()=>V({n:1,bp:1500,f2f:3500,q:4,d:.25,v:.07}),
- pick:c=>{if(c==='wpn'||c==='mod'||c==='armor'){V({f:300,f2:200,d:.08,v:.08,w:'triangle'});V({n:1,bp:2400,q:4,d:.06,v:.1})}else if(c==='ammo'){for(let i=0;i<3;i++)V({n:1,bp:3000,q:5,d:.025,v:.08,at:i*.04})}else if(c==='val'||c==='cash'){V({f:2100,d:.09,v:.04,w:'triangle'});V({f:2800,d:.12,v:.035,w:'triangle',at:.05})}else if(c==='bag')SND.zip();else V({n:1,bp:1500,q:1,d:.1,v:.08})},
- heal:k=>{if(k==='pills'){for(let i=0;i<5;i++)V({n:1,bp:3500,q:6,d:.02,v:.06,at:i*.05})}else for(let i=0;i<4;i++)V({n:1,bp:1800+i*300,q:1.5,d:.15,v:.05,at:i*.18})},
- beat:()=>{V({f:55,f2:40,d:.12,v:.35});V({f:50,f2:38,d:.12,v:.25,at:.18})},
- beep:i=>V({f:660+i*70,d:.09,v:.06,w:'square'}),
- radio:()=>{V({n:1,bp:1800,q:1.2,d:.3,v:.08});V({f:1000,d:.12,v:.04,w:'square',at:.3});V({f:1300,d:.12,v:.04,w:'square',at:.45})},
- win:()=>[523,659,784,1047].forEach((f,i)=>V({f,d:.35,v:.07,w:'triangle',at:i*.11})),
- die:()=>{V({f:110,f2:35,d:1.4,v:.16,w:'sawtooth',lp:600});V({n:1,lp:200,d:1.2,v:.2})},
- mia:()=>[440,370,311].forEach((f,i)=>V({f,d:.35,v:.06,w:'triangle',at:i*.2})),
- kill:()=>{V({f:900,d:.05,v:.05,w:'square'});V({f:1350,d:.08,v:.05,w:'square',at:.05})},
- tink:x=>{const q=sp(x.x,x.y,500);V({f:3800+Math.random()*800,d:.03,v:.02*q.k,w:'triangle',pan:q.pan})},
- boom:(x,y)=>{const q=sp(x,y,2400);if(q.k<=.01)return;V({n:1,lp:500,f2f:90,d:.75,v:.9*q.k,pan:q.pan,rev:.5});V({f:95,f2:26,d:.55,v:.8*q.k,w:'triangle',pan:q.pan})},
- flash:(x,y)=>{const q=sp(x,y,1800);if(q.k<=.01)return;V({n:1,hp:2200,d:.18,v:.7*q.k,pan:q.pan});V({f:3400,f2:2600,d:.5,v:.12*q.k,pan:q.pan})},
- smoke:(x,y)=>{const q=sp(x,y,1200);if(q.k<=.01)return;V({n:1,bp:1400,q:1,d:.85,v:.28*q.k,pan:q.pan})},
- unlock:()=>{V({f:1400,d:.04,v:.08,w:'triangle'});V({f:1900,d:.05,v:.08,w:'triangle',at:.07});V({n:1,bp:1600,q:3,d:.09,v:.18,at:.14})},
- door:(open,x,y,z)=>{const q=x!=null?sp(x,y,600,z):{k:1,pan:0,dl:null};if(q.k<.02)return;V({f:open?220:170,f2:open?310:110,d:.14,v:.14*q.k,w:'triangle',pan:q.pan,dl:q.dl});V({n:1,bp:open?1100:800,q:2,d:.08,v:.15*q.k,pan:q.pan,dl:q.dl,at:.04})},
- glass:(x,y,z)=>{const q=x!=null?sp(x,y,850,z):{k:1,pan:0,dl:null};if(q.k<.02)return;V({n:1,hp:3200,d:.16,v:.28*q.k,pan:q.pan,dl:q.dl});for(let i=0;i<3;i++)V({f:2600+i*900+Math.random()*500,f2:1400,d:.06,v:.08*q.k,w:'triangle',pan:q.pan,dl:q.dl,at:i*.028})},
+ click:()=>{V({f:980,f2:720,d:.025,v:.032,w:'triangle'});V({n:1,hp:3600,d:.014,v:.022})},
+ hover:()=>V({f:1620,d:.012,v:.009,w:'triangle'}),
+ err:()=>{V({f:140,f2:92,d:.14,v:.065,w:'sawtooth',lp:500});V({f:105,d:.12,v:.04,w:'square',at:.05})},
+ buy:()=>{V({f:1320,d:.07,v:.055,w:'triangle'});V({f:1760,d:.11,v:.055,w:'triangle',at:.055});V({f:2349,d:.15,v:.04,w:'sine',at:.11})},
+ sell:()=>{for(let i=0;i<5;i++)V({f:1900+Math.random()*1100,f2:1500+Math.random()*600,d:.055,v:.035,w:'triangle',at:i*.04})},
+ lift:()=>{V({n:1,bp:2200,q:1.8,d:.045,v:.055});V({f:340,f2:460,d:.035,v:.025,w:'sine'})},
+ drop:()=>{V({n:1,lp:850,d:.055,v:.13});V({f:190,f2:95,d:.06,v:.07,w:'triangle'})},
+ equip:()=>{V({n:1,bp:1350,q:2.5,d:.055,v:.12});V({f:260,f2:150,d:.07,v:.08,w:'triangle',at:.025});V({n:1,hp:3200,d:.025,v:.08,at:.055})},
+ whoosh:()=>{V({n:1,bp:520,f2f:2200,q:1.6,d:.19,v:.075});V({f:220,f2:120,d:.09,v:.03,w:'sine'})},
+ dry:()=>{V({n:1,hp:3400,d:.018,v:.16});V({f:1450,f2:920,d:.022,v:.05,w:'square',at:.005})},
+ magout:()=>{V({n:1,hp:2600,d:.028,v:.18});V({f:780,f2:420,d:.035,v:.055,w:'square'});V({n:1,bp:1400,q:2,d:.05,v:.09,at:.03})},
+ magin:()=>{V({n:1,bp:1500,q:2.2,d:.05,v:.22});V({f:210,f2:115,d:.065,v:.13,w:'triangle'});V({n:1,hp:3400,d:.02,v:.14,at:.045})},
+ rack:()=>{V({n:1,hp:2200,d:.035,v:.21});V({f:920,f2:1380,d:.03,v:.045,w:'square',at:.01});V({n:1,hp:2700,d:.035,v:.22,at:.095});V({f:420,f2:260,d:.04,v:.06,w:'triangle',at:.105})},
+ shell:()=>{V({n:1,bp:1900,q:3.2,d:.04,v:.15});V({f:360,f2:210,d:.04,v:.065,w:'triangle'})},
+ bolt:()=>{V({n:1,hp:1900,d:.04,v:.19});V({f:680,f2:440,d:.035,v:.05,w:'square',at:.02});V({n:1,hp:2400,d:.045,v:.2,at:.13});V({f:520,f2:780,d:.03,v:.055,w:'square',at:.145})},
+ flesh:(x,y)=>{const q=sp(x,y);V({n:1,lp:480,d:.095,v:.34*q.k,pan:q.pan});V({f:145,f2:55,d:.075,v:.18*q.k,w:'sine',pan:q.pan});V({n:1,bp:1800,q:1.5,d:.04,v:.14*q.k,pan:q.pan})},
+ head:()=>{V({n:1,bp:2600,q:2,d:.055,v:.22});V({f:2450,f2:1980,d:.11,v:.065,w:'triangle'});V({f:3200,d:.06,v:.035,w:'sine',at:.03})},
+ armor:(x,y)=>{const q=sp(x,y);V({f:1620,f2:1280,d:.13,v:.095*q.k,w:'triangle',pan:q.pan});V({f:2550,f2:2100,d:.11,v:.06*q.k,w:'sine',pan:q.pan});V({n:1,bp:1100,q:3,d:.06,v:.22*q.k,pan:q.pan})},
+ wall:(x,y)=>{const q=sp(x,y,950);if(q.k<.02)return;V({n:1,hp:2200,d:.04,v:.16*q.k,pan:q.pan});V({n:1,bp:900,q:1.4,d:.07,v:.1*q.k,pan:q.pan,at:.015});if(Math.random()<.24)V({f:3500+Math.random()*900,f2:900+Math.random()*400,d:.26,v:.032*q.k,pan:q.pan,at:.018,w:'sine'})},
+ whiz:(x,y)=>{const q=sp(x,y,340);V({n:1,hp:3200,d:.045,v:.32,pan:q.pan});V({n:1,bp:4400,f2f:900,q:2.2,d:.12,v:.16,pan:q.pan,at:.01})},
+ hurt:()=>{V({n:1,lp:320,d:.16,v:.65,sat:1});V({f:82,f2:34,d:.2,v:.36,w:'triangle'});V({n:1,bp:1400,q:1.5,d:.07,v:.16})},
+ step:(x,y,surf,me,z)=>{const q=me?{k:1,pan:0,dl:null,rev:.06}:sp(x,y,500,z);if(q.k<.02)return;const v=(me?.065:.13)*q.k,r=.82+Math.random()*.36,ug=(z!=null?z:(P?P.z||0:0))<0;
+  if(surf===0||surf===5){V({n:1,lp:760,d:.075,v:v*1.05,pan:q.pan,dl:q.dl,rate:r});V({n:1,bp:2200,q:1.4,d:.05,v:v*.45,pan:q.pan,dl:q.dl,at:.015,rate:r})}
+  else if(surf===2){V({n:1,bp:960,q:1.6,d:.055,v,pan:q.pan,dl:q.dl,rev:ug?.32:.1,rate:r});V({f:ug?125:165,f2:ug?78:105,d:.055,v:v*.55,pan:q.pan,dl:q.dl,rev:ug?.28:.06,w:'triangle'});V({n:1,hp:2400,d:.025,v:v*.3,pan:q.pan,dl:q.dl,at:.028})}
+  else{V({n:1,bp:1750,q:1.1,d:.05,v:v*.95,pan:q.pan,dl:q.dl,rate:r});V({n:1,hp:3200,d:.028,v:v*.38,pan:q.pan,dl:q.dl,at:.018,rate:r})}},
+ rustle:()=>{V({n:1,bp:2100+Math.random()*1400,q:1.3,d:.11+Math.random()*.09,v:.065});V({n:1,lp:800,d:.06,v:.035,at:.04})},
+ zip:()=>{V({n:1,bp:1400,f2f:3800,q:4.5,d:.24,v:.08});for(let i=0;i<5;i++)V({n:1,hp:3600,d:.015,v:.025,at:i*.042})},
+ pick:c=>{if(c==='wpn'||c==='mod'||c==='armor'){V({f:320,f2:190,d:.08,v:.085,w:'triangle'});V({n:1,bp:2500,q:4,d:.055,v:.11})}else if(c==='ammo'){for(let i=0;i<3;i++)V({n:1,bp:3200,q:5,d:.024,v:.085,at:i*.038})}else if(c==='val'||c==='cash'){V({f:2100,d:.085,v:.042,w:'triangle'});V({f:2850,d:.11,v:.038,w:'sine',at:.048})}else if(c==='bag'||c==='rig')SND.zip();else V({n:1,bp:1550,q:1.2,d:.095,v:.085})},
+ heal:k=>{
+  if(k==='pills'||k==='ibuprofen'){for(let i=0;i<5;i++)V({n:1,bp:3600,q:6,d:.02,v:.065,at:i*.048})}
+  else if(['propital','etg','sj6','zagustin','mule','adren','morph'].includes(k)){V({f:1400,f2:820,d:.035,v:.06,w:'triangle'});V({n:1,hp:2800,f2f:1200,d:.26,v:.1,at:.14});V({n:1,bp:3200,q:4,d:.025,v:.09,at:.44})}
+  else if(['cms','surv12','surg'].includes(k)){SND.zip();V({f:2200,d:.04,v:.045,w:'triangle',at:.26});V({f:2700,d:.045,v:.04,w:'triangle',at:.42})}
+  else if(['band','esmarch','calok'].includes(k)){for(let i=0;i<3;i++)V({n:1,bp:2400+i*400,q:2,d:.14,v:.07,at:i*.2})}
+  else{V({n:1,bp:1600,q:2,d:.08,v:.07});for(let i=0;i<3;i++)V({n:1,bp:1800+i*320,q:1.6,d:.14,v:.055,at:.1+i*.19})}
+ },
+ beat:()=>{V({f:58,f2:38,d:.13,v:.36});V({f:50,f2:35,d:.13,v:.26,at:.19})},
+ beep:i=>V({f:680+i*75,d:.085,v:.06,w:'square'}),
+ radio:()=>{V({n:1,bp:1850,q:1.8,d:.24,v:.085});V({f:1040,d:.09,v:.04,w:'square',at:.24});V({f:1380,d:.11,v:.042,w:'square',at:.36});V({n:1,bp:2200,q:2,d:.12,v:.05,at:.48})},
+ plane:()=>{V({f:74,f2:56,d:3.2,v:.16,w:'sawtooth',lp:260,pan:-.75});V({f:112,f2:84,d:3.2,v:.09,w:'triangle',lp:340,pan:.65,at:.25});V({n:1,lp:380,f2f:180,d:3.4,v:.12,rev:.35})},
+ win:()=>[523,659,784,1047].forEach((f,i)=>V({f,d:.36,v:.07,w:'triangle',at:i*.105})),
+ die:()=>{V({f:108,f2:32,d:1.5,v:.18,w:'sawtooth',lp:560});V({n:1,lp:220,d:1.3,v:.22})},
+ mia:()=>[440,370,311].forEach((f,i)=>V({f,d:.36,v:.06,w:'triangle',at:i*.19})),
+ kill:()=>{V({f:940,d:.045,v:.048,w:'triangle'});V({f:1420,d:.08,v:.05,w:'triangle',at:.045})},
+ tink:x=>{const q=sp(x.x,x.y,520);if(q.k<.02)return;if(x.sh){V({n:1,bp:900,q:2,d:.04,v:.05*q.k,pan:q.pan});V({f:340,f2:240,d:.035,v:.03*q.k,w:'triangle',pan:q.pan,at:.05})}else{const bf=3600+Math.random()*900;V({f:bf,f2:bf*.92,d:.028,v:.022*q.k,w:'triangle',pan:q.pan});V({f:bf*1.08,d:.022,v:.014*q.k,w:'sine',pan:q.pan,at:.072})}},
+ boom:(x,y)=>{const q=sp(x,y,2500);if(q.k<=.01)return;V({n:1,lp:580,f2f:80,d:.85,v:.95*q.k,pan:q.pan,rev:.58,sat:1});V({f:92,f2:22,d:.62,v:.88*q.k,w:'triangle',pan:q.pan,sat:1});for(let i=0;i<4;i++)V({n:1,bp:1600+Math.random()*1600,q:2,d:.045,v:.14*q.k,pan:q.pan+rnd(-.25,.25),at:.26+i*.11+Math.random()*.06})},
+ flash:(x,y)=>{const q=sp(x,y,1900);if(q.k<=.01)return;V({n:1,hp:2000,d:.2,v:.78*q.k,pan:q.pan,sat:1});V({f:3900,f2:3200,d:.9,v:.11*q.k,pan:q.pan,w:'sine'})},
+ smoke:(x,y)=>{const q=sp(x,y,1250);if(q.k<=.01)return;V({f:620,f2:280,d:.06,v:.12*q.k,w:'triangle',pan:q.pan});V({n:1,bp:1450,f2f:950,q:1.1,d:1.05,v:.3*q.k,pan:q.pan,at:.05})},
+ unlock:()=>{V({f:1450,d:.04,v:.08,w:'triangle'});V({f:1950,d:.05,v:.085,w:'triangle',at:.07});V({n:1,bp:1650,q:3,d:.09,v:.18,at:.14});V({f:260,f2:180,d:.07,v:.08,w:'triangle',at:.18})},
+ door:(open,x,y,z)=>{const q=x!=null?sp(x,y,620,z):{k:1,pan:0,dl:null};if(q.k<.02)return;V({n:1,hp:2800,d:.022,v:.12*q.k,pan:q.pan,dl:q.dl});V({f:open?210:180,f2:open?340:105,d:.16,v:.13*q.k,w:'sawtooth',lp:720,pan:q.pan,dl:q.dl,at:.02});V({n:1,bp:open?1150:720,q:2,d:.085,v:.16*q.k,pan:q.pan,dl:q.dl,at:open?.04:.12})},
+ glass:(x,y,z)=>{const q=x!=null?sp(x,y,900,z):{k:1,pan:0,dl:null};if(q.k<.02)return;V({n:1,hp:3000,d:.18,v:.3*q.k,pan:q.pan,dl:q.dl});for(let i=0;i<5;i++)V({f:2400+i*750+Math.random()*600,f2:1300,d:.065,v:.075*q.k,w:'triangle',pan:q.pan,dl:q.dl,at:i*.026})},
  vo:(x,y,fac,z)=>{const q=sp(x,y,740,z);if(q.k<.04)return;if(fac==='pmc'||fac==='raider'){V({n:1,bp:1750,q:2.5,d:.05,v:.07*q.k,pan:q.pan,dl:q.dl});V({f:fac==='pmc'?240:190,f2:fac==='pmc'?180:150,d:.11,v:.05*q.k,w:'sawtooth',lp:850,pan:q.pan,dl:q.dl,at:.04});V({n:1,bp:2200,q:3,d:.035,v:.05*q.k,pan:q.pan,dl:q.dl,at:.16})}else{V({f:160+Math.random()*40,f2:110,d:.14,v:.06*q.k,w:'sawtooth',lp:700,pan:q.pan,dl:q.dl})}},
- nvg:on=>{V({f:on?600:1600,f2:on?2400:420,d:.18,v:.07,w:'sine'});V({f:on?1200:800,d:.04,v:.04,w:'square'})}};
+ nvg:on=>{V({f:on?580:1650,f2:on?2450:400,d:.2,v:.075,w:'sine'});V({f:on?1220:820,d:.04,v:.042,w:'square'})}};
 function ambTick(dt){if(!AC||!ambG)return;const t=performance.now()/1000;
  const ind=state==='raid'&&R&&P&&isIndoor(P.x,P.y,P.z||0),ug=state==='raid'&&R&&P&&(P.z||0)<0;
- const tg=state==='raid'?(ug?.024:ind?.016:.035+.02*Math.sin(t*.3)):.01;
+ const tg=state==='raid'?(ug?.028:ind?.018:.036+.02*Math.sin(t*.3)):.01;
  ambG.gain.value+=(tg-ambG.gain.value)*Math.min(1,dt*2);
- ambF.frequency.value=ug?120:ind?180:(300+120*Math.sin(t*.17));
- if(state!=='raid'||!R||paused)return;if(R.cfg.easy&&!ind&&!ug){R.birdT=(R.birdT==null?rnd(3,8):R.birdT)-dt;if(R.birdT<=0){R.birdT=rnd(6,16);const f=rnd(2600,4200),pan=rnd(-.8,.8);for(let i=0;i<ri(2,4);i++)V({f,f2:f*rnd(.7,1.3),d:.08,v:.012,pan,at:i*.12})}}}
+ ambF.frequency.value=ug?115:ind?185:(290+130*Math.sin(t*.17));
+ if(state!=='raid'||!R||paused)return;
+ // 지하(B1): 간헐적 물방울 잔향
+ if(ug){R.dripT=(R.dripT==null?rnd(2,6):R.dripT)-dt;if(R.dripT<=0){R.dripT=rnd(3.5,9);V({f:rnd(1500,2100),f2:rnd(850,1150),d:.07,v:.022,pan:rnd(-.75,.75),rev:.65,w:'sine'})}}
+ // 야간 야외: 풀벌레 소리
+ else if(R.night&&!ind){R.crickT=(R.crickT==null?rnd(2,5):R.crickT)-dt;if(R.crickT<=0){R.crickT=rnd(3.5,8);const pan=rnd(-.8,.8),bf=rnd(3900,4500);for(let i=0;i<3;i++)V({f:bf,d:.045,v:.011,pan,at:i*.085,w:'sine'})}}
+ // 주간 야외: 새소리 + 간헐적 원거리 도시 웅성/금속음
+ else if(R.cfg.easy&&!ind){R.birdT=(R.birdT==null?rnd(3,8):R.birdT)-dt;if(R.birdT<=0){R.birdT=rnd(6,15);const f=rnd(2600,4200),pan=rnd(-.8,.8);for(let i=0;i<ri(2,4);i++)V({f,f2:f*rnd(.7,1.3),d:.08,v:.013,pan,at:i*.12})}}}
 
 
 // ---------- 투척물 ----------
@@ -5095,7 +5154,7 @@ function update(dt){R.time+=dt;R.pathBudget=3;if(R.time>=R.limit)return endRaid(
  // 중반 공중 보급 이벤트 진행
  if(R.airdrop&&!R.isRange){
   const ad=R.airdrop;
-  if(!ad.warned&&R.time>=ad.dropAt-18){ad.warned=true;SND.radio();addLog('📡 [무전] 수송기 접근! 곧 공중 보급 상자가 투하됩니다 [M]')}
+  if(!ad.warned&&R.time>=ad.dropAt-18){ad.warned=true;SND.radio();SND.plane();addLog('📡 [무전] 수송기 접근! 곧 공중 보급 상자가 투하됩니다 [M]')}
   if(!ad.dropped&&R.time>=ad.dropAt){
    ad.dropped=true;ad.smokeT=180;
    const g=G(7,7,'cont');fill(g,LT.wpn,2);fill(g,LT.safe,2);fill(g,LT.med,2);fill(g,LT.ammo,2);
