@@ -79,7 +79,7 @@ function attachWS(socket, onMsg, onClose) {
         len = buf.readUInt32BE(6);
         off = 10;
       }
-      if (len > 4 * 1024 * 1024) { conn.close(); return; }
+      if (len > 128 * 1024) { conn.close(); return; }
       const total = off + (masked ? 4 : 0) + len;
       if (buf.length < total) break;
       let data = Buffer.allocUnsafe(len);
@@ -987,6 +987,11 @@ class RaidRoom {
     const i = this.players.indexOf(player);
     if (i < 0) return;
     if (this.live) {
+      if (why === 'dc' && !player.dead && player.token) {
+        player.dcAt = Date.now();
+        player.conn = { open: false, send() {}, close() {} };
+        return;
+      }
       if (!player.dead) {
         player.dead = true;
         player.out = true;
@@ -1000,6 +1005,17 @@ class RaidRoom {
       if (!this.players.length) this.destroy();
       else this.lobbyBroadcast();
     }
+  }
+  rejoinPlayer(client, token) {
+    if (!this.live || !token) return false;
+    const p = this.players.find(q => q.token === token && !q.dead);
+    if (!p) return false;
+    p.dcAt = 0;
+    p.conn = client.conn;
+    client.room = this;
+    client.player = p;
+    p.conn.send({ t: 'rejoined' });
+    return true;
   }
 
   // ----- 지형 · 경로 · 시야 헬퍼 -----
@@ -1271,7 +1287,11 @@ class RaidRoom {
       x, y, z: z || 0, r: 13, face: rnd(0, 6.28), hp: { ...t.hp }, ...k,
       state: 'patrol', path: null, wait: rnd(0, 3), cool: 0, rel: 0, burst: 0, bp: 0,
       react: 0, sees: false, sightT: rnd(0, .2), alertT: 0, lostT: 0, strafeT: 0, sd: 0,
-      stuck: 0, moving: false, dead: false, flash: 0, blind: 0
+      stuck: 0, moving: false, dead: false, flash: 0, blind: 0,
+      meds: (type === 'pmc' || type === 'boss') ? 2 : type === 'raider' ? 1 : 0,
+      nades: type === 'pmc' ? (Math.random() < .45 ? 2 : 1) : type === 'boss' ? 2 : type === 'raider' ? 1 : 0,
+      nadeCd: rnd(4, 8), nadeWind: 0, nadeAim: null, peekT: rnd(2.2, 3.8),
+      coverT: 0, healT: 0, shotsOnTgt: 0, supp: 0, voT: 0, coverPt: null
     };
   }
 
@@ -1284,7 +1304,7 @@ class RaidRoom {
     const R = this.R = {
       seed, cfg, night: this.night, time: 0, limit: cfg.limit,
       W: 0, H: 0, map: null, rooms: [], spawn: { x: 200, y: 200 }, exts: [],
-      enemies: [], bullets: [], nades: [], smokes: [], pathBudget: 0
+      enemies: [], bullets: [], nades: [], smokes: [], sqNadeCd: {}, pathBudget: 0
     };
     withSeed(seed, () => (cfg.easy ? genGZ(R) : genMap(R)));
     buildGeo(R);
@@ -1353,7 +1373,11 @@ class RaidRoom {
       rich: e.rich, rolls: e.rolls, face: e.face
     }));
     const plList = this.players.map(p => ({ id: p.id, name: p.name }));
-    this.bcast({ t: 'start', pv: 2, seed, map: this.map, night: this.night, game: this.game, sp, en, pl: plList });
+    for (const p of this.players) {
+      p.token = crypto.randomBytes(12).toString('hex');
+      p.dcAt = 0; p.lastSh = 0; p.lastNg = 0;
+      p.conn.send({ t: 'start', pv: 2, code: this.code, token: p.token, seed, map: this.map, night: this.night, game: this.game, sp, en, pl: plList });
+    }
 
     this.lastTick = Date.now();
     this.tickTimer = setInterval(() => this.tick(), 50);
@@ -1411,53 +1435,184 @@ class RaidRoom {
   fireE(e) {
     const d = DB[e.w.k], am = DB[e.w.at];
     e.w.mag--;
-    e.cool = 60 / d.rpm * (d.auto ? 1.3 : 2.4);
-    if (d.auto) { e.burst++; if (e.burst >= ri(2, 4)) { e.burst = 0; e.bp = rnd(.8, 1.6); } }
+    e.cool = 60 / d.rpm * (d.auto ? 1.35 : 2.4);
+    if (d.auto) { e.burst++; if (e.burst >= ri(2, 4)) { e.burst = 0; e.bp = rnd(.75, 1.5); } }
     const pel = am.slug ? 1 : (d.pel || 1);
     const tm = e.tgt && e.tgt.moving;
-    const sp = (ET[e.type].spr * (this.R.cfg.easy ? 1.25 : 1) + (e.moving ? 4 : 0) + (tm ? 3 : 0) + (pel > 1 ? d.spr * .5 : 0)) * PI / 180;
+    const grace = Math.max(0, 2 - (e.shotsOnTgt || 0)) * 1.4;
+    e.shotsOnTgt = (e.shotsOnTgt || 0) + 1;
+    const sp = (ET[e.type].spr * (this.R.cfg.easy ? 1.25 : 1) + grace + (e.moving ? 3.5 : 0) + (tm ? 3 : 0) + (pel > 1 ? d.spr * .5 : 0)) * PI / 180;
     const tz = e.tgt ? (e.tgt.z || 0) : (e.z || 0);
     for (let i = 0; i < pel; i++) this.shoot(e.x, e.y, e.face + rnd(-sp, sp), d, e.w.at, 'e', e, e.z || 0, tz);
     const sup_ = !!(e.w.mods && e.w.mods.muzzle && e.w.mods.muzzle.k === 'sup');
     this.alertAt(e.x, e.y, sup_ ? 250 : 650, e);
   }
+  enemySay(e, kind) {
+    if (e.dead || (e.voT || 0) > 0) return;
+    const VO = {
+      pmc: { spot: ['접촉! 전방 적!', 'PMC 확인, 교전!'], cover: ['엄폐로 이동!', '각 바꾼다!'], reload: ['재장전! 엄호해!'], flank: ['측면 우회한다!'], nade: ['수류탄 투척!'], heal: ['부상! 치료 중!'], hurt: ['피격! 엄폐!'] },
+      raider: { spot: ['표적 포착!'], cover: ['엄폐 이동!'], reload: ['재장전 중!'], flank: ['포위 기동!'], nade: ['수류탄 투척!'], heal: ['응급 처치!'], hurt: ['피격!'] },
+      scav: { spot: ['PMC다! 쏴!', '여기 한 놈 있다!'], cover: ['일단 피해!'], reload: ['잠깐, 장전!'], hurt: ['아악, 맞았어!'] }
+    };
+    const pool = (VO[e.fac] || VO.scav)[kind];
+    if (!pool || !pool.length) return;
+    e.voT = kind === 'nade' ? 2.2 : rnd(3.8, 6.5);
+    this.ev.push(['vo', this.R.enemies.indexOf(e), pick(pool)]);
+  }
+  findCover(e, tx, ty, tz) {
+    const ez = e.z || 0, ex = e.x / T | 0, ey = e.y / T | 0;
+    let best = null, bs = -1e9;
+    for (let i = 0; i < 24; i++) {
+      const a = rnd(0, PI * 2), r = rnd(2.8, 8.8), cx = Math.round(ex + Math.cos(a) * r), cy = Math.round(ey + Math.sin(a) * r);
+      if (!this.walkableZ(cx, cy, ez)) continue;
+      const wx = (cx + .5) * T, wy = (cy + .5) * T, dt = hyp(wx - tx, wy - ty);
+      if (dt < 140 || dt > 640) continue;
+      if (!(this.solidB(wx + T, wy, ez) || this.solidB(wx - T, wy, ez) || this.solidB(wx, wy + T, ez) || this.solidB(wx, wy - T, ez))) continue;
+      if (this.losCross(wx, wy, ez, tx, ty, tz, 'opq')) continue;
+      let sc = 280 - hyp(wx - e.x, wy - e.y) * .55 - Math.abs(dt - 300) * .3;
+      for (const o of this.R.enemies) if (o !== e && !o.dead && o.team === e.team && hyp(o.x - wx, o.y - wy) < 85) sc -= 180;
+      if (sc > bs) { bs = sc; best = { x: wx, y: wy, z: ez }; }
+    }
+    return best;
+  }
+  findFlank(e, tx, ty) {
+    const ez = e.z || 0, baseA = Math.atan2(e.y - ty, e.x - tx);
+    const side = (this.R.enemies.indexOf(e) % 2 === 0 ? 1 : -1) * (Math.random() < .2 ? -1 : 1);
+    for (let i = 0; i < 12; i++) {
+      const a = baseA + side * rnd(1.05, 1.65) + rnd(-.25, .25), dist = rnd(220, 380);
+      const cx = Math.round((tx + Math.cos(a) * dist) / T), cy = Math.round((ty + Math.sin(a) * dist) / T);
+      if (!this.walkableZ(cx, cy, ez)) continue;
+      const wx = (cx + .5) * T, wy = (cy + .5) * T;
+      if (hyp(wx - e.x, wy - e.y) < 120) continue;
+      return { x: wx, y: wy, z: ez };
+    }
+    return null;
+  }
+  squadAlert(e, tgt) {
+    if (!e.team || !tgt) return;
+    const mates = this.R.enemies.filter(o => o !== e && !o.dead && o.team === e.team && hyp(o.x - e.x, o.y - e.y) < 950);
+    if (!mates.length) return;
+    let flankPicked = mates.some(o => o.state === 'flank');
+    for (const o of mates) {
+      o.lastSeen = { x: tgt.x, y: tgt.y, z: tgt.z || 0 }; o.alertT = 25;
+      if (o.state === 'patrol' || o.state === 'look' || o.state === 'inv') {
+        if ((o.fac === 'pmc' || o.fac === 'raider') && !flankPicked && hyp(o.x - tgt.x, o.y - tgt.y) < 620) {
+          const fp = this.findFlank(o, tgt.x, tgt.y);
+          if (fp) { o.state = 'flank'; o.goal = fp; o.path = null; flankPicked = true; this.enemySay(o, 'flank'); continue; }
+        }
+        o.state = 'inv'; o.goal = { x: tgt.x + rnd(-80, 80), y: tgt.y + rnd(-80, 80), z: tgt.z || 0 }; o.path = null;
+      }
+    }
+  }
+  enemyThrowNade(e, tx, ty) {
+    const k = Math.random() < .68 ? 'f1' : 'flashg', d = DB[k], ez = e.z || 0;
+    const dx = tx - e.x + rnd(-48, 48), dy = ty - e.y + rnd(-48, 48), dist = clamp(hyp(dx, dy), 140, 440), a = Math.atan2(dy, dx);
+    const spd = dist * 1.4;
+    const ng = { x: e.x + Math.cos(a) * 14, y: e.y + Math.sin(a) * 14, z: ez, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd, k, fuse: d.fuse, who: e };
+    this.R.nades.push(ng);
+    this.ev.push(['ng', 'e' + this.R.enemies.indexOf(e), Math.round(ng.x), Math.round(ng.y), +ng.vx.toFixed(1), +ng.vy.toFixed(1), k, ez]);
+    e.nades--; e.nadeCd = rnd(15, 22); this.R.sqNadeCd[e.team] = this.R.time + 14;
+  }
   updEnemy(e, dt) {
     if (e.dead) return;
     if (e.flash > 0) e.flash -= dt;
-    if (e.blind > 0) { e.blind = Math.max(0, e.blind - dt); e.sees = false; e.tgt = null; e.moving = false; e.face += dt * 2.4; return; }
-    const d = DB[e.w.k], t = ET[e.type];
+    if (e.voT > 0) e.voT -= dt;
+    if (e.nadeCd > 0) e.nadeCd -= dt;
+    if (e.supp > 0) e.supp = Math.max(0, e.supp - dt * .24);
+    if (e.blind > 0) { e.blind = Math.max(0, e.blind - dt); e.sees = false; e.tgt = null; e.moving = false; e.nadeWind = 0; e.face += dt * 2.4; return; }
+    const d = DB[e.w.k], t = ET[e.type], isTac = (e.fac === 'pmc' || e.fac === 'raider');
     e.cool -= dt; e.bp -= dt; if (e.alertT > 0) e.alertT -= dt; e.moving = false;
     if (e.rel > 0) { e.rel -= dt; if (e.rel <= 0) e.w.mag = magCap(e.w); }
+    if (e.nadeWind > 0) {
+      e.nadeWind -= dt;
+      if (e.nadeAim) e.face = turn(e.face, Math.atan2(e.nadeAim.y - e.y, e.nadeAim.x - e.x), t.turn * dt);
+      if (e.nadeWind <= 0 && e.nadeAim) { this.enemyThrowNade(e, e.nadeAim.x, e.nadeAim.y); e.nadeAim = null; }
+      return;
+    }
+    if (e.healT > 0) {
+      e.healT -= dt;
+      if (e.sees && e.tgt && hyp(e.tgt.x - e.x, e.tgt.y - e.y) < 220) { e.healT = 0; e.state = 'combat'; }
+      else if (e.healT <= 0) { e.meds = Math.max(0, (e.meds || 1) - 1); e.hp.thorax = Math.min(t.hp.thorax, e.hp.thorax + 36); e.hp.body = Math.min(t.hp.body, e.hp.body + 135); e.supp = 0; e.state = 'combat'; }
+      return;
+    }
     if (e.tgt && (e.tgt.dead || !this.hostile(e, e.tgt))) { e.tgt = null; e.sees = false; }
     e.sightT -= dt;
     if (e.sightT <= 0) {
       e.sightT = rnd(.13, .2);
       const was = e.tgt, nt = this.findTgt(e);
-      if (nt && nt !== was) e.react = rnd(t.react[0], t.react[1]) * (e.alertT > 0 ? .6 : 1) + (this.R.cfg.easy && nt.net ? .35 : 0);
+      if (nt && nt !== was) {
+        e.react = rnd(t.react[0], t.react[1]) * (e.alertT > 0 ? .65 : 1) + (this.R.cfg.easy && nt.net ? .32 : 0);
+        e.shotsOnTgt = 0;
+        if (!was && e.state !== 'combat' && e.state !== 'cover') { this.enemySay(e, 'spot'); this.squadAlert(e, nt); }
+      }
       e.tgt = nt; e.sees = !!nt;
     }
     const Tg = e.tgt;
     let dx = 0, dy = 0, dist = 1;
     if (Tg) { dx = Tg.x - e.x; dy = Tg.y - e.y; dist = hyp(dx, dy) || 1; }
-    if (e.sees && Tg) { e.state = 'combat'; e.lastSeen = { x: Tg.x, y: Tg.y, z: Tg.z || 0 }; e.lostT = 0; e.alertT = 25; }
-    if (e.state === 'combat') {
+    if (e.sees && Tg) { e.lastSeen = { x: Tg.x, y: Tg.y, z: Tg.z || 0 }; e.lostT = 0; e.alertT = 25; if (e.state !== 'cover') e.state = 'combat'; }
+    const ez = e.z || 0;
+    if (e.state === 'cover') {
+      const thr = e.lastSeen || { x: e.x, y: e.y, z: ez };
+      if (e.coverPt && hyp(e.coverPt.x - e.x, e.coverPt.y - e.y) > 24) {
+        if (!e.path) { if (this.reqPath(e, e.coverPt) === 0) e.coverPt = null; }
+        else if (this.follow(e, isTac ? 118 : 85, dt)) { e.path = null; e.coverPt = null; }
+      } else {
+        e.face = turn(e.face, Math.atan2(thr.y - e.y, thr.x - e.x), t.turn * dt);
+        if (isTac && e.rel <= 0 && e.meds > 0 && (e.hp.thorax < t.hp.thorax * .65 || e.hp.body < t.hp.body * .6) && !e.sees) { e.healT = 2.4; this.enemySay(e, 'heal'); return; }
+        e.coverT -= dt;
+        if (e.coverT <= 0 && e.rel <= 0) {
+          e.peekT = rnd(2.2, 3.8); e.supp *= .4;
+          if (isTac && !e.sees && e.lastSeen && Math.random() < .45) {
+            const fp = this.findFlank(e, e.lastSeen.x, e.lastSeen.y);
+            if (fp) { e.state = 'flank'; e.goal = fp; e.path = null; this.enemySay(e, 'flank'); return; }
+          }
+          e.state = 'combat';
+        }
+      }
+    } else if (e.state === 'flank') {
+      if (!e.path) { if (!e.goal || this.reqPath(e, e.goal) === 0) { e.state = 'inv'; e.goal = e.lastSeen; e.path = null; } }
+      else if (this.follow(e, 108, dt)) { e.path = null; e.state = 'inv'; e.goal = e.lastSeen; }
+    } else if (e.state === 'combat') {
       if (e.sees && Tg) {
         const ta = Math.atan2(dy, dx);
         e.face = turn(e.face, ta, t.turn * dt); e.react -= dt;
-        e.strafeT -= dt; if (e.strafeT <= 0) { e.sd = pick([-1, -1, 0, 1, 1]); e.strafeT = rnd(.5, 1.5); }
-        let vx = -dy / dist * e.sd, vy = dx / dist * e.sd;
-        const keep = d.cal === '7.62R' ? 650 : d.pel ? 220 : 420;
-        if (dist > keep) { vx += dx / dist; vy += dy / dist; } else if (dist < 150) { vx -= dx / dist; vy -= dy / dist; }
-        const vl = hyp(vx, vy);
-        if (vl > 0) { this.moveC(e, vx / vl * 70 * dt, vy / vl * 70 * dt); e.moving = true; }
-        if (e.react <= 0 && Math.abs(angD(e.face, ta)) < .12 && e.rel <= 0) {
-          if (e.w.mag <= 0) e.rel = d.rl * 1.2;
-          else if (e.cool <= 0 && e.bp <= 0) this.fireE(e);
+        if (e.w.mag <= 0 && e.rel <= 0) {
+          e.rel = d.rl * 1.2; this.enemySay(e, 'reload');
+          if (isTac) { const cv = this.findCover(e, Tg.x, Tg.y, Tg.z || 0); if (cv) { e.state = 'cover'; e.coverPt = cv; e.coverT = Math.max(1.0, e.rel); e.path = null; return; } }
         }
-      } else { e.lostT += dt; if (e.lostT > .7) { e.state = 'inv'; e.goal = e.lastSeen; e.path = null; } }
+        if (isTac) {
+          e.peekT -= dt;
+          if (e.peekT <= 0 && dist > 140) {
+            const cv = this.findCover(e, Tg.x, Tg.y, Tg.z || 0);
+            if (cv) { e.state = 'cover'; e.coverPt = cv; e.coverT = rnd(1.0, 1.9); e.path = null; if (Math.random() < .45) this.enemySay(e, 'cover'); return; }
+            e.peekT = rnd(2.0, 3.2);
+          }
+        }
+        e.strafeT -= dt; if (e.strafeT <= 0) { e.sd = pick([-1, -1, 0, 1, 1]); e.strafeT = rnd(.45, 1.35); }
+        let vx = -dy / dist * e.sd, vy = dx / dist * e.sd;
+        const keep = d.cal === '7.62R' ? 620 : d.pel ? 210 : 400;
+        if (dist > keep) { vx += dx / dist; vy += dy / dist; } else if (dist < 150) { vx -= dx / dist; vy -= dy / dist; }
+        if (isTac && e.team) { for (const o of this.R.enemies) { if (o === e || o.dead || o.team !== e.team) continue; const sx = e.x - o.x, sy = e.y - o.y, sd_ = hyp(sx, sy); if (sd_ > 1 && sd_ < 85) { vx += sx / sd_ * 1.4; vy += sy / sd_ * 1.4; } } }
+        const vl = hyp(vx, vy), spd = isTac ? (e.rel > 0 ? 95 : 76) : (e.rel > 0 ? 82 : 66);
+        if (vl > 0) { this.moveC(e, vx / vl * spd * dt, vy / vl * spd * dt); e.moving = true; }
+        if (e.react <= 0 && Math.abs(angD(e.face, ta)) < .12 && e.rel <= 0 && e.w.mag > 0 && e.cool <= 0 && e.bp <= 0) this.fireE(e);
+      } else {
+        e.lostT += dt;
+        if (e.lastSeen) e.face = turn(e.face, Math.atan2(e.lastSeen.y - e.y, e.lastSeen.x - e.x), t.turn * dt);
+        if (isTac && e.lastSeen && e.nades > 0 && e.nadeCd <= 0 && this.R.time > (this.R.sqNadeCd[e.team] || 0) && e.lostT > 1.3 && e.lostT < 4.8) {
+          const ld = hyp(e.lastSeen.x - e.x, e.lastSeen.y - e.y);
+          const safeM = this.R.enemies.every(o => o.dead || o.team !== e.team || hyp(o.x - e.lastSeen.x, o.y - e.lastSeen.y) > 190);
+          if (ld > 200 && ld < 520 && safeM && (e.lastSeen.z || 0) === ez) { e.nadeWind = .65; e.nadeAim = { x: e.lastSeen.x, y: e.lastSeen.y }; this.enemySay(e, 'nade'); return; }
+        }
+        if (e.lostT > (isTac ? 1.8 : .75)) {
+          if (isTac && e.lastSeen && Math.random() < .42) { const fp = this.findFlank(e, e.lastSeen.x, e.lastSeen.y); if (fp) { e.state = 'flank'; e.goal = fp; e.path = null; this.enemySay(e, 'flank'); return; } }
+          e.state = 'inv'; e.goal = e.lastSeen; e.path = null;
+        }
+      }
     } else if (e.state === 'inv') {
       if (!e.path) { if (this.reqPath(e, e.goal) === 0) { e.state = 'look'; e.wait = 2; } }
-      else if (this.follow(e, 95, dt)) { e.state = 'look'; e.wait = rnd(2, 4); e.path = null; }
+      else if (this.follow(e, isTac ? 100 : 90, dt)) { e.state = 'look'; e.wait = rnd(2, 3.8); e.path = null; }
     } else if (e.state === 'look') {
       e.wait -= dt; e.face += dt * 1.3; if (e.wait <= 0) e.state = 'patrol';
     } else {
@@ -1471,7 +1626,7 @@ class RaidRoom {
         }
         g = g || this.randWalkZ(e.x / T | 0, e.y / T | 0, roam, 0, e.z || 0);
         if (!g || this.reqPath(e, g) === 0) e.wait = 1;
-      } else if (this.follow(e, e.fac === 'pmc' ? 75 : 50, dt)) {
+      } else if (this.follow(e, e.fac === 'pmc' ? 78 : 50, dt)) {
         e.path = null; e.wait = e.fac === 'pmc' ? rnd(.5, 2) : rnd(1.5, 5);
       }
     }
@@ -1510,10 +1665,22 @@ class RaidRoom {
       this.ev.push(['k', this.R.enemies.indexOf(e), atk && atk.net ? atk.id : 0, part === 'head' ? 1 : 0]);
       return;
     }
-    e.alertT = 25;
+    e.alertT = 25; e.supp = Math.min(1, (e.supp || 0) + .38);
     if (atk && this.hostile(e, atk)) {
-      e.lastSeen = { x: atk.x + rnd(-60, 60), y: atk.y + rnd(-60, 60) };
-      if (!e.sees) { e.face = Math.atan2(atk.y - e.y, atk.x - e.x); e.state = 'inv'; e.goal = e.lastSeen; e.path = null; }
+      e.lastSeen = { x: atk.x + rnd(-50, 50), y: atk.y + rnd(-50, 50), z: atk.z || 0 };
+      this.squadAlert(e, atk);
+      if ((e.voT || 0) <= 0 && Math.random() < .6) this.enemySay(e, 'hurt');
+      if (e.fac === 'pmc' || e.fac === 'raider') {
+        if (!e.sees) {
+          e.face = Math.atan2(atk.y - e.y, atk.x - e.x);
+          const cv = this.findCover(e, atk.x, atk.y, atk.z || 0);
+          if (cv) { e.state = 'cover'; e.coverPt = cv; e.coverT = rnd(1.0, 1.8); e.path = null; }
+          else { e.state = 'inv'; e.goal = e.lastSeen; e.path = null; }
+        } else if (e.supp > .65 && e.state === 'combat') {
+          const cv = this.findCover(e, atk.x, atk.y, atk.z || 0);
+          if (cv) { e.state = 'cover'; e.coverPt = cv; e.coverT = rnd(1.1, 2.0); e.path = null; this.enemySay(e, 'cover'); }
+        }
+      } else if (!e.sees) { e.face = Math.atan2(atk.y - e.y, atk.x - e.x); e.state = 'inv'; e.goal = e.lastSeen; e.path = null; }
     }
   }
 
@@ -1650,6 +1817,15 @@ class RaidRoom {
     R.time += dt;
     R.pathBudget = 3;
     if (R.time >= R.limit) return this.endAll();
+    // 연결 끊긴 플레이어 45초 재접속 유예 만료 정리
+    for (let i = this.players.length - 1; i >= 0; i--) {
+      const p = this.players[i];
+      if (p.dcAt && !p.dead && now - p.dcAt > 45000) {
+        p.dead = true; p.out = true; this.ev.push(['px', p.id]);
+        this.players.splice(i, 1);
+        if (!this.players.some(q => !q.dead)) return this.endAll();
+      }
+    }
     const k = Math.min(1, dt * 14);
     for (const p of this.players) {
       p.x += (p.tx - p.x) * k;
@@ -1684,49 +1860,88 @@ class RaidRoom {
   }
 
   onPlayerMsg(p, m) {
-    if (!m || !m.t) return;
+    if (!m || typeof m.t !== 'string') return;
     if (m.t === 'start') {
       if (!this.live && p.id === this.leaderId) this.startRaid();
       return;
     }
     if (m.t === 'bye') return this.removePlayer(p, 'left');
     if (!this.live) return;
+    const R = this.R, maxX = R.W * T, maxY = R.H * T, now = Date.now();
     switch (m.t) {
       case 'u':
-        if (!p.dead) {
-          p.tx = +m.x || 0; p.ty = +m.y || 0; p.ta = +m.a || 0; p.z = clamp(Math.round(+m.z || 0), -1, 2);
-          { const nw = Date.now(); (p.hist = p.hist || []).push([nw, p.tx, p.ty]); while (p.hist.length > 1 && nw - p.hist[0][0] > 400) p.hist.shift(); }
-          p.moving = !!m.mv; p.w = { k: m.k || null };
-          if (m.d) Object.assign(p, { look: m.d.look || p.look, arm: m.d.arm, helm: m.d.helm, bag: m.d.bag });
+        if (!p.dead && Number.isFinite(+m.x) && Number.isFinite(+m.y)) {
+          const nx = clamp(+m.x, 0, maxX), ny = clamp(+m.y, 0, maxY), nz = clamp(Math.round(+m.z || 0), -1, 2);
+          // 텔레포트/스피드핵 방어 (층 전환 예외 허용)
+          if (nz === (p.z || 0) && hyp(nx - p.tx, ny - p.ty) > 420) break;
+          p.tx = nx; p.ty = ny; p.ta = Number.isFinite(+m.a) ? +m.a : p.ta; p.z = nz;
+          (p.hist = p.hist || []).push([now, p.tx, p.ty]);
+          while (p.hist.length > 1 && now - p.hist[0][0] > 400) p.hist.shift();
+          p.moving = !!m.mv; p.w = { k: (m.k && DB[m.k]) ? m.k : null };
+          if (m.d && typeof m.d === 'object') Object.assign(p, { look: m.d.look || p.look, arm: m.d.arm, helm: m.d.helm, bag: m.d.bag });
         }
         break;
       case 'sh':
-        if (!p.dead && DB[m.wk] && DB[m.am]) {
+        if (!p.dead && DB[m.wk] && DB[m.am] && DB[m.wk].c === 'wpn' && DB[m.am].c === 'ammo' && now - (p.lastSh || 0) >= 40) {
+          p.lastSh = now;
+          const sx = clamp(+m.x || p.tx, 0, maxX), sy = clamp(+m.y || p.ty, 0, maxY), sa = Number.isFinite(+m.a) ? +m.a : p.ta;
+          if (hyp(sx - p.tx, sy - p.ty) > 160) break;
           const z = clamp(Math.round(+m.z || 0), -1, 2);
           const tz = m.tz != null ? clamp(Math.round(+m.tz || 0), -1, 2) : z;
-          this.shoot(+m.x, +m.y, +m.a, DB[m.wk], m.am, 'n', p, z, tz);
-          this.alertAt(+m.x, +m.y, 650, p, z);
+          this.shoot(sx, sy, sa, DB[m.wk], m.am, 'n', p, z, tz);
+          this.alertAt(sx, sy, 650, p, z);
         }
         break;
       case 'ng':
-        if (!p.dead && DB[m.k] && DB[m.k].fuse != null) {
+        if (!p.dead && DB[m.k] && DB[m.k].fuse != null && now - (p.lastNg || 0) >= 450) {
+          p.lastNg = now;
           const gz = clamp(Math.round(+m.z || 0), -1, 2);
-          this.R.nades.push({ x: +m.x, y: +m.y, z: gz, vx: +m.vx, vy: +m.vy, k: m.k, fuse: DB[m.k].fuse, who: p });
-          this.ev.push(['ng', p.id, +m.x, +m.y, +m.vx, +m.vy, m.k, gz]);
+          const gx = clamp(+m.x || p.tx, 0, maxX), gy = clamp(+m.y || p.ty, 0, maxY);
+          const gvx = clamp(+m.vx || 0, -900, 900), gvy = clamp(+m.vy || 0, -900, 900);
+          this.R.nades.push({ x: gx, y: gy, z: gz, vx: gvx, vy: gvy, k: m.k, fuse: DB[m.k].fuse, who: p });
+          this.ev.push(['ng', p.id, gx, gy, gvx, gvy, m.k, gz]);
         }
         break;
       case 'pd':
         if (!p.dead) {
           p.dead = true; p.out = false;
-          this.ev.push(['pd', p.id, +m.x || 0, +m.y || 0, m.items || [], clamp(Math.round(+m.z || 0), -1, 2)]);
+          const items = Array.isArray(m.items) ? m.items.slice(0, 80) : [];
+          this.ev.push(['pd', p.id, clamp(+m.x || p.tx, 0, maxX), clamp(+m.y || p.ty, 0, maxY), items, clamp(Math.round(+m.z || 0), -1, 2)]);
           if (!this.players.some(q => !q.dead)) setTimeout(() => this.endAll(), 400);
         }
         break;
       case 'dr': {
-        const dr = this.R.doors && this.R.doors[m.i];
-        if (dr && !dr.locked) { dr.open = !!m.o; this.ev.push(['dr', m.i, dr.open ? 1 : 0]); }
+        const idx = m.i | 0, dr = this.R.doors && this.R.doors[idx];
+        if (dr && !dr.locked) { dr.open = !!m.o; this.ev.push(['dr', idx, dr.open ? 1 : 0]); }
         break;
       }
+      case 'du': {
+        const idx = m.i | 0, dr = this.R.doors && this.R.doors[idx];
+        if (dr && dr.locked) {
+          dr.locked = false; dr.open = true;
+          if (dr.tiles) for (const [tx, ty] of dr.tiles) this.R.map[ty * this.R.W + tx] = 2;
+          this.ev.push(['du', idx]);
+        }
+        break;
+      }
+      case 'bw':
+        if (typeof m.k === 'string' && m.k.length < 24) this.ev.push(['bw', m.k]);
+        break;
+      case 'cs':
+        if (!p.dead && Number.isInteger(m.ci) && m.ci >= 0 && m.ci < 400 && Array.isArray(m.items) && m.items.length <= 80) {
+          this.ev.push(['cs', p.id, m.ci, m.items]);
+        }
+        break;
+      case 'dp':
+        if (!p.dead && m.it && typeof m.it === 'object' && DB[m.it.k]) {
+          this.ev.push(['dp', p.id, Math.round(clamp(+m.x || p.tx, 0, maxX)), Math.round(clamp(+m.y || p.ty, 0, maxY)), clamp(Math.round(+m.z || 0), -1, 2), m.it]);
+        }
+        break;
+      case 'pg':
+        if (!p.dead && this.game === 'coop') {
+          this.ev.push(['pg', p.id, p.name, Math.round(clamp(+m.x || p.tx, 0, maxX)), Math.round(clamp(+m.y || p.ty, 0, maxY)), clamp(Math.round(+m.z || 0), -1, 2)]);
+        }
+        break;
       case 'px':
         if (!p.dead) {
           p.dead = true; p.out = true;
@@ -1777,36 +1992,59 @@ server.on('upgrade', (req, socket) => {
     'Sec-WebSocket-Accept: ' + accept + '\r\n\r\n'
   );
 
-  const client = { uid: nextClientId++, conn: null, room: null, player: null };
+  const sanitizeName = s => String(s || '용병').replace(/[\x00-\x1f\x7f<>]/g, '').trim().slice(0, 12) || '용병';
+  const client = { uid: nextClientId++, conn: null, room: null, player: null, rlTok: 90, rlAt: Date.now() };
+  const rateOk = (cost = 1) => {
+    const nw = Date.now(), dt = (nw - client.rlAt) / 1000;
+    client.rlAt = nw;
+    client.rlTok = Math.min(90, client.rlTok + dt * 60);
+    if (client.rlTok < cost) return false;
+    client.rlTok -= cost;
+    return true;
+  };
   client.conn = attachWS(socket, m => {
-    if (!m || !m.t) return;
+    if (!m || typeof m.t !== 'string') return;
+    if (!rateOk(m.t === 'sh' || m.t === 'cs' || m.t === 'dp' ? 2 : 1)) return;
     if (client.room && client.player) return client.room.onPlayerMsg(client.player, m);
+    if (m.t === 'rejoin') {
+      const code = String(m.code || '').trim().toUpperCase();
+      const rm = rooms.get(code);
+      if (!rm || !rm.rejoinPlayer(client, String(m.token || ''))) {
+        client.conn.send({ t: 'deny', why: 'expired' });
+        setTimeout(() => client.conn.close(), 200);
+      }
+      return;
+    }
+    const cleanName = sanitizeName(m.name);
+    const cleanMap = MAPCFG[m.map] ? m.map : 'gz';
+    const cleanGame = m.game === 'pvpve' ? 'pvpve' : 'coop';
     if (m.t === 'create') {
+      if (rooms.size >= 80) { client.conn.send({ t: 'deny', why: 'full' }); return; }
       const code = genCode();
-      const rm = new RaidRoom({ code, game: m.game, map: m.map, night: m.night, quick: false, leaderId: 'p' + client.uid });
+      const rm = new RaidRoom({ code, game: cleanGame, map: cleanMap, night: !!m.night, quick: false, leaderId: 'p' + client.uid });
       rooms.set(code, rm);
-      rm.addPlayer(client, m.name);
+      rm.addPlayer(client, cleanName);
       console.log(`[방 생성] ${code} (${rm.game}, ${rm.map})`);
     } else if (m.t === 'join') {
       const code = String(m.code || '').trim().toUpperCase();
       const rm = rooms.get(code);
-      if (!rm || !rm.addPlayer(client, m.name)) {
+      if (!rm || !rm.addPlayer(client, cleanName)) {
         client.conn.send({ t: 'deny', why: 'full' });
         setTimeout(() => client.conn.close(), 200);
       }
     } else if (m.t === 'quick') {
-      const game = m.game === 'pvpve' ? 'pvpve' : 'coop';
       let rm = null;
       for (const r of rooms.values()) {
-        if (r.quick && !r.locked && !r.live && r.game === game && r.players.length < r.max) { rm = r; break; }
+        if (r.quick && !r.locked && !r.live && r.game === cleanGame && r.players.length < r.max) { rm = r; break; }
       }
       if (!rm) {
+        if (rooms.size >= 80) { client.conn.send({ t: 'deny', why: 'full' }); return; }
         const code = genCode();
-        rm = new RaidRoom({ code, game, map: m.map, night: m.night, quick: true, leaderId: 'p' + client.uid });
+        rm = new RaidRoom({ code, game: cleanGame, map: cleanMap, night: !!m.night, quick: true, leaderId: 'p' + client.uid });
         rooms.set(code, rm);
         rm.startQuickTimer();
       }
-      rm.addPlayer(client, m.name);
+      rm.addPlayer(client, cleanName);
     }
   }, () => {
     if (client.room && client.player) client.room.removePlayer(client.player, 'dc');
