@@ -159,7 +159,7 @@ body.dragging,body.dragging *{cursor:grabbing!important}
 .help p{margin:6px 0}.help b{color:var(--ac);font-weight:400}
 </style>
 <div id="hideout">
- <div id="hhead"><div class="logo">봉쇄구역<small>은신처 · 출격 준비</small></div><div id="money" class="px"></div><span id="stats"></span><span class="sp"></span><div class="tabs" id="msel"></div><button id="volb">소리</button>
+ <div id="hhead"><div class="logo">봉쇄구역<small>은신처 · 출격 준비</small></div><div id="money" class="px"></div><span id="stats"></span><span class="sp"></span><div class="tabs" id="msel"></div><button id="volb">소리</button><button id="devb" style="opacity:.75">DEV</button>
   <button id="goMP">멀티플레이</button><button id="goScav">스캐브로 출격</button><button id="goPMC" class="pri">출격 ▶</button></div>
  <div class="main" id="hbody"></div>
  <div class="act" id="hact"></div>
@@ -290,7 +290,7 @@ body.touch .act .info{flex-basis:140px}
 </div>
 <div id="inv" class="hide"><div class="top"><b id="ititle">인벤토리</b><button id="icls">닫기 [Tab]</button></div><div class="main" id="ibody"></div><div class="act" id="iact"></div></div>
 <div id="res" class="hide"><div class="box px"><h2 id="rt"></h2><div id="rb"></div><p style="margin-top:18px"><button class="pri" id="rok">은신처로</button></p></div></div>
-<div id="pause" class="hide" style="position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;background:rgba(6,7,5,.7)"><div class="px" style="padding:16px 22px 20px;text-align:center;min-width:250px"><b style="color:var(--ac);font-size:24px">일시정지</b><p class="hint" style="margin:6px 0 8px">시간과 적이 멈춰 있습니다</p><p id="pstat" style="margin:0 0 12px;color:#cfc8ad;font-size:12px"></p><div style="display:flex;flex-direction:column;gap:8px"><button class="pri" id="presume">계속하기</button><button id="volp">소리</button><button class="red" id="pquit">작전 포기</button></div></div></div>
+<div id="pause" class="hide" style="position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;background:rgba(6,7,5,.7)"><div class="px" style="padding:16px 22px 20px;text-align:center;min-width:250px"><b style="color:var(--ac);font-size:24px">일시정지</b><p class="hint" style="margin:6px 0 8px">시간과 적이 멈춰 있습니다</p><p id="pstat" style="margin:0 0 12px;color:#cfc8ad;font-size:12px"></p><div style="display:flex;flex-direction:column;gap:8px"><button class="pri" id="presume">계속하기</button><button id="volp">소리</button><button id="devp">DEV 모드</button><button class="red" id="pquit">작전 포기</button></div></div></div>
 <div id="modal" class="hide" style="position:fixed;inset:0;z-index:55;background:rgba(6,7,5,.75);display:flex;align-items:center;justify-content:center"><div class="px" id="mbox" style="padding:18px 20px 20px;max-width:440px;width:92%"></div></div>
 <div id="deploy" class="hide"><div class="dwrap"><div class="dmap" id="dmap"><canvas id="dmapCv" width="760" height="720"></canvas><svg class="droutes" id="droutes" viewBox="0 0 100 100" preserveAspectRatio="none"></svg><div id="dpins"></div></div><div class="dside" id="dside"></div></div></div>
 <div id="brief" class="px hide"></div>
@@ -4800,6 +4800,92 @@ function renderDeploy(){
   ft.append(dis);side.append(ft);
  }
 }
+const DEV={on:false,god:false,infAmmo:false,hud:false};
+try{if(sessionStorage.getItem('bs_dev')==='1')DEV.on=true}catch(e){}
+function updDevBtn(){const b=$('#devb');if(b){b.textContent=DEV.on?'DEV ✓':'DEV';b.classList.toggle('on',DEV.on);b.style.opacity=DEV.on?'1':'.7'}}
+function openDev(){
+ if(!DEV.on){
+  modal('개발자 모드 인증',`<p class="hint" style="margin:0 0 8px">접근 암호를 입력하세요.</p><input id="devPw" type="password" inputmode="numeric" maxlength="12" placeholder="암호 입력" style="width:100%;padding:8px 10px;background:#0a0c08;color:#f0ecd8;border:2px solid #3c4230;font:700 16px Galmuri11,monospace;letter-spacing:4px">`,[['취소','',null],['잠금 해제','pri',()=>{
+   const v=($('#devPw')&&$('#devPw').value||'').trim();
+   if(v==='0508'){DEV.on=true;try{sessionStorage.setItem('bs_dev','1')}catch(e){}updDevBtn();SND.unlock();toast('개발자 모드 활성화됨');setTimeout(openDev,30)}
+   else{SND.err();toast('암호가 올바르지 않습니다')}
+  }]]);
+  setTimeout(()=>{const ip=$('#devPw');if(ip){ip.focus();ip.onkeydown=e=>{if(e.key==='Enter'){const ok=$('#mbox button.pri');if(ok)ok.click()}}}},30);
+  return;
+ }
+ const inRaid=state==='raid'&&!!R;
+ const body=`<div style="display:flex;flex-direction:column;gap:8px;max-height:66vh;overflow-y:auto">
+  <div style="font-size:12px;color:var(--ac)">은신처 · 경제 · 진행</div>
+  <div style="display:flex;flex-wrap:wrap;gap:5px">
+   <button id="dvM1">+₽1,000,000</button>
+   <button id="dvM2">+₽10,000,000</button>
+   <button id="dvLL">상인 전부 LL3</button>
+   <button id="dvFac">시설 전부 최대</button>
+   <button id="dvScav">스캐브 쿨 초기화</button>
+   <button id="dvQ">진행 퀘스트 완료</button>
+   <button id="dvKit" class="pri">6등급 풀세팅 지급</button>
+  </div>
+  ${inRaid?`<div style="font-size:12px;color:#a8e070;margin-top:4px">레이드 실시간 치트 · 디버그</div>
+  <div style="display:flex;flex-wrap:wrap;gap:5px">
+   <button id="dvGod" class="${DEV.god?'on':''}">무적(GOD): ${DEV.god?'ON':'OFF'}</button>
+   <button id="dvInf" class="${DEV.infAmmo?'on':''}">무한 탄약·스태미나: ${DEV.infAmmo?'ON':'OFF'}</button>
+   <button id="dvHud" class="${DEV.hud?'on':''}">디버그 HUD: ${DEV.hud?'ON':'OFF'}</button>
+   <button id="dvHeal">전체 회복</button>
+   <button id="dvAir">즉시 공중 보급</button>
+   <button id="dvKill">적 전부 사살</button>
+   <button id="dvExt" class="pri">즉시 탈출 성공</button>
+  </div>
+  <div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center">
+   <span class="hint">층 이동:</span>
+   <button class="dvZ" data-z="-1">B1</button><button class="dvZ" data-z="0">1F</button><button class="dvZ" data-z="1">2F</button><button class="dvZ" data-z="2">3F</button>
+  </div>`:''}
+  <div style="font-size:12px;color:var(--ac);margin-top:4px">아이템 즉시 생성 (창고 지급)</div>
+  <input id="dvFind" type="text" placeholder="아이템 이름 또는 키 검색 (예: hk416, slick, ledx, propital)" style="width:100%;padding:6px 8px;background:#0a0c08;color:#f0ecd8;border:1px solid #3c4230;font:13px Galmuri11,monospace">
+  <div id="dvList" style="display:flex;flex-wrap:wrap;gap:4px;max-height:140px;overflow-y:auto"></div>
+ </div>`;
+ modal('⚙ 개발자 모드 (DEV)',body,[['잠금(끄기)','red',()=>{DEV.on=false;DEV.god=false;DEV.infAmmo=false;DEV.hud=false;try{sessionStorage.removeItem('bs_dev')}catch(e){}updDevBtn();toast('개발자 모드 해제')}],['닫기','pri',null]]);
+ $('#mbox').style.maxWidth='540px';
+ const on=(id,fn)=>{const el_=$('#'+id);if(el_)el_.onclick=fn};
+ on('dvM1',()=>{S.money+=1e6;save();refresh();toast('+₽1,000,000')});
+ on('dvM2',()=>{S.money+=1e7;save();refresh();toast('+₽10,000,000')});
+ on('dvLL',()=>{S.rep=S.rep||{};S.spent=S.spent||{};for(const k of Object.keys(TRADERS)){S.rep[k]=5;S.spent[k]=5e6}save();refresh();toast('모든 상인 신뢰도 LL3 달성')});
+ on('dvFac',()=>{S.fac={stash:4,bench:3,med:3,gen:2,range:1};S.stash.h=70;save();refresh();toast('은신처 모든 시설 최대치 완료')});
+ on('dvScav',()=>{S.scavAt=0;save();refresh();toast('스캐브 쿨타임 초기화')});
+ on('dvQ',()=>{let n=0;for(const q of QS){if(S.q[q.id]&&!qDone(q.id)){S.q[q.id]=q.obs.map(o=>o.n||1);n++}}save();refresh();toast(n?`진행 중 퀘스트 ${n}개 목표 달성 완료`:'진행 중인 퀘스트가 없습니다')});
+ on('dvKit',()=>{
+  const w=mk('hk416');w.at='a556ap';w.mag=magCap(w);
+  for(const[sl,k]of[['sight','s2'],['muzzle','sup'],['grip','grip'],['tac','laser']]){const m=mk(k);if(compat(w,m))w.mods[sl]=m}
+  const ar=armP('slick'),hm=mk('altyn'),bg=mk('bag3'),rg=mk('rig3');
+  for(const it of [w,ar,hm,bg,rg,mk('a556ap',60),mk('a556ap',60),mk('propital'),mk('etg'),mk('sj6'),mk('zagustin'),mk('grizzly'),mk('surv12'),mk('f1'),mk('f1'),mk('flare_g')])addItem(S.stash,it);
+  save();refresh();SND.win();toast('6등급 풀세팅 창고 지급 완료');
+ });
+ if(inRaid){
+  on('dvGod',()=>{DEV.god=!DEV.god;toast('무적 모드: '+(DEV.god?'ON':'OFF'));openDev()});
+  on('dvInf',()=>{DEV.infAmmo=!DEV.infAmmo;toast('무한 탄약·스태미나: '+(DEV.infAmmo?'ON':'OFF'));openDev()});
+  on('dvHud',()=>{DEV.hud=!DEV.hud;toast('디버그 HUD: '+(DEV.hud?'ON':'OFF'));openDev()});
+  on('dvHeal',()=>{P.hp={...MAXHP};P.bleed={};P.stam=100;P.pain=180;addLog('[DEV] 전체 체력·출혈 복구');toast('체력·출혈 즉시 복구')});
+  on('dvAir',()=>{if(R.airdrop){R.airdrop.dropAt=R.time+1;R.airdrop.warned=true;R.airdrop.dropped=false;toast('1초 후 공중 보급 투하!')}else toast('현재 맵에 보급 예약 없음')});
+  on('dvKill',()=>{let c=0;for(const e of R.enemies)if(!e.dead&&!e.isDummy){killE(e,false,true,P,false);c++}toast(`적 ${c}명 즉시 사살`)});
+  on('dvExt',()=>{$('#modal').classList.add('hide');paused=false;$('#pause').classList.add('hide');endRaid('ext')});
+  document.querySelectorAll('.dvZ').forEach(b=>{b.onclick=()=>{const z=+b.dataset.z;if(!R.layers||!R.layers[z])return toast(`${Z_NAME(z)} 레이어 없음`);P.z=z;P.visualZ=z;addLog(`[DEV] ${Z_NAME(z)} 이동`);toast(`${Z_NAME(z)}로 이동`)}});
+ }
+ const renderList=q=>{
+  const box=$('#dvList');if(!box)return;box.innerHTML='';
+  const ql=(q||'').trim().toLowerCase();
+  const ks=Object.keys(DB).filter(k=>!ql||k.toLowerCase().includes(ql)||(DB[k].n&&DB[k].n.toLowerCase().includes(ql))||(DB[k].s&&DB[k].s.toLowerCase().includes(ql))).slice(0,36);
+  for(const k of ks){
+   const d=DB[k],bt=el('button','',d.s||d.n);bt.style.cssText='min-height:26px;padding:1px 7px 3px;font-size:12px';bt.title=`${d.n} (${k})`;
+   bt.onclick=()=>{const it=mk(k,d.st||1);if(addItem(S.stash,it)){SND.buy();save();refresh();toast(`${d.n}${d.st>1?' ×'+d.st:''} 창고 지급`)}else toast('창고 공간이 부족합니다')};
+   box.append(bt);
+  }
+ };
+ renderList('');
+ const inp=$('#dvFind');if(inp)inp.oninput=()=>renderList(inp.value);
+}
+$('#devb').onclick=openDev;
+$('#devp').onclick=()=>{openDev()};
+setTimeout(updDevBtn,0);
+addEventListener('keydown',e=>{if(e.key==='F9'){e.preventDefault();openDev()}});
 $('#deploy').addEventListener('pointerdown',e=>{if(e.target===$('#deploy'))closeDeploy()});
 $('#goPMC').onclick=()=>openDeploy(false);
 $('#goScav').onclick=()=>openDeploy(true);
@@ -4822,7 +4908,7 @@ function swapMag(w){const ms=magStacks(w);if(!ms.length)return false;const{g,e}=
  w.mg=m.k;LDcopy(m,w);if(invOpen)renderInv();return true}
 function startReload(){const w=curW();if(!w||P.rel>0||P.heal)return;const d=DB[w.k];if(R&&R.isRange){if(w.mag>=magCap(w))return;P.rel=P.relT=wst(w).rl*.7;P.rq=relSeq(w);return}if(isMagW(w)){if(!magStacks(w).length)return toast(w.mg?'장전된 예비 탄창이 없습니다 — 가방에서 탄창에 탄을 채우세요':'탄창이 없습니다');P.rel=P.relT=wst(w).rl*(w.mg?1:.8);P.rq=relSeq(w);return}if(w.mag>=magCap(w))return;if(!ammoStacks(d.cal).length)return toast('맞는 탄약이 없습니다');P.rel=P.relT=wst(w).rl;P.rq=relSeq(w)}
 function shoot(x,y,a,d,am,own,src,z,tz){const sp=d.vel;const bb={x:x+Math.cos(a)*16,y:y+Math.sin(a)*16,px:x,py:y,z:z||0,tz:tz!=null?tz:(z||0),vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,am,own,src,dist:0,maxd:(d.pel&&!DB[am].slug)?650:1800};R.bullets.push(bb);if(NET.live)NET.onShoot(bb,x,y,a,d,own,src)}
-function fireP(){buzz(DB[curW().k].pel?25:8);const w=curW(),d=DB[w.k];LD(w);const rk=w.at,am=DB[rk];LDpop(w,1);P.cool=60/d.rpm;
+function fireP(){buzz(DB[curW().k].pel?25:8);const w=curW(),d=DB[w.k];LD(w);const rk=w.at,am=DB[rk];if(!DEV.infAmmo)LDpop(w,1);P.cool=60/d.rpm;
  const broken=(P.hp.larm<=0||P.hp.rarm<=0)&&P.pain<=0;
  const o=wst(w);let spr=(am.slug?1.2:d.spr)*(P.ads?o.ads:o.hip)*(P.moving?o.move:1)*(broken?2.2:1)*(touchMode?1.3:1)+P.recoil;spr*=PI/180;
  // 양방향 층간 조준 타겟 층(tz) 자동 결정
@@ -4875,7 +4961,7 @@ function hitPlayer(am,b){const part=wsel(PHIT)[0];P.hitAt=P.hitAt||{};P.hitAt[pa
  if(part==='head')dmg=armorHit(S.eq.helmet,am,dmg);else if(part==='thorax'||part==='stomach')dmg=torsoHit(S.eq.armor,am,dmg,fromFront(b,P.a));
  const by=b.pn||(b.src?ET[b.src.type].n:'적'),wName=b.wn||(b.src?DB[b.src.w.k].n:''),amName=am&&(am.s||am.n)||'';if(P.buffs&&P.buffs.dmgRed&&P.buffs.dmgRed.t>0)dmg*=P.buffs.dmgRed.m;const dot=(b.vx||b.vy)?(b.vx*Math.cos(P.a)+b.vy*Math.sin(P.a))/Math.max(1,hyp(b.vx,b.vy)):-1;const hDir=dot<-.45?'정면':dot>.45?'후면':'측면';R.lastHit={by,w:wName,ammo:amName,part,pen:lastPen,dmg:Math.round(dmg),dir:hDir};R.hitLog=R.hitLog||[];R.hitLog.push({t:R.time||0,by,w:wName,ammo:amName,part,pen:lastPen,dmg:Math.round(dmg),dir:hDir});if(R.hitLog.length>24)R.hitLog.shift();R.partDmg=R.partDmg||{};R.partDmg[part]=(R.partDmg[part]||0)+dmg;dmgPart(part,dmg,by);if(lastPen&&Math.random()<.15&&!P.bleed[part]&&!(P.buffs&&P.buffs.noBleed>0)){P.bleed[part]=1;addLog(`${PN[part]} 출혈!`)}
  R.hurtT=.35;R.shake=4;buzz(45);SND.hurt();addBlood(P.x,P.y,4,P.z||0);R.pings.push({a:Math.atan2(-b.vy,-b.vx),t:1.2,hit:1})}
-function dmgPart(part,dmg,src){const hp=P.hp;const spread=d=>{const al=Object.keys(hp).filter(k=>hp[k]>0);if(!al.length)return;const each=d/al.length;for(const k of al)hp[k]=Math.max(0,hp[k]-each)};
+function dmgPart(part,dmg,src){if(DEV.god)return;const hp=P.hp;const spread=d=>{const al=Object.keys(hp).filter(k=>hp[k]>0);if(!al.length)return;const each=d/al.length;for(const k of al)hp[k]=Math.max(0,hp[k]-each)};
  if(hp[part]>0){const over=dmg-hp[part];hp[part]=Math.max(0,hp[part]-dmg);if(over>0&&part!=='head'&&part!=='thorax')spread(over*.7)}
  else if(part!=='head'&&part!=='thorax')spread(dmg*.7);
  if((hp.head<=0||hp.thorax<=0)&&!R.dead)R.dead=src||'출혈'}
@@ -5413,7 +5499,8 @@ function updPlayer(dt){let mx=0,my=0;if(keys.w||keys.arrowup)my--;if(keys.s||key
  const sneakNow=(!!P.sneak||!!keys.control||(touchMode&&L.m>.06&&L.m<.45))&&!keys.shift;
  let sp=sneakNow?85:150;const sprint=(keys.shift||L.m>.92)&&P.stam>1&&P.moving&&!P.ads&&!legs&&!P.heal;
  const srB=(P.buffs&&P.buffs.stamReg&&P.buffs.stamReg.t>0)?P.buffs.stamReg.m:1;
- if(sprint){P.sneak=false;sp=235;P.stam=Math.max(0,P.stam-(srB>1?16:24)*dt);R.dustT=(R.dustT||0)-dt;if(R.dustT<=0){R.dustT=.09;R.fx.push({k:'dust',x:P.x+rnd(-6,6),y:P.y+rnd(-6,6),vx:rnd(-10,10),vy:rnd(-10,10),t:.45})}}else P.stam=Math.min(100,P.stam+14*srB*dt);
+ if(sprint){P.sneak=false;sp=235;if(!DEV.infAmmo)P.stam=Math.max(0,P.stam-(srB>1?16:24)*dt);R.dustT=(R.dustT||0)-dt;if(R.dustT<=0){R.dustT=.09;R.fx.push({k:'dust',x:P.x+rnd(-6,6),y:P.y+rnd(-6,6),vx:rnd(-10,10),vy:rnd(-10,10),t:.45})}}else P.stam=Math.min(100,P.stam+14*srB*dt);
+ if(DEV.infAmmo)P.stam=100;
  if(P.buffs&&P.buffs.spd&&P.buffs.spd.t>0)sp*=P.buffs.spd.m;
  if(ml>.05){P.stepT=(P.stepT||0)-dt*(sprint?1.5:sneakNow?.55:P.ads?.6:1);if(P.stepT<=0){P.stepT=.4;SND.step(P.x,P.y,tileZ(P.x,P.y,P.z||0),1,P.z||0);if(!sneakNow)alertAt(P.x,P.y,sprint?320:145,P,P.z||0)}}
  if(legs)sp*=.55;if(P.ads)sp*=.6;if(P.heal)sp*=.5;const ac=1-Math.exp(-dt*(ml>.05?13:16));P.vx=(P.vx||0)+(mx*sp-(P.vx||0))*ac;P.vy=(P.vy||0)+(my*sp-(P.vy||0))*ac;moveC(P,P.vx*dt,P.vy*dt);
@@ -6043,6 +6130,12 @@ function render(){
   }}
  for(const f of R.ft){const k_=1-f.t/.8,yy=UY(f.y)-k_*28*DPR;ux.globalAlpha=Math.min(1,f.t*3);ux.font=`700 ${f.s==='헤드샷'?fs:Math.round(fs*.9)}px Galmuri11,monospace`;txt(f.s,UX(f.x)+(f.s==='헤드샷'?0:8*DPR),yy,f.c);ux.globalAlpha=1}ux.font=`${fs}px Galmuri11,monospace`;
  if(R.isRange){for(const e of R.enemies){if(e.dead)continue;const dx_=UX(e.x),dy_=UY(e.y)-22*U;const aDur=e.arm?(e.arm.pl&&e.arm.pl.front?Math.ceil(e.arm.pl.front.dur):Math.ceil(e.arm.dur)):0;txt(`${e.dummyName} (방탄 ${aDur})`,dx_,dy_,'#e2bb55')}}
+ if(DEV.on&&DEV.hud&&P){
+  ux.textAlign='left';
+  const aliveE=R.enemies.filter(e=>!e.dead).length,chN=R.bgChunks?R.bgChunks.size:0;
+  txt(`[DEV] ${Z_NAME(P.z||0)} (${(P.x/T).toFixed(1)}, ${(P.y/T).toFixed(1)}) · 적 ${aliveE}/${R.enemies.length} · 청크 ${chN}${DEV.god?' · GOD':''}${DEV.infAmmo?' · INF':''}`,10*DPR,uh-14*DPR,'#a8ff88');
+  ux.textAlign='center';
+ }
  if(R.killT>0){ux.fillStyle=`rgba(255,80,60,${R.killT*.25})`;ux.fillRect(0,0,uw,uh)}
  if(R.hurtT>0){ux.fillStyle=`rgba(160,20,10,${R.hurtT*.7})`;ux.fillRect(0,0,uw,uh)}
  if(R.flashT>0){ux.fillStyle=`rgba(255,252,235,${clamp(R.flashT/1.8,0,.92)})`;ux.fillRect(0,0,uw,uh)}
