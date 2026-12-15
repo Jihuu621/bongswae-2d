@@ -295,7 +295,7 @@ function genMap(){const W=84,H=84,m=new Uint8Array(W*H);R.W=W;R.H=H;R.map=m;cons
  for(let i=0;i<18;i++){const r=pick(R.rooms);const x=r.x+ri(0,r.w-1),y=r.y+ri(0,r.h-1);if(m[id(x,y)]===2&&!used.has(x+','+y)){used.add(x+','+y);const g=G(8,8,'cont');fill(g,Math.random()<.5?LT.crate:LT.duffle,1);R.conts.push({x:(x+rnd(.2,.8))*T,y:(y+rnd(.2,.8))*T,type:'pile',name:'바닥',grid:g,searched:true,t:0})}}
  placeDoors(m,W,H,used);
  R.var=new Uint8Array(W*H);for(let i=0;i<W*H;i++)R.var[i]=Math.random()*256|0}
-const MAPCFG={gz:{n:'그라운드 제로',d:'도심 · 다층(B1~3F) · 25분 · 탈출 6곳',scav:15,raider:0,pmc:[2,2,2],limit:25*60,easy:1},factory:{n:'공장',d:'초근접 CQB · 다층(B1~3F) · 20분 · 탈출 6곳',scav:9,raider:1,pmc:[2,2],limit:20*60,easy:0,factory:1},ruin:{n:'폐허 도시',d:'무작위 지형 · 레이더 출몰 · 18분',scav:14,raider:1,pmc:[2,2,2],limit:18*60,easy:0}};
+const MAPCFG={gz:{n:'그라운드 제로',d:'도심 · 다층(B1~3F) · 25분 · 탈출 6곳',scav:15,raider:0,pmc:[2,2,2],limit:25*60,easy:1},factory:{n:'공장',d:'초근접 CQB · 다층(B1~3F) · 20분 · 탈출 3곳',scav:9,raider:1,pmc:[2,2],limit:20*60,easy:0,factory:1},ruin:{n:'폐허 도시',d:'무작위 지형 · 레이더 출몰 · 18분',scav:14,raider:1,pmc:[2,2,2],limit:18*60,easy:0}};
 function genFactory(){
  // 참고: 참고자료/Factory_Map.webp (2024 리워크 공장 · B1 / 1F / 2F / 3F 4층 블루프린트)
  const W=68,H=64,m=new Uint8Array(W*H).fill(6);R.W=W;R.H=H;R.map=m;R.rooms=[];
@@ -307,12 +307,18 @@ function genFactory(){
  R.geo={outer:null,factory:1,roads:[],plazas:[],parks:[],blds:[],cars:[],b1Props:[]};
  const F=(x,y,w,h,v,arr)=>{const a=arr||m;for(let yy=y;yy<y+h;yy++)for(let xx=x;xx<x+w;xx++)if(inb(xx,yy))a[id(xx,yy)]=v};
  const room=(x,y,w,h,arr,bm,bid)=>{const a=arr||m;F(x,y,w,h,1,a);F(x+1,y+1,w-2,h-2,2,a);if(bm)F(x,y,w,h,bid||1,bm)};
- const addLink=(fz,tz,tx,ty,bx,by,kind,label)=>{R.links.push({fromZ:fz,toZ:tz,tx,ty,bx,by,x:tx,y:ty,kind:kind||'stair',label:label||''});R.stairM[id(tx,ty)]=1;R.stairM[id(bx,by)]=1};
+ const addLink=(fz,tz,tx,ty,bx,by,kind,label)=>{
+  const fM=R.layers[fz],tM=R.layers[tz];
+  if(fM)F(tx-1,ty-1,3,3,2,fM);
+  if(tM)F(bx-1,by-1,3,3,2,tM);
+  R.links.push({fromZ:fz,toZ:tz,tx,ty,bx,by,x:tx,y:ty,kind:kind||'stair',label:label||''});
+  R.stairM[id(tx,ty)]=1;R.stairM[id(bx,by)]=1;
+ };
  const addSwingDoor=(z,tx,ty,dw,dh,horiz,name,steel,key,sName)=>{
   const zz=z||0,M_=R.layers[zz];if(!M_)return;F(tx,ty,dw,dh,2,M_);
   R.doors.push({id:'d'+R.doors.length,name:name||'공장 문',s:sName||'문',key:key||null,locked:!!key,open:false,anim:0,z:zz,x:(tx+dw/2)*T,y:(ty+dh/2)*T,w:dw*T,h:dh*T,horiz:!!horiz,steel:!!steel});
  };
- // ===== 1F (Factory_Map.webp 1F 실루엣 1:1 재현) =====
+ // ===== 1F =====
  room(16,8,35,40,m,BM0,1);
  room(2,11,16,8,m,BM0,1);F(16,13,2,4,2,m);
  F(9,11,1,8,1,m);addSwingDoor(0,9,14,1,2,false,'게이트 3 내문',true);
@@ -333,7 +339,7 @@ function genFactory(){
  room(27,46,8,11,m,BM0,1);F(29,46,3,2,2,m);addSwingDoor(0,29,47,2,1,true,'게이트 5 문',true);
  room(49,22,10,23,m,BM0,1);F(49,26,2,3,2,m);F(49,36,2,3,2,m);
  room(47,43,16,9,m,BM0,1);F(47,45,3,3,2,m);F(53,43,2,2,2,m);
- addSwingDoor(0,55,43,1,9,false,'의무 텐트 게이트 문',true);
+ addSwingDoor(0,53,43,2,1,true,'의무 텐트 문',true);
  F(17,22,32,1,1,m);F(22,22,4,1,2,m);F(35,22,5,1,2,m);F(45,22,3,1,2,m);
  F(30,23,1,24,1,m);F(30,27,1,4,2,m);F(30,38,1,4,2,m);
  // ===== 2F =====
@@ -343,8 +349,8 @@ function genFactory(){
  addSwingDoor(1,12,39,1,2,false,'사무실 2F 남문',false);
  addSwingDoor(1,8,35,2,1,true,'사무실 2F 복도문',false);
  for(let yy=28;yy<=42;yy+=4)M2[id(18,yy)]=9;
- addLink(0,1,15,36,15,37,'stair','사무실 서쪽 계단 1F↔2F');
- addLink(0,1,15,51,15,43,'stair','사무실 남쪽 계단 1F↔2F');
+ addLink(0,1,15,38,15,39,'stair','사무실 서쪽 계단 1F↔2F');
+ addLink(0,1,15,49,15,42,'stair','사무실 남쪽 계단 1F↔2F');
  room(35,21,15,9,M2,BM1,1);F(42,22,1,7,1,M2);
  addSwingDoor(1,42,24,1,2,false,'컨트롤룸 문',true);
  for(let xx=37;xx<=47;xx+=3){M2[id(xx,21)]=9;M2[id(xx,29)]=9}
@@ -360,52 +366,59 @@ function genFactory(){
  addSwingDoor(2,14,34,2,1,true,'3F 복도 북문',false);
  addSwingDoor(2,14,42,2,1,true,'3F 복도 남문',false);
  for(let yy=28;yy<=47;yy+=4)M3[id(18,yy)]=9;
- addLink(1,2,15,36,15,37,'stair','사무실 계단 2F↔3F');
+ addLink(1,2,15,29,15,30,'stair','사무실 계단 2F↔3F');
  F(18,12,32,4,2,M3);F(18,22,32,4,2,M3);F(18,36,32,3,2,M3);
  F(20,12,4,30,2,M3);F(31,12,4,30,2,M3);F(43,12,4,30,2,M3);
  addSwingDoor(2,18,28,1,2,false,'3F 캣워크 출입문',true);
  addLink(1,2,37,24,38,24,'stair','컨트롤룸→캣워크 3F');
- // ===== B1 지하 =====
- room(33,5,10,16,MB);room(22,10,14,8,MB);F(32,12,3,4,2,MB);
+ // ===== B1 지하 (전 구역 완전 개통 · 막힘 없음) =====
+ room(33,5,10,16,MB);room(22,10,14,10,MB);
  room(16,18,30,29,MB);
- F(25,22,8,14,1,MB);F(26,23,6,12,2,MB);F(25,27,1,3,2,MB);F(32,27,1,3,2,MB);
- F(36,20,1,20,1,MB);F(36,24,1,3,2,MB);F(36,35,1,3,2,MB);
- room(4,32,14,22,MB);F(16,35,3,3,2,MB);F(16,44,3,3,2,MB);
+ // 북동 Cellars ↔ 북서 지하 ↔ 중앙 지하 넓은 통로 개통
+ F(32,12,4,4,2,MB);F(35,17,5,4,2,MB);F(24,17,6,3,2,MB);
+ // 중앙 지하 내부 방 & 통로
+ F(25,22,8,14,1,MB);F(26,23,6,12,2,MB);F(25,27,1,3,2,MB);F(32,27,1,3,2,MB);F(28,22,2,1,2,MB);F(28,35,2,1,2,MB);
+ F(36,20,1,20,1,MB);F(36,24,1,4,2,MB);F(36,34,1,4,2,MB);
+ // 남서 Camera Bunker Door ↔ 중앙 지하 연결
+ room(4,32,14,22,MB);F(15,35,4,3,2,MB);F(15,43,4,3,2,MB);
  F(10,36,1,14,1,MB);addSwingDoor(-1,10,42,1,2,false,'카메라 벙커 문',true);
- addLink(0,-1,20,15,20,16,'stair','북서 지하 계단');
+ // 지하 연결 계단 5곳 (양쪽 층 모두 넓은 바닥 보장, 벽/프롭 충돌 없음)
+ addLink(0,-1,25,14,25,15,'stair','북서 지하 계단');
  addLink(0,-1,38,14,38,15,'stair','Cellars 지하 계단');
  addLink(0,-1,20,38,20,39,'stair','서쪽 지하 계단');
  addLink(0,-1,42,39,42,40,'stair','동쪽 지하 계단');
- addLink(0,-1,10,48,10,47,'stair','사무실 지하 계단');
- // ===== 원작 고증 산업 프롭 =====
+ addLink(0,-1,8,48,8,47,'stair','사무실 지하 계단');
+ // ===== 원작 고증 산업 프롭 (계단/문과 겹치지 않게 배치) =====
  const addP=(x,y,w,h,kind,z,opt)=>R.props.push({x,y,w,h,kind,z:z||0,...(opt||{})});
- addP(22,11,5,4,'silo',0,{tall:1});addP(31,11,5,4,'silo',0,{tall:1});addP(40,11,5,4,'silo',0,{tall:1});
- addP(21,25,5,5,'silo',0,{tall:1});addP(21,32,5,5,'silo',0,{tall:1});addP(21,39,5,5,'silo',0,{tall:1});
+ addP(20,10,4,3,'silo',0,{tall:1});addP(31,10,4,3,'silo',0,{tall:1});addP(42,10,4,3,'silo',0,{tall:1});
+ addP(22,25,4,4,'silo',0,{tall:1});addP(22,31,4,4,'silo',0,{tall:1});addP(22,39,4,4,'silo',0,{tall:1});
  addP(33,26,3,2,'forklift',0,{cover:1});addP(41,30,3,2,'forklift',0,{cover:1});
- addP(34,33,4,3,'machinery',0,{cover:1});addP(41,38,4,3,'silo',0,{tall:1});
+ addP(34,33,4,3,'machinery',0,{cover:1});addP(41,41,4,3,'silo',0,{tall:1});
  addP(36,17,4,2,'container',0,{tall:1,col:'#8e3028'});addP(44,24,2,5,'container',0,{tall:1,col:'#2c5478'});
- addP(52,25,2,4,'crate_stack',0,{cover:1});addP(52,34,2,4,'crate_stack',0,{cover:1});
+ addP(53,25,2,4,'crate_stack',0,{cover:1});addP(53,34,2,4,'crate_stack',0,{cover:1});
  addP(7,26,4,2,'container',0,{tall:1,col:'#3e5838'});addP(11,30,3,2,'crate_stack',0,{cover:1});
- addP(50,45,4,3,'medtent',0,{tall:1});addP(57,46,2,3,'medbed',0,{cover:1});
- addP(6,36,2,3,'bench',0,{cover:1});addP(6,47,3,2,'crate_stack',0,{cover:1});
+ addP(50,46,4,3,'medtent',0,{tall:1});addP(57,46,2,3,'medbed',0,{cover:1});
+ addP(6,36,2,3,'bench',0,{cover:1});addP(6,49,2,2,'crate_stack',0,{cover:1});
  addP(8,29,3,2,'desk',1,{cover:1});addP(8,39,3,2,'shelf',1,{cover:1});
  addP(7,29,3,2,'desk',2,{cover:1});addP(7,37,3,2,'desk',2,{cover:1});addP(7,46,3,2,'shelf',2,{cover:1});
- addP(19,29,4,4,'silo',-1,{tall:1});addP(19,36,4,4,'silo',-1,{tall:1});
- addP(28,25,3,2,'machinery',-1,{cover:1});addP(39,30,4,2,'pipe',-1,{cover:1});
+ addP(18,28,3,3,'silo',-1,{tall:1});addP(18,33,3,3,'silo',-1,{tall:1});
+ addP(28,25,2,2,'machinery',-1,{cover:1});addP(39,30,4,2,'pipe',-1,{cover:1});
  R.zones=[['Gate 3',6,14],['북부 탱크실',33,14],['Gate 1',57,9],['Gate 2',56,20],['Courtyard 중정',10,28],['사일로 홀',24,34],['중앙 작업장',39,34],['사무실 1F·샤워실',11,44],['Gate 0',10,58],['Gate 5',30,51],['Gate 4·의무텐트',55,47]];
  R.zones2=[['사무실 2F',12,35],['컨트롤룸 2F',42,25],['남쪽 발코니 2F',23,44]];
- R.zones3=[['사무실 3F · Office Window',12,35],['3F 철제 캣워크 (Rafters)',34,24]];
+ R.zones3=[['사무실 3F · 금고방',12,35],['3F 철제 캣워크 (Rafters)',34,24]];
  R.zonesB1=[['Cellars (지하 창고)',38,10],['Smuggler Passage',37,18],['지하 탱크실',28,32],['Camera Bunker Door',10,43]];
  const spPool=[[58,9],[56,20],[18,14],[30,52],[10,29],[45,34]];
  const[sx,sy]=pick(spPool);
  R.spawn={x:(sx+.5)*T,y:(sy+.5)*T};
- R.exts=[
+ // 원작 고증 + 게임적 최적 3개 탈출구 (PMC / 스캐브 분기)
+ R.exts=R.scav?[
+  {n:'Gate 3',px:5*T,py:14.5*T},
+  {n:'Courtyard Gate',px:7.5*T,py:28.5*T},
+  {n:'Gate 0',px:10*T,py:59.5*T}
+ ]:[
   {n:'Gate 3',px:5*T,py:14.5*T},
   {n:'Gate 0',px:10*T,py:59.5*T},
-  {n:'Courtyard Gate',px:7.5*T,py:28.5*T},
-  {n:'Med Tent Gate (Gate 4)',px:59*T,py:47*T},
-  {n:'Office Window',px:14*T,py:31*T},
-  {n:'Cellars 입구',px:38*T,py:14*T}
+  {n:'Med Tent Gate (Gate 4)',px:59*T,py:47*T}
  ];
  R.conts=[];
  const putC=(tx,ty,type,z)=>{const cf=CT[type],g=G(cf.gw,cf.gh,'cont');fill(g,LT[type],ri(cf.r[0],cf.r[1]));R.conts.push({x:(tx+.5)*T,y:(ty+.5)*T,z:z||0,type,name:cf.n,grid:g,searched:false,t:cf.t})};

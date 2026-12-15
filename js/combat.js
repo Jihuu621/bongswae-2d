@@ -799,13 +799,52 @@ function updPlayer(dt){
  if(!want)P.trig=false}
 // ---------- 전술적 AI (PMC 엄폐·피킹·재장전 후퇴·치료·분대 우회·예고 수류탄 · 콜아웃) ----------
 const VO_LINES={
- pmc:{spot:['접촉! 전방 적!','PMC 확인, 교전!','적 발견! 사격 개시!'],cover:['엄폐로 이동!','화력 집중, 숨어!','각 바꾼다!'],reload:['재장전! 엄호해!','탄창 교체 중!'],flank:['측면 우회한다!','옆구리 잡는다!'],nade:['수류탄 투척!','숨어, 수류탄!'],heal:['부상! 치료 중!','지혈한다, 엄호!'],hurt:['젠장, 맞았다!','피격! 엄폐!']},
- raider:{spot:['표적 포착!','제압 개시!'],cover:['엄폐 이동!','위치 변경!'],reload:['재장전 중!'],flank:['포위 기동!'],nade:['수류탄 투척!'],heal:['응급 처치!'],hurt:['피격!']},
- scav:{spot:['어이, 저기 놈이다!','PMC다! 쏴!','여기 한 놈 있다!'],cover:['일단 피해!','숨어, 총알 온다!'],reload:['아, 탄창 비었네!','잠깐, 장전!'],hurt:['아악, 맞았어!','젠장, 아파!']}
+ pmc:{
+  spot_pmc:['적 PMC 확인, 교전!','무장 요원 포착! 사격 개시!','BEAR/USEC 접촉! 전방!'],
+  spot_scav:['스캐브다, 정리한다!','현지인 포착! 사격!','로컬 놈들 접근 중!'],
+  spot_raider:['레이더 분대 접촉! 주의!','정예 병력 확인, 엄폐!'],
+  spot:['접촉! 전방 적!','적 발견! 사격 개시!'],
+  cover:['엄폐로 이동!','화력 집중, 숨어!','각 바꾼다!'],
+  reload:['재장전! 엄호해!','탄창 교체 중!'],
+  flank:['측면 우회한다!','옆구리 잡는다!'],
+  nade:['수류탄 투척!','숨어, 수류탄!'],
+  heal:['부상! 치료 중!','지혈한다, 엄호!'],
+  hurt:['젠장, 맞았다!','피격! 엄폐!']
+ },
+ raider:{
+  spot_pmc:['적 PMC 포착, 제압 개시!','무장 침입자 확인!'],
+  spot_scav:['현지 약탈자 발견, 배제한다!','스캐브 놈들 치워라!'],
+  spot_raider:['적대 분대 접촉! 화력 집중!'],
+  spot:['표적 포착!','제압 개시!'],
+  cover:['엄폐 이동!','위치 변경!'],
+  reload:['재장전 중!'],
+  flank:['포위 기동!'],
+  nade:['수류탄 투척!'],
+  heal:['응급 처치!'],
+  hurt:['피격!']
+ },
+ scav:{
+  spot_pmc:['PMC다! 쏴!','어이, 서방놈이다! 잡아!','무장한 놈 떴다!'],
+  spot_scav:['야, 배신자 놈이다!','같은 편 쏜 놈 잡아라!','미친 스캐브가 날뛴다!'],
+  spot_raider:['레이더 놈들이다!','중무장 놈들 떴다, 조심해!'],
+  spot:['어이, 저기 놈이다!','여기 한 놈 있다!'],
+  cover:['일단 피해!','숨어, 총알 온다!'],
+  reload:['아, 탄창 비었네!','잠깐, 장전!'],
+  hurt:['아악, 맞았어!','젠장, 아파!']
+ }
 };
-function enemySay(e,kind){
+function targetFacOf(tg){
+ if(!tg)return'pmc';
+ if(tg===P)return R&&R.scav?'scav':'pmc';
+ if(tg.net)return'pmc';
+ return tg.fac||'pmc';
+}
+function enemySay(e,kind,tgt){
  if(!R||e.dead||(e.voT||0)>0)return;
- const pool=(VO_LINES[e.fac]||VO_LINES.scav)[kind];if(!pool||!pool.length)return;
+ const bank=VO_LINES[e.fac]||VO_LINES.scav;
+ let pool=bank[kind];
+ if(kind==='spot'){const tf=targetFacOf(tgt||e.tgt);pool=bank['spot_'+tf]||bank.spot}
+ if(!pool||!pool.length)return;
  const text=pick(pool);e.voT=kind==='nade'?2.2:rnd(3.8,6.5);
  const ez=e.z||0,dz=Math.abs(ez-(P.z||0)),dist=hyp(e.x-P.x,e.y-P.y);
  if(NET.live&&NET.mode==='host')NET.ev.push(['vo',R.enemies.indexOf(e),text]);

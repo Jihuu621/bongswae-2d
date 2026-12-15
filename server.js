@@ -467,7 +467,12 @@ function genFactory(R) {
   R.blds = []; R.links = []; R.props = []; R.doors = []; R.geo = { blds: [], cars: [], b1Props: [] };
   const F = (x, y, w, h, v, arr) => { const a = arr || m; for (let yy = y; yy < y + h; yy++) for (let xx = x; xx < x + w; xx++) if (inb(xx, yy)) a[id(xx, yy)] = v; };
   const room = (x, y, w, h, arr, bm, bid) => { const a = arr || m; F(x, y, w, h, 1, a); F(x + 1, y + 1, w - 2, h - 2, 2, a); if (bm) F(x, y, w, h, bid || 1, bm); };
-  const addLink = (fz, tz, tx, ty, bx, by, kind, label) => { R.links.push({ fromZ: fz, toZ: tz, tx, ty, bx, by, x: tx, y: ty, kind: kind || 'stair', label: label || '' }); };
+  const addLink = (fz, tz, tx, ty, bx, by, kind, label) => {
+    const fM = R.layers[fz], tM = R.layers[tz];
+    if (fM) F(tx - 1, ty - 1, 3, 3, 2, fM);
+    if (tM) F(bx - 1, by - 1, 3, 3, 2, tM);
+    R.links.push({ fromZ: fz, toZ: tz, tx, ty, bx, by, x: tx, y: ty, kind: kind || 'stair', label: label || '' });
+  };
   const addSwingDoor = (z, tx, ty, dw, dh, horiz, name, steel, key) => {
     const zz = z || 0, M_ = R.layers[zz]; if (!M_) return; F(tx, ty, dw, dh, 2, M_);
     R.doors.push({ id: 'd' + R.doors.length, name: name || '공장 문', key: key || null, locked: !!key, open: false, z: zz, x: (tx + dw / 2) * T, y: (ty + dh / 2) * T, w: dw * T, h: dh * T, horiz: !!horiz, steel: !!steel });
@@ -486,13 +491,13 @@ function genFactory(R) {
   room(6, 53, 9, 10, m, BM0, 1); F(8, 53, 4, 2, 2, m); addSwingDoor(0, 9, 54, 2, 1, true, '게이트 0 철문', true);
   room(27, 46, 8, 11, m, BM0, 1); F(29, 46, 3, 2, 2, m); addSwingDoor(0, 29, 47, 2, 1, true, '게이트 5 문', true);
   room(49, 22, 10, 23, m, BM0, 1); F(49, 26, 2, 3, 2, m); F(49, 36, 2, 3, 2, m);
-  room(47, 43, 16, 9, m, BM0, 1); F(47, 45, 3, 3, 2, m); F(53, 43, 2, 2, 2, m); addSwingDoor(0, 55, 43, 1, 9, false, '의무 텐트 게이트 문', true);
+  room(47, 43, 16, 9, m, BM0, 1); F(47, 45, 3, 3, 2, m); F(53, 43, 2, 2, 2, m); addSwingDoor(0, 53, 43, 2, 1, true, '의무 텐트 문', true);
   F(17, 22, 32, 1, 1, m); F(22, 22, 4, 1, 2, m); F(35, 22, 5, 1, 2, m); F(45, 22, 3, 1, 2, m);
   F(30, 23, 1, 24, 1, m); F(30, 27, 1, 4, 2, m); F(30, 38, 1, 4, 2, m);
   room(6, 26, 13, 19, M2, BM1, 2); F(12, 27, 1, 17, 1, M2); F(7, 35, 11, 1, 1, M2);
   addSwingDoor(1, 12, 30, 1, 2, false, '사무실 2F 북문', false); addSwingDoor(1, 12, 39, 1, 2, false, '사무실 2F 남문', false); addSwingDoor(1, 8, 35, 2, 1, true, '사무실 2F 복도문', false);
   for (let yy = 28; yy <= 42; yy += 4) M2[id(18, yy)] = 9;
-  addLink(0, 1, 15, 36, 15, 37, 'stair', '사무실 서쪽 계단 1F↔2F'); addLink(0, 1, 15, 51, 15, 43, 'stair', '사무실 남쪽 계단 1F↔2F');
+  addLink(0, 1, 15, 38, 15, 39, 'stair', '사무실 서쪽 계단 1F↔2F'); addLink(0, 1, 15, 49, 15, 42, 'stair', '사무실 남쪽 계단 1F↔2F');
   room(35, 21, 15, 9, M2, BM1, 1); F(42, 22, 1, 7, 1, M2); addSwingDoor(1, 42, 24, 1, 2, false, '컨트롤룸 문', true);
   for (let xx = 37; xx <= 47; xx += 3) { M2[id(xx, 21)] = 9; M2[id(xx, 29)] = 9; }
   addLink(0, 1, 47, 26, 46, 26, 'stair', '컨트롤룸 계단');
@@ -501,20 +506,22 @@ function genFactory(R) {
   addSwingDoor(2, 11, 29, 1, 2, false, '사무실 3F 금고방', true, 'k_office'); addSwingDoor(2, 11, 37, 1, 2, false, '사무실 3F 중앙방', false);
   addSwingDoor(2, 11, 45, 1, 2, false, '사무실 3F 남방', false); addSwingDoor(2, 14, 34, 2, 1, true, '3F 복도 북문', false); addSwingDoor(2, 14, 42, 2, 1, true, '3F 복도 남문', false);
   for (let yy = 28; yy <= 47; yy += 4) M3[id(18, yy)] = 9;
-  addLink(1, 2, 15, 36, 15, 37, 'stair', '사무실 계단 2F↔3F');
+  addLink(1, 2, 15, 29, 15, 30, 'stair', '사무실 계단 2F↔3F');
   F(18, 12, 32, 4, 2, M3); F(18, 22, 32, 4, 2, M3); F(18, 36, 32, 3, 2, M3);
   F(20, 12, 4, 30, 2, M3); F(31, 12, 4, 30, 2, M3); F(43, 12, 4, 30, 2, M3);
   addSwingDoor(2, 18, 28, 1, 2, false, '3F 캣워크 출입문', true); addLink(1, 2, 37, 24, 38, 24, 'stair', '컨트롤룸→캣워크 3F');
-  room(33, 5, 10, 16, MB); room(22, 10, 14, 8, MB); F(32, 12, 3, 4, 2, MB);
-  room(16, 18, 30, 29, MB); F(25, 22, 8, 14, 1, MB); F(26, 23, 6, 12, 2, MB); F(25, 27, 1, 3, 2, MB); F(32, 27, 1, 3, 2, MB);
-  F(36, 20, 1, 20, 1, MB); F(36, 24, 1, 3, 2, MB); F(36, 35, 1, 3, 2, MB);
-  room(4, 32, 14, 22, MB); F(16, 35, 3, 3, 2, MB); F(16, 44, 3, 3, 2, MB); F(10, 36, 1, 14, 1, MB); addSwingDoor(-1, 10, 42, 1, 2, false, '카메라 벙커 문', true);
-  addLink(0, -1, 20, 15, 20, 16, 'stair', '북서 지하 계단'); addLink(0, -1, 38, 14, 38, 15, 'stair', 'Cellars 지하 계단');
-  addLink(0, -1, 20, 38, 20, 39, 'stair', '서쪽 지하 계단'); addLink(0, -1, 42, 39, 42, 40, 'stair', '동쪽 지하 계단'); addLink(0, -1, 10, 48, 10, 47, 'stair', '사무실 지하 계단');
-  for (const [px, py, pw, ph, kd, z] of [[22, 11, 5, 4, 'silo', 0], [31, 11, 5, 4, 'silo', 0], [40, 11, 5, 4, 'silo', 0], [21, 25, 5, 5, 'silo', 0], [21, 32, 5, 5, 'silo', 0], [21, 39, 5, 5, 'silo', 0], [33, 26, 3, 2, 'forklift', 0], [41, 30, 3, 2, 'forklift', 0], [34, 33, 4, 3, 'machinery', 0], [41, 38, 4, 3, 'silo', 0], [36, 17, 4, 2, 'container', 0], [44, 24, 2, 5, 'container', 0], [52, 25, 2, 4, 'crate_stack', 0], [52, 34, 2, 4, 'crate_stack', 0], [7, 26, 4, 2, 'container', 0], [11, 30, 3, 2, 'crate_stack', 0], [50, 45, 4, 3, 'medtent', 0], [57, 46, 2, 3, 'medbed', 0], [6, 36, 2, 3, 'bench', 0], [6, 47, 3, 2, 'crate_stack', 0], [8, 29, 3, 2, 'desk', 1], [8, 39, 3, 2, 'shelf', 1], [7, 29, 3, 2, 'desk', 2], [7, 37, 3, 2, 'desk', 2], [7, 46, 3, 2, 'shelf', 2], [19, 29, 4, 4, 'silo', -1], [19, 36, 4, 4, 'silo', -1], [28, 25, 3, 2, 'machinery', -1], [39, 30, 4, 2, 'pipe', -1]]) R.props.push({ x: px, y: py, w: pw, h: ph, kind: kd, z });
+  room(33, 5, 10, 16, MB); room(22, 10, 14, 10, MB);
+  room(16, 18, 30, 29, MB);
+  F(32, 12, 4, 4, 2, MB); F(35, 17, 5, 4, 2, MB); F(24, 17, 6, 3, 2, MB);
+  F(25, 22, 8, 14, 1, MB); F(26, 23, 6, 12, 2, MB); F(25, 27, 1, 3, 2, MB); F(32, 27, 1, 3, 2, MB); F(28, 22, 2, 1, 2, MB); F(28, 35, 2, 1, 2, MB);
+  F(36, 20, 1, 20, 1, MB); F(36, 24, 1, 4, 2, MB); F(36, 34, 1, 4, 2, MB);
+  room(4, 32, 14, 22, MB); F(15, 35, 4, 3, 2, MB); F(15, 43, 4, 3, 2, MB); F(10, 36, 1, 14, 1, MB); addSwingDoor(-1, 10, 42, 1, 2, false, '카메라 벙커 문', true);
+  addLink(0, -1, 25, 14, 25, 15, 'stair', '북서 지하 계단'); addLink(0, -1, 38, 14, 38, 15, 'stair', 'Cellars 지하 계단');
+  addLink(0, -1, 20, 38, 20, 39, 'stair', '서쪽 지하 계단'); addLink(0, -1, 42, 39, 42, 40, 'stair', '동쪽 지하 계단'); addLink(0, -1, 8, 48, 8, 47, 'stair', '사무실 지하 계단');
+  for (const [px, py, pw, ph, kd, z] of [[20, 10, 4, 3, 'silo', 0], [31, 10, 4, 3, 'silo', 0], [42, 10, 4, 3, 'silo', 0], [22, 25, 4, 4, 'silo', 0], [22, 31, 4, 4, 'silo', 0], [22, 39, 4, 4, 'silo', 0], [33, 26, 3, 2, 'forklift', 0], [41, 30, 3, 2, 'forklift', 0], [34, 33, 4, 3, 'machinery', 0], [41, 41, 4, 3, 'silo', 0], [36, 17, 4, 2, 'container', 0], [44, 24, 2, 5, 'container', 0], [53, 25, 2, 4, 'crate_stack', 0], [53, 34, 2, 4, 'crate_stack', 0], [7, 26, 4, 2, 'container', 0], [11, 30, 3, 2, 'crate_stack', 0], [50, 46, 4, 3, 'medtent', 0], [57, 46, 2, 3, 'medbed', 0], [6, 36, 2, 3, 'bench', 0], [6, 49, 2, 2, 'crate_stack', 0], [8, 29, 3, 2, 'desk', 1], [8, 39, 3, 2, 'shelf', 1], [7, 29, 3, 2, 'desk', 2], [7, 37, 3, 2, 'desk', 2], [7, 46, 3, 2, 'shelf', 2], [18, 28, 3, 3, 'silo', -1], [18, 33, 3, 3, 'silo', -1], [28, 25, 2, 2, 'machinery', -1], [39, 30, 4, 2, 'pipe', -1]]) R.props.push({ x: px, y: py, w: pw, h: ph, kind: kd, z });
   const [sx, sy] = pick([[58, 9], [56, 20], [18, 14], [30, 52], [10, 29], [45, 34]]);
   R.spawn = { x: (sx + .5) * T, y: (sy + .5) * T };
-  R.exts = [{ n: 'Gate 3', px: 5 * T, py: 14.5 * T }, { n: 'Gate 0', px: 10 * T, py: 59.5 * T }, { n: 'Courtyard Gate', px: 7.5 * T, py: 28.5 * T }, { n: 'Med Tent Gate (Gate 4)', px: 59 * T, py: 47 * T }, { n: 'Office Window', px: 14 * T, py: 31 * T }, { n: 'Cellars 입구', px: 38 * T, py: 14 * T }];
+  R.exts = [{ n: 'Gate 3', px: 5 * T, py: 14.5 * T }, { n: 'Gate 0', px: 10 * T, py: 59.5 * T }, { n: 'Med Tent Gate (Gate 4)', px: 59 * T, py: 47 * T }];
 }
 
 function genGZ(R) {
@@ -1530,14 +1537,20 @@ class RaidRoom {
     const sup_ = !!(e.w.mods && e.w.mods.muzzle && e.w.mods.muzzle.k === 'sup');
     this.alertAt(e.x, e.y, sup_ ? 250 : 650, e);
   }
-  enemySay(e, kind) {
+  enemySay(e, kind, tgt) {
     if (e.dead || (e.voT || 0) > 0) return;
     const VO = {
-      pmc: { spot: ['접촉! 전방 적!', 'PMC 확인, 교전!'], cover: ['엄폐로 이동!', '각 바꾼다!'], reload: ['재장전! 엄호해!'], flank: ['측면 우회한다!'], nade: ['수류탄 투척!'], heal: ['부상! 치료 중!'], hurt: ['피격! 엄폐!'] },
-      raider: { spot: ['표적 포착!'], cover: ['엄폐 이동!'], reload: ['재장전 중!'], flank: ['포위 기동!'], nade: ['수류탄 투척!'], heal: ['응급 처치!'], hurt: ['피격!'] },
-      scav: { spot: ['PMC다! 쏴!', '여기 한 놈 있다!'], cover: ['일단 피해!'], reload: ['잠깐, 장전!'], hurt: ['아악, 맞았어!'] }
+      pmc: { spot_pmc: ['적 PMC 확인, 교전!', '무장 요원 포착!'], spot_scav: ['스캐브다, 정리한다!', '현지인 포착!'], spot_raider: ['레이더 분대 접촉!'], spot: ['접촉! 전방 적!'], cover: ['엄폐로 이동!', '각 바꾼다!'], reload: ['재장전! 엄호해!'], flank: ['측면 우회한다!'], nade: ['수류탄 투척!'], heal: ['부상! 치료 중!'], hurt: ['피격! 엄폐!'] },
+      raider: { spot_pmc: ['적 PMC 포착, 제압 개시!'], spot_scav: ['현지 약탈자 배제한다!'], spot_raider: ['적대 분대 접촉!'], spot: ['표적 포착!'], cover: ['엄폐 이동!'], reload: ['재장전 중!'], flank: ['포위 기동!'], nade: ['수류탄 투척!'], heal: ['응급 처치!'], hurt: ['피격!'] },
+      scav: { spot_pmc: ['PMC다! 쏴!', '어이, 서방놈이다!'], spot_scav: ['야, 배신자 놈이다!', '같은 편 쏜 놈 잡아라!'], spot_raider: ['레이더 놈들이다!'], spot: ['어이, 저기 놈이다!'], cover: ['일단 피해!'], reload: ['잠깐, 장전!'], hurt: ['아악, 맞았어!'] }
     };
-    const pool = (VO[e.fac] || VO.scav)[kind];
+    const bank = VO[e.fac] || VO.scav;
+    let pool = bank[kind];
+    if (kind === 'spot') {
+      const tg = tgt || e.tgt;
+      const tf = tg ? (tg.net ? 'pmc' : (tg.fac || 'pmc')) : 'pmc';
+      pool = bank['spot_' + tf] || bank.spot;
+    }
     if (!pool || !pool.length) return;
     e.voT = kind === 'nade' ? 2.2 : rnd(3.8, 6.5);
     this.ev.push(['vo', this.R.enemies.indexOf(e), pick(pool)]);
