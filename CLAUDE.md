@@ -1,13 +1,13 @@
 # 봉쇄구역 2D
 
-2D 타르코프류 익스트랙션 슈터. 빌드 도구 없이 `index.html` 한 파일로 동작한다(HTML·CSS·JS 전부 포함). 브라우저로 열면 바로 실행된다.
+2D 타르코프류 익스트랙션 슈터. 빌드 도구 없이 `index.html` + `css/style.css` + `js/*.js` 6개 모듈(`db.js`, `art.js`, `inv.js`, `world.js`, `combat.js`, `render.js`)로 동작한다. 브라우저로 `index.html`을 열면 바로 실행된다.
 
 ## 먼저 읽을 것
 - `index.html` 맨 위 `<!-- AI_NOTES -->` 주석: 아트 해상도 규칙(아트 픽셀, 16px 아이콘 칸, 20ap 여백), 팔레트, 데이터 구조(DB, 격자, 장전 ld, 방탄판, 보관함, 부착물 fx), 저장 키와 migrate 규칙, 금지 사항.
 - 규칙을 바꾸거나 새 시스템을 넣으면 AI_NOTES도 같이 고친다.
 
 ## 작업 방식
-- 수정 후 문법 검사: 마지막 `<script>` 블록을 뽑아 `node --check`로 확인한다.
+- 수정 후 문법 검사: 수정한 `js/*.js` 및 `server.js`를 `node --check`로 확인한다.
 - 동작 확인이 필요하면 Playwright로 파일을 열고 `window.__g`(R, P, S, mk, LD, bagOK, addItem, wst, compat, icon, iconIt 등) 테스트 훅을 쓴다.
 - 저장 구조를 바꾸면 `migrate()`에 변환 코드를 넣어 기존 저장(localStorage `bongswae2d_v1`)을 깨지 않는다.
 - 아이템 아이콘은 `drawGun` / `drawItem` / `drawMag`로 1:1 도트를 직접 그린다. 작은 그림을 확대해 채우지 않는다.

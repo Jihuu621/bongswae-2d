@@ -317,6 +317,7 @@ const CAL_AMMO = { '9x18': 'a918', '9x19': 'a919', '12g': 'a12', '5.45': 'a545',
 const CAL_AP = { '9x18': 'a918', '9x19': 'a919ap', '12g': 'a12s', '5.45': 'a545bp', '5.56': 'a556ap', '7.62R': 'a762bs', '9x39': 'a939bp', '4.6': 'a46ap', '7.62x39': 'a762x39bp', '.45': 'a45ap', '7.62x51': 'a762x51m61', '5.7': 'a57ss190' };
 const MAPCFG = {
   gz: { n: '그라운드 제로', scav: 15, raider: 0, pmc: [2, 2, 2], limit: 25 * 60, easy: 1 },
+  factory: { n: '공장', scav: 9, raider: 1, pmc: [2, 2], limit: 15 * 60, easy: 0, factory: 1 },
   ruin: { n: '폐허 도시', scav: 14, raider: 1, pmc: [2, 2, 2], limit: 18 * 60, easy: 0 }
 };
 const SCAV_BODY = ['#3a4f7a', '#5a4a36', '#555a5e', '#6a2e2e', '#4a5a3a', '#2e2e34'];
@@ -455,6 +456,52 @@ function genMap(R) {
   if (Math.random() < .4) R.exts.push(others[ri(4, others.length - 1)]);
   const ix = sp.x < W / 2 ? 3 : -3, iy = sp.y < H / 2 ? 3 : -3;
   R.spawn = { x: (sp.x + (sp.x < 8 || sp.x > W - 9 ? ix : 0) + .5) * T, y: (sp.y + (sp.y < 8 || sp.y > H - 9 ? iy : 0) + .5) * T };
+}
+
+function genFactory(R) {
+  const W = 56, H = 44, m = new Uint8Array(W * H).fill(1); R.W = W; R.H = H; R.map = m; R.rooms = [];
+  const id = (x, y) => y * W + x, inb = (x, y) => x > 0 && y > 0 && x < W - 1 && y < H - 1;
+  const M2 = new Uint8Array(W * H), MB = new Uint8Array(W * H), BM0 = new Uint8Array(W * H), BM1 = new Uint8Array(W * H);
+  R.map2 = M2; R.map3 = null; R.mapB1 = MB; R.layers = { '-1': MB, 0: m, 1: M2 }; R.bldMap = { 0: BM0, 1: BM1 };
+  R.blds = []; R.links = []; R.props = []; R.doors = []; R.geo = { blds: [], cars: [], b1Props: [] };
+  const F = (x, y, w, h, v, arr) => { const a = arr || m; for (let yy = y; yy < y + h; yy++) for (let xx = x; xx < x + w; xx++) if (inb(xx, yy)) a[id(xx, yy)] = v; };
+  const addLink = (fz, tz, tx, ty, bx, by, kind, label) => { R.links.push({ fromZ: fz, toZ: tz, tx, ty, bx, by, x: tx, y: ty, kind: kind || 'stair', label: label || '' }); };
+  const addSwingDoor = (z, tx, ty, dw, dh, horiz, name, steel, key) => {
+    const zz = z || 0, M_ = R.layers[zz]; if (!M_) return; F(tx, ty, dw, dh, 2, M_);
+    R.doors.push({ id: 'd' + R.doors.length, name: name || '공장 문', key: key || null, locked: !!key, open: false, z: zz, x: (tx + dw / 2) * T, y: (ty + dh / 2) * T, w: dw * T, h: dh * T, horiz: !!horiz, steel: !!steel });
+  };
+  F(2, 2, 52, 40, 2, m); F(2, 2, 52, 40, 1, BM0);
+  F(14, 2, 1, 16, 1, m); addSwingDoor(0, 14, 6, 1, 2, false, '지게차 통로 문', true); addSwingDoor(0, 14, 13, 1, 2, false, '서쪽 작업장 문', true);
+  F(2, 18, 13, 1, 1, m); addSwingDoor(0, 7, 18, 2, 1, true, '서쪽 복도 문', true);
+  F(14, 10, 25, 1, 1, m); F(20, 10, 3, 1, 2, m); F(31, 10, 3, 1, 2, m);
+  F(15, 32, 24, 1, 1, m); F(15, 32, 1, 10, 1, m); F(38, 32, 1, 10, 1, m);
+  F(23, 32, 1, 10, 1, m); F(31, 32, 1, 10, 1, m);
+  addSwingDoor(0, 18, 32, 2, 1, true, '탈의실 문', false); addSwingDoor(0, 26, 32, 2, 1, true, '샤워실 문', false); addSwingDoor(0, 34, 32, 2, 1, true, '보일러실 문', true);
+  addSwingDoor(0, 23, 36, 1, 2, false, '내부 연결문', false); addSwingDoor(0, 31, 36, 1, 2, false, '사무실 복도문', false);
+  F(41, 14, 1, 13, 1, m); F(41, 14, 13, 1, 1, m); F(41, 26, 13, 1, 1, m); F(46, 14, 1, 13, 1, m);
+  addSwingDoor(0, 41, 19, 1, 2, false, '게이트 3 외문', true); addSwingDoor(0, 46, 19, 1, 2, false, '게이트 3 내문', true);
+  F(11, 31, 1, 11, 1, m); F(2, 31, 10, 1, 1, m); addSwingDoor(0, 11, 35, 1, 2, false, '게이트 0 철문', true);
+  F(15, 32, 24, 9, 1, M2); F(16, 33, 22, 7, 2, M2); F(15, 32, 24, 9, 1, BM1);
+  F(22, 33, 1, 7, 1, M2); F(31, 33, 1, 7, 1, M2);
+  addSwingDoor(1, 22, 36, 1, 2, false, '사무실 2F 서쪽 문', false);
+  addSwingDoor(1, 31, 36, 1, 2, false, '사무실 2F 금고방', true, 'k_office');
+  for (let xx = 18; xx <= 35; xx += 3) M2[id(xx, 32)] = 9;
+  addLink(0, 1, 17, 33, 17, 34, 'stair', '사무실 서쪽 계단');
+  addLink(0, 1, 36, 33, 36, 34, 'stair', '사무실 동쪽 계단');
+  F(18, 16, 18, 8, 1, M2); F(19, 17, 16, 6, 2, M2); F(18, 16, 18, 8, 1, BM1);
+  for (let xx = 20; xx <= 33; xx += 2) { M2[id(xx, 16)] = 9; M2[id(xx, 23)] = 9; }
+  addLink(0, 1, 19, 20, 20, 20, 'stair', '중앙 캣워크 서');
+  addLink(0, 1, 34, 20, 33, 20, 'stair', '중앙 캣워크 동');
+  F(10, 17, 36, 7, 1, MB); F(11, 18, 34, 5, 2, MB);
+  F(23, 9, 8, 24, 1, MB); F(24, 10, 6, 22, 2, MB);
+  addLink(0, -1, 12, 20, 13, 20, 'stair', '서쪽 지하 계단');
+  addLink(0, -1, 26, 12, 26, 13, 'stair', '북쪽 지하 계단');
+  addLink(0, -1, 40, 20, 39, 20, 'stair', '지하 창고 계단');
+  for (const [px, py, pw, ph, kd] of [[5, 6, 3, 2, 'crate'], [9, 10, 3, 2, 'crate'], [4, 13, 2, 3, 'crate'], [19, 5, 2, 2, 'crate'], [27, 6, 3, 2, 'crate'], [19, 13, 3, 2, 'crate'], [26, 14, 3, 3, 'crate'], [33, 13, 2, 3, 'crate'], [21, 26, 3, 2, 'crate'], [29, 26, 3, 2, 'crate'], [36, 22, 2, 3, 'crate'], [42, 6, 3, 2, 'crate'], [47, 8, 3, 3, 'crate'], [43, 32, 3, 2, 'crate'], [48, 35, 3, 3, 'crate']]) R.props.push({ x: px, y: py, w: pw, h: ph, kind: kd, z: 0 });
+  for (const [px, py, pw, ph, kd] of [[17, 19, 2, 2, 'crate'], [31, 19, 2, 2, 'crate'], [25, 24, 2, 2, 'crate']]) R.props.push({ x: px, y: py, w: pw, h: ph, kind: kd, z: -1 });
+  const [sx, sy] = pick([[5, 4], [49, 5], [5, 24], [48, 32], [20, 6]]);
+  R.spawn = { x: (sx + .5) * T, y: (sy + .5) * T };
+  R.exts = [{ n: '게이트 3', px: 50.5 * T, py: 20 * T }, { n: '게이트 0', px: 6 * T, py: 37 * T }, { n: '사무실 창문', px: 27 * T, py: 39.5 * T }, { n: '지하 창고 입구', px: 40 * T, py: 23 * T }];
 }
 
 function genGZ(R) {
@@ -1325,7 +1372,11 @@ class RaidRoom {
       W: 0, H: 0, map: null, rooms: [], spawn: { x: 200, y: 200 }, exts: [],
       enemies: [], bullets: [], nades: [], smokes: [], sqNadeCd: {}, pathBudget: 0
     };
-    withSeed(seed, () => (cfg.easy ? genGZ(R) : genMap(R)));
+    withSeed(seed, () => {
+      (cfg.easy ? genGZ : cfg.factory ? genFactory : genMap)(R);
+      const wr = Math.random();
+      R.weather = cfg.factory ? 'clear' : (wr < .55 ? 'clear' : wr < .8 ? 'fog' : 'rain');
+    });
     buildGeo(R);
 
     // 플레이어 스폰 먼저 확정 (랜덤 스폰 주변에 적이 배치되지 않도록)
@@ -1937,7 +1988,18 @@ class RaidRoom {
       case 'dr': {
         if (p.dead) break;
         const idx = m.i | 0, dr = this.R.doors && this.R.doors[idx];
-        if (dr && !dr.locked) { dr.open = !!m.o; this.ev.push(['dr', idx, dr.open ? 1 : 0]); }
+        if (dr && !dr.locked) {
+          dr.open = !!m.o;
+          this.ev.push(['dr', idx, dr.open ? 1 : 0]);
+          if (m.br && dr.open) {
+            this.alertAt(dr.x, dr.y, 680, p, dr.z || 0);
+            for (const e of this.R.enemies) {
+              if (!e.dead && (e.z || 0) === (dr.z || 0) && hyp(e.x - dr.x, e.y - dr.y) < 135) {
+                e.blind = Math.max(e.blind || 0, 1.6); e.sees = false; e.tgt = null; e.nadeWind = 0;
+              }
+            }
+          }
+        }
         break;
       }
       case 'du': {
@@ -1996,12 +2058,23 @@ class RaidRoom {
 }
 
 // ==================== HTTP + WebSocket 서버 ====================
+const MIME = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'application/javascript; charset=utf-8', '.json': 'application/json; charset=utf-8', '.png': 'image/png' };
 const server = http.createServer((req, res) => {
   const u = (req.url || '/').split('?')[0];
   if (u === '/' || u === '/index.html') {
     fs.readFile(INDEX_PATH, (err, data) => {
       if (err) { res.writeHead(500); res.end('index.html not found'); return; }
-      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+      res.writeHead(200, { 'Content-Type': MIME['.html'] });
+      res.end(data);
+    });
+    return;
+  }
+  if (/^\/(css|js)\/[a-zA-Z0-9._-]+$/.test(u)) {
+    const fp = path.join(__dirname, u.slice(1));
+    fs.readFile(fp, (err, data) => {
+      if (err) { res.writeHead(404); res.end('Not Found'); return; }
+      const ext = path.extname(fp);
+      res.writeHead(200, { 'Content-Type': MIME[ext] || 'application/octet-stream' });
       res.end(data);
     });
     return;
