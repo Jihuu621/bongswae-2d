@@ -29,6 +29,10 @@ const ok = (c, msg) => { console.log((c ? 'PASS ' : 'FAIL ') + msg); if (!c) fai
     await pg.waitForTimeout(1500);
     const alive = await pg.evaluate(() => state === 'raid' && !!R && R.time > 0);
     ok(errs.length === 0 && r.state === 'raid' && r.map === map && alive, `${map} 레이드 시작·진행 (${JSON.stringify(r)})` + (errs.length ? ': ' + errs.join(' | ') : ''));
+    if (map === 'factory') {
+      const f = await pg.evaluate(() => ({ raiders: R.enemies.filter(e => e.fac === 'raider').length, mod: R.mod && R.mod.id }));
+      ok(f.raiders === 0 && f.mod === 'normal', `레이더 보관·변주 꺼짐 (${JSON.stringify(f)})`);
+    }
     if (map === 'gz') {
       const hit = await pg.evaluate(() => { const e = R.enemies.find(o => !o.dead); if (!e || !S.eq.melee) return null; e.x = P.x + 22; e.y = P.y; e.z = P.z || 0; P.a = 0; P.meleeT = 0; P.rel = 0; P.heal = null; const h0 = e.hp.head + e.hp.thorax + e.hp.body; meleeAttack(); return h0 - (e.hp.head + e.hp.thorax + e.hp.body) > 0 || e.dead; });
       ok(hit === true && errs.length === 0, '근접 공격 명중' + (errs.length ? ': ' + errs.join(' | ') : ''));

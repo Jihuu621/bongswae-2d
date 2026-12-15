@@ -692,7 +692,7 @@ const qAvail=q=>!q.mapLock&&!qSt(q.id)&&qPre(q).every(qDone);
 const obTxt=o=>{
  if(o.t==='visit')return`${mapName(o.map)} · ${o.label}${o.z!=null?' ('+Z_NAME(o.z)+')':''} 방문`;
  if(o.t==='kill'){
-  const tags=[o.map?mapName(o.map)+'에서':'',o.night?'야간':'',o.noArmor?'방탄복 미착용':'',o.nade?'수류탄으로':'',o.bolt?'볼트액션으로':'',o.shotgun?'산탄총으로':'',o.sup?'소음기 무기로':'',o.wgrp==='ak'?'AK 계열로':o.wgrp==='svd'?'SVD로':o.wgrp==='west'?'서방 화기로':'',o.f==='scav'?'스캐브':o.f==='pmc'?'PMC':o.f==='raider'?'레이더':o.f==='boss'?'보스':'적',o.hs?'헤드샷':'','처치'].filter(Boolean);
+  const tags=[o.map?mapName(o.map)+'에서':'',o.night?'야간':'',o.noArmor?'방탄복 미착용':'',o.nade?'수류탄으로':'',o.bolt?'볼트액션으로':'',o.shotgun?'산탄총으로':'',o.sup?'소음기 무기로':'',o.wgrp==='ak'?'AK 계열로':o.wgrp==='svd'?'SVD로':o.wgrp==='west'?'서방 화기로':'',o.f==='scav'?'스캐브':o.f==='pmc'?'PMC':o.f==='raider'?(RAIDERS_ON?'레이더':'PMC(레이더 대신)'):o.f==='boss'?'보스':'적',o.hs?'헤드샷':'','처치'].filter(Boolean);
   return tags.join(' ');
  }
  if(o.t==='ext'){

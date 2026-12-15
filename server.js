@@ -319,6 +319,8 @@ const DB = {
 
 const CAL_AMMO = { '9x18': 'a918', '9x19': 'a919', '12g': 'a12', '5.45': 'a545', '5.56': 'a556', '7.62R': 'a762', '9x39': 'a939sp5', '4.6': 'a46fmj', '7.62x39': 'a762x39ps', '.45': 'a45fmj', '7.62x51': 'a762x51m80', '5.7': 'a57l191' };
 const CAL_AP = { '9x18': 'a918', '9x19': 'a919ap', '12g': 'a12s', '5.45': 'a545bp', '5.56': 'a556ap', '7.62R': 'a762bs', '9x39': 'a939bp', '4.6': 'a46ap', '7.62x39': 'a762x39bp', '.45': 'a45ap', '7.62x51': 'a762x51m61', '5.7': 'a57ss190' };
+// 레이더는 리저브·연구소가 생길 때까지 보관(js/inv.js RAIDERS_ON과 같게 유지)
+const RAIDERS_ON = false;
 const MAPCFG = {
   gz: { n: '그라운드 제로', scav: 15, raider: 0, pmc: [2, 2, 2], limit: 25 * 60, easy: 1 },
   factory: { n: '공장', scav: 9, raider: 1, pmc: [2, 2], limit: 20 * 60, easy: 0, factory: 1 }
@@ -1379,7 +1381,7 @@ class RaidRoom {
         R.enemies.push(this.mkEnemy('pmc', q.x, q.y, 'sq' + si, { body: pc[0], glove: pc[1], band: pc[2] }, q.z || 0));
       }
     }
-    const rp = cfg.raider && this.randWalk(null, null, 0, 1800, used);
+    const rp = RAIDERS_ON && cfg.raider && this.randWalk(null, null, 0, 1800, used);
     if (rp) for (let i = 0; i < ri(1, 2); i++) {
       const q = this.randWalk(rp.x / T | 0, rp.y / T | 0, 4, 1650, used);
       if (q) R.enemies.push(this.mkEnemy('raider', q.x, q.y));

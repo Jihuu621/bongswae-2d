@@ -1664,7 +1664,7 @@ const sprOf=e=>lookOf(e.look,e.arm,e.helm,e.bag,e.w&&e.w.k,0);
 function startRaid(scav){
  if(scav){BK={eq:S.eq,pockets:S.pockets};const k=ET.scav.kit();S.eq={primary:k.w,primary2:null,secondary:null,helmet:k.helm,ear:null,armor:k.arm,rig:Math.random()<.5?mk('rig1'):null,backpack:Math.random()<.6?mk('bag1'):null,eye:null,melee:null,secure:null};S.pockets=G(4,1,'pocket');
   if(isMagW(k.w)){const m=mk(k.w.mg);m.cnt=DB[m.k].cap;m.at=k.w.at;addItem(S.pockets,m)}addItem(S.pockets,mk(k.w.at,ri(15,40)));addItem(S.pockets,mk('band'));if(Math.random()<.5)addItem(S.pockets,mk('ai2'))}
- const rMod=RAID_MODS[S.raidMod||'normal']||RAID_MODS.normal;
+ const rMod=RAID_MOD_ON&&RAID_MODS[S.raidMod||'normal']||RAID_MODS.normal;
  R={pf:scav?'scav':'pmc',plook:scav?scavLook():{body:'#5f7442',glove:'#2a3020',band:'#8bc34a'},scav,night:!!S.night,mod:rMod,mapId:S.mapSel||'gz',time:0,limit:MAPCFG[S.mapSel||'gz'].limit,cfg:MAPCFG[S.mapSel||'gz'],bullets:[],enemies:[],pings:[],sparks:[],flashes:[],nades:[],smokes:[],flashT:0,kills:0,fx:[],ft:[],vo:[],tPings:[],sqNadeCd:{},cas:[],blood:[],open:null,act:null,extT:0,hitT:0,hurtT:0,log:[],cx:0,cy:0,pathBudget:0,dead:null,lootStart:0};
  R.mp=NET.seed!=null;withSeed(NET.seed,()=>{
   (R.cfg.factory?genFactory:genGZ)();
@@ -1696,8 +1696,8 @@ function startRaid(scav){
    R.enemies.push(mkEnemy('pmc',q.x,q.y,'sq'+si,{body:pc[0],glove:pc[1],band:pc[2]},q.z||0));
   }
  }
- const rp=R.cfg.raider&&randWalk(null,null,0,dMinP);if(rp)for(let i=0;i<ri(1,2);i++){const q=randWalk(rp.x/T|0,rp.y/T|0,4,dMin);if(q)R.enemies.push(mkEnemy('raider',q.x,q.y))}
- if(rMod.id==='lockdown'){const lr=randWalk(null,null,0,1700);if(lr)for(let i=0;i<2;i++){const q=randWalk(lr.x/T|0,lr.y/T|0,4,1550)||lr;R.enemies.push(mkEnemy('raider',q.x,q.y,'lockdown'))}}
+ const rp=RAIDERS_ON&&R.cfg.raider&&randWalk(null,null,0,dMinP);if(rp)for(let i=0;i<ri(1,2);i++){const q=randWalk(rp.x/T|0,rp.y/T|0,4,dMin);if(q)R.enemies.push(mkEnemy('raider',q.x,q.y))}
+ if(RAIDERS_ON&&rMod.id==='lockdown'){const lr=randWalk(null,null,0,1700);if(lr)for(let i=0;i<2;i++){const q=randWalk(lr.x/T|0,lr.y/T|0,4,1550)||lr;R.enemies.push(mkEnemy('raider',q.x,q.y,'lockdown'))}}
  // 그라운드 제로 보스 '콜론타이' 비활성화 (사용자 요청)
  if(false&&R.cfg.easy&&!R.mp&&Math.random()<.35){
   const bz=Math.random()<.5?1:0,bp=randWalkZ(94,102,10,400,bz)||randWalkZ(52,144,10,400,bz);
@@ -1899,7 +1899,7 @@ function renderDeploy(){
    mb.onclick=()=>{S.raidMod=mk_;save();renderDeploy();renderHideout()};mr.append(mb);
   }
   ms.append(mr,el('div','hint',(RAID_MODS[S.raidMod||'normal']||RAID_MODS.normal).d));
-  side.append(ms);
+  if(RAID_MOD_ON)side.append(ms);
 
   // PMC 출격 점검 (인라인 표시)
   const pf=!deployScav?preflight():{iss:[],need:[]};
