@@ -2,6 +2,9 @@
 const wallDust=(x,y,z)=>{if(R.fx.length>400)return;for(let i=0;i<4;i++)R.fx.push({k:'cdust',x:x+rnd(-2,2),y:y+rnd(-2,2),z:z||0,vx:rnd(-40,40),vy:rnd(-40,40),t:rnd(.25,.5)});for(let i=0;i<5;i++){const a=rnd(0,PI*2),v=rnd(60,180);R.fx.push({k:'spk',x,y,z:z||0,vx:Math.cos(a)*v,vy:Math.sin(a)*v,t:rnd(.08,.2)})}};
 // ---------- 무기 ----------
 const curW=()=>S.eq[P.wi]||null;
+// 탄 궤적이 대상 중심에서 얼마나 떨어져 지나갔는지(0=정중앙, 1=가장자리). 탑다운이라 중심=머리
+function hitOff(b,cx,cy,r){if(!b||b.of!=null)return b&&b.of!=null?+b.of:null;if(b.x==null||!(b.vx||b.vy))return null;return Math.min(1,Math.abs((cx-b.x)*b.vy-(cy-b.y)*b.vx)/hyp(b.vx,b.vy)/r)}
+const HS_R=.2,TH_R=.52;
 const isAutoW=w=>!!(DB[w.k].auto&&w.fm!=='semi');
 function toggleFM(){const w=curW();if(!w)return;if(!DB[w.k].auto)return toast('단발 전용 무기입니다');w.fm=w.fm==='semi'?'auto':'semi';SND.click();addLog(`사격 모드: ${w.fm==='semi'?'단발':'연발'}`)}
 function dropFloor(it){const c={x:P.x,y:P.y,z:P.z||0,type:'pile',name:'바닥',grid:G(8,8,'cont'),searched:true,t:0};R.conts.push(c);addItem(c.grid,it);return c}
@@ -53,7 +56,8 @@ function fireE(e){const d=DB[e.w.k],am=DB[e.w.at];e.w.mag--;e.cool=60/d.rpm*(d.a
  const grace=Math.max(0,2-(e.shotsOnTgt||0))*1.4;e.shotsOnTgt=(e.shotsOnTgt||0)+1;
  const sp=(ET[e.type].spr*(R.cfg.easy?1.25:1)+grace+(e.moving?3.5:0)+(tm?3:0)+(pel>1?d.spr*.5:0))*PI/180;
  const ez=e.z||0,tz=e.tgt?(e.tgt.z||0):ez;
- for(let i=0;i<pel;i++)shoot(e.x,e.y,e.face+rnd(-sp,sp),d,e.w.at,'e',e,ez,tz);
+ const dT=e.tgt?Math.max(40,hyp(e.tgt.x-e.x,e.tgt.y-e.y)):300,aj=Math.atan2(rnd(-1,1)*(ET[e.type].aimJ!=null?ET[e.type].aimJ:10),dT);
+ for(let i=0;i<pel;i++)shoot(e.x,e.y,e.face+aj+rnd(-sp,sp),d,e.w.at,'e',e,ez,tz);
  const dd=hyp(e.x-P.x,e.y-P.y);const sup_=!!(d.sup||(e.w.mods&&e.w.mods.muzzle&&e.w.mods.muzzle.k==='sup'));gunSnd(d.cal,e.x,e.y,sup_,sup_?900:3600,ez);alertAt(e.x,e.y,sup_?250:650,e,ez);if(!e.vis&&dd<1500)R.pings.push({a:Math.atan2(e.y-P.y,e.x-P.x),t:1.2,dz:Math.sign(ez-(P.z||0))});
  R.flashes.push({x:e.x+Math.cos(e.face)*24,y:e.y+Math.sin(e.face)*24,z:ez,t:.06})}
 function alertAt(x,y,rad,src,z){const sz=z!=null?z:(src?src.z||0:0);for(const e of R.enemies){if(e.dead||e.state==='combat'||e===src)continue;if(src&&!hostile(e,src))continue;const dz=Math.abs((e.z||0)-sz),k=dz===0?1:dz===1?.55:.25;if(hyp(e.x-x,e.y-y)<rad*k){e.state='inv';e.goal={x:x+rnd(-120,120),y:y+rnd(-120,120),z:sz};e.path=null;e.alertT=20}}}
@@ -73,7 +77,7 @@ function armorHit(ar,am,dmg){lastPen=true;if(!ar||ar.dur<=0)return dmg;const d=D
 function torsoHit(ar,am,dmg,front){if(!ar)return armorHit(null,am,dmg);const d=DB[ar.k];if(!d.ps)return armorHit(ar,am,dmg);const p=ar.pl&&ar.pl[front?'front':'back'];
  if(p&&p.dur>0){dmg=armorHit(p,am,dmg);if(!lastPen)return dmg}if(d.cls>0)return armorHit(ar,am,dmg);lastPen=true;return dmg}
 const fromFront=(b,face)=>!b||!(b.vx||b.vy)?true:(b.vx*Math.cos(face)+b.vy*Math.sin(face))<0;
-function hitEnemy(e,am,b){lastPen=true;const atk=b&&b.src?b.src:P,byP=atk===P;const au=b&&b.auto;const r=Math.random()*(au?1.6:1);const part=r<.1?'head':r<.4?'thorax':'body';let dmg=am.dmg*(au?.92:1);
+function hitEnemy(e,am,b){lastPen=true;const atk=b&&b.src?b.src:P,byP=atk===P;const au=b&&b.auto;let of=b&&!b.isNade?hitOff(b,e.x,e.y,(e.r||13)+2):null;let part;if(of==null){const r=Math.random();part=r<.1?'head':r<.4?'thorax':'body'}else{if(au)of*=1.5;part=of<HS_R?'head':of<TH_R?'thorax':'body'}let dmg=am.dmg*(au?.92:1);
  if(part==='head')dmg=armorHit(e.helm,am,dmg);else if(part==='thorax'||Math.random()<.25)dmg=torsoHit(e.arm,am,dmg,fromFront(b,e.face));
  e.hp[part]-=dmg;if(byP)R.hitT=.15;e.flash=.1;if(lastPen)SND.flesh(e.x,e.y);else SND.armor(e.x,e.y);if(part==='head')SND.head();R.sparks.push({x:e.x,y:e.y,z:e.z||0,t:.2,blood:1});addBlood(e.x,e.y,lastPen?6:2,e.z||0);if(byP)R.ft.push({x:e.x+rnd(-6,6),y:e.y-14+rnd(-4,4),t:.8,s:part==='head'?`헤드샷 ${Math.round(dmg)}`:String(Math.round(dmg)),c:part==='head'?'#ffd84a':lastPen?'#f4ecd0':'#9ab0c8'});
  if(byP&&e.fac==='scav'&&R.pf==='scav'&&!e.angry){for(const o of R.enemies)if(o.fac==='scav'&&!o.dead&&hyp(o.x-e.x,o.y-e.y)<800)o.angry=true;e.angry=true;addLog('스캐브들이 적대합니다!')}
@@ -86,7 +90,7 @@ function hitEnemy(e,am,b){lastPen=true;const atk=b&&b.src?b.src:P,byP=atk===P;co
   if(!e.sees){e.face=Math.atan2(atk.y-e.y,atk.x-e.x);const cv=findCover(e,atk.x,atk.y,atk.z||0);if(cv){e.state='cover';e.coverPt=cv;e.coverT=rnd(1.0,1.8);e.path=null}else{e.state='inv';e.goal=e.lastSeen;e.path=null}}
   else if(e.supp>.65&&e.state==='combat'){const cv=findCover(e,atk.x,atk.y,atk.z||0);if(cv){e.state='cover';e.coverPt=cv;e.coverT=rnd(1.1,2.0);e.path=null;enemySay(e,'cover')}}
  }else if(!e.sees){e.face=Math.atan2(atk.y-e.y,atk.x-e.x);e.state='inv';e.goal=e.lastSeen;e.path=null}}
-function killE(e,hs,byP,atk,isNade){if(e.isDummy){e.dead=true;e.resetT=2.0;SND.kill();R.killT=.25;addLog(`🎯 ${e.dummyName} 격파!${hs?' (헤드샷)':''} · 2초 후 복구`);return}e.dead=true;if(NET.live&&NET.mode==='host')NET.ev.push(['k',R.enemies.indexOf(e),atk&&atk.net?atk.id:byP?'h':0,hs?1:0]);addBlood(e.x,e.y,14,e.z||0);if(byP){const cw=meleeKill?null:curW(),wk=meleeKill||(cw&&cw.k),isSup=!isNade&&!!(cw&&(DB[wk].sup||wst(cw).alert<1)),noArm=!S.eq.armor;if(e.fac==='pmc')S.st.pmcKills=(S.st.pmcKills||0)+1;else if(e.fac==='scav')S.st.scavKills=(S.st.scavKills||0)+1;qBump(o=>o.t==='kill'&&(!o.f||o.f===e.fac||o.f===e.type||(!RAIDERS_ON&&o.f==='raider'&&e.fac==='pmc'))&&(!o.hs||hs)&&(!o.map||o.map===S.mapSel)&&(!o.night||R.night)&&(!o.nade||isNade)&&(!o.noArmor||noArm)&&(!o.sup||isSup)&&(!o.bolt||(wk&&WGRP.bolt.has(wk)))&&(!o.shotgun||(wk&&WGRP.shotgun.has(wk)))&&(!o.wgrp||(wk&&WGRP[o.wgrp]&&WGRP[o.wgrp].has(wk))));R.kills++;R.xp=(R.xp||0)+(e.type==='boss'?600:e.fac==='pmc'?250:e.type==='raider'?300:80)+(hs?50:0);R.killLog=R.killLog||[];R.killLog.push({t:R.time||0,n:ET[e.type].n,w:isNade?'수류탄':(wk?DB[wk].s:'무기'),hs:!!hs,dist:Math.round(hyp(e.x-P.x,e.y-P.y)/T)});SND.kill();R.killT=.5;addLog(`${ET[e.type].n} 사살${hs?' · 헤드샷':''}${isNade?' · 수류탄':''}`)}
+function killE(e,hs,byP,atk,isNade){if(e.isDummy){e.dead=true;e.resetT=2.0;SND.kill();R.killT=.25;addLog(`🎯 ${e.dummyName} 격파!${hs?' (헤드샷)':''} · 2초 후 복구`);return}e.dead=true;if(NET.live&&NET.mode==='host')NET.ev.push(['k',R.enemies.indexOf(e),atk&&atk.net?atk.id:byP?'h':0,hs?1:0]);addBlood(e.x,e.y,14,e.z||0);if(byP){const cw=meleeKill?null:curW(),wk=meleeKill||(cw&&cw.k),isSup=!isNade&&!!(cw&&(DB[wk].sup||wst(cw).alert<1)),noArm=!S.eq.armor;if(e.fac==='pmc')S.st.pmcKills=(S.st.pmcKills||0)+1;else if(e.fac==='scav')S.st.scavKills=(S.st.scavKills||0)+1;qBump(o=>o.t==='kill'&&(!o.f||o.f===e.fac||o.f===e.type||(!RAIDERS_ON&&o.f==='raider'&&e.fac==='pmc'))&&(!o.hs||hs)&&(!o.map||o.map===S.mapSel)&&(!o.night||R.night)&&(!o.nade||isNade)&&(!o.noArmor||noArm)&&(!o.sup||isSup)&&(!o.bolt||(wk&&WGRP.bolt.has(wk)))&&(!o.shotgun||(wk&&WGRP.shotgun.has(wk)))&&(!o.wgrp||(wk&&WGRP[o.wgrp]&&WGRP[o.wgrp].has(wk))));R.kills++;R.xp=(R.xp||0)+(e.type==='boss'||e.type==='bd'?600:e.fac==='pmc'?250:e.type==='raider'?300:80)+(hs?50:0);R.killLog=R.killLog||[];R.killLog.push({t:R.time||0,n:ET[e.type].n,w:isNade?'수류탄':(wk?DB[wk].s:'무기'),hs:!!hs,dist:Math.round(hyp(e.x-P.x,e.y-P.y)/T)});SND.kill();R.killT=.5;addLog(`${ET[e.type].n} 사살${hs?' · 헤드샷':''}${isNade?' · 수류탄':''}`)}
  const g=G(7,8,'cont');addItem(g,mk(e.w.at,ri(10,40)));addItem(g,e.w);if(isMagW(e.w)){for(let i=0;i<ri(e.rich?1:0,e.rich?3:1);i++){const m=mk(e.w.mg||DB[e.w.k].std);m.cnt=ri(Math.floor(DB[m.k].cap*.3),DB[m.k].cap);m.at=e.w.at;addItem(g,m)}}if(e.arm)addItem(g,e.arm);if(e.helm)addItem(g,e.helm);
  if(e.bag){const b=mk(e.bag);fill(b.grid,LT.duffle,ri(1,3));addItem(g,b)}fill(g,LT.body,e.rolls);if(e.rich)fill(g,LT.safe,1);
  if(e.fac==='pmc'||e.type==='boss'||e.type==='raider'){
@@ -96,7 +100,7 @@ function killE(e,hs,byP,atk,isNade){if(e.isDummy){e.dead=true;e.resetT=2.0;SND.k
   if(byP&&!R.isRange){S.trophies=S.trophies||[];S.trophies.unshift({...dt_.tag,dist:Math.round(hyp(e.x-P.x,e.y-P.y)/T)});if(S.trophies.length>50)S.trophies.length=50}
  }
  R.conts.push({x:e.x,y:e.y,z:e.z||0,type:'body',name:(e.callsign?`${ET[e.type].n} ${e.callsign}`:ET[e.type].n)+' 시체',grid:g,searched:false,t:1.5,face:e.face,spr:lookOf(e.look,e.arm,e.helm,e.bag,null,1)})}
-function hitPlayer(am,b){const part=wsel(PHIT)[0];P.hitAt=P.hitAt||{};P.hitAt[part]=R.time;let dmg=am.dmg*.7;lastPen=true;
+function hitPlayer(am,b){const of=hitOff(b,P.x,P.y,P.r+1);const part=of==null?wsel(PHIT)[0]:of<HS_R?'head':of<TH_R?(Math.random()<.62?'thorax':'stomach'):wsel([['larm',1],['rarm',1],['lleg',1.4],['rleg',1.4]])[0];P.hitAt=P.hitAt||{};P.hitAt[part]=R.time;let dmg=am.dmg*.7;lastPen=true;
  if(part==='head'){dmg=armorHit(S.eq.helmet,am,dmg);if(S.eq.eye)dmg*=1-(DB[S.eq.eye.k].eyeRed||0);if(!lastPen)tinnitus(1.1)}else if(part==='thorax'||part==='stomach')dmg=torsoHit(S.eq.armor,am,dmg,fromFront(b,P.a));
  const by=b.pn||(b.src?ET[b.src.type].n:'적'),wName=b.wn||(b.src?DB[b.src.w.k].n:''),amName=am&&(am.s||am.n)||'';if(P.buffs&&P.buffs.dmgRed&&P.buffs.dmgRed.t>0)dmg*=P.buffs.dmgRed.m;const dot=(b.vx||b.vy)?(b.vx*Math.cos(P.a)+b.vy*Math.sin(P.a))/Math.max(1,hyp(b.vx,b.vy)):-1;const hDir=dot<-.45?'정면':dot>.45?'후면':'측면';R.lastHit={by,w:wName,ammo:amName,part,pen:lastPen,dmg:Math.round(dmg),dir:hDir};R.hitLog=R.hitLog||[];R.hitLog.push({t:R.time||0,by,w:wName,ammo:amName,part,pen:lastPen,dmg:Math.round(dmg),dir:hDir});if(R.hitLog.length>24)R.hitLog.shift();R.partDmg=R.partDmg||{};R.partDmg[part]=(R.partDmg[part]||0)+dmg;dmgPart(part,dmg,by);if(lastPen&&Math.random()<.18&&(P.bleed[part]||0)<2&&!(P.buffs&&P.buffs.noBleed>0)){const hv=Math.random()<.35||P.bleed[part]===1;P.bleed[part]=hv?2:1;addLog(`${PN[part]} ${hv?'심한 출혈!':'출혈'}`)}if(lastPen&&/leg|arm/.test(part)&&dmg>=14&&!P.frac[part]&&Math.random()<.22){P.frac[part]=1;addLog(`${PN[part]} 골절!`)}
  R.hurtT=.35;R.shake=4;buzz(45);SND.hurt();addBlood(P.x,P.y,4,P.z||0);R.pings.push({a:Math.atan2(-b.vy,-b.vx),t:1.2,hit:1})}
@@ -1128,7 +1132,7 @@ function updBullets(dt){
    else if(hitKind==='peer'){
     const sr=b.src||P;
     if(b.isAgs)detonateAgs(b.x,b.y,hitObj.z||bz,b.src);
-    else NET.send(hitObj.conn,{t:'h',am:b.am,vx:b.vx,vy:b.vy,pn:b.pn||(sr.type&&ET[sr.type]?ET[sr.type].n:'적'),wn:b.wn});
+    else NET.send(hitObj.conn,{t:'h',of:+(hitOff(b,hitObj.x,hitObj.y,(hitObj.r||13)+1)||0).toFixed(2),am:b.am,vx:b.vx,vy:b.vy,pn:b.pn||(sr.type&&ET[sr.type]?ET[sr.type].n:'적'),wn:b.wn});
     SND.flesh(hitObj.x,hitObj.y);dead=true;
    }else if(hitKind==='wall'){
     if(b.isAgs)detonateAgs(b.x,b.y,bz,b.src);else{R.sparks.push({x:b.x,y:b.y,z:bz,t:.15});wallDust(b.x,b.y,bz);SND.wall(b.x,b.y)}dead=true;

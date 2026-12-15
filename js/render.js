@@ -684,7 +684,7 @@ NET.onGlass=k=>{if(!NET.live||!k)return;if(NET.mode==='guest')NET.send(NET.hostC
 NET.onPing=(x,y,z)=>{if(!NET.live)return;const rx=Math.round(x),ry=Math.round(y);if(NET.mode==='guest')NET.send(NET.hostConn,{t:'pg',x:rx,y:ry,z});else NET.ev.push(['pg','h',NET.name||'방장',rx,ry,z])};
 NET.onNade=g=>{const gz=g.z||0;if(NET.mode==='guest')NET.send(NET.hostConn,{t:'ng',x:Math.round(g.x),y:Math.round(g.y),vx:+g.vx.toFixed(1),vy:+g.vy.toFixed(1),k:g.k,z:gz});else NET.ev.push(['ng','h',Math.round(g.x),Math.round(g.y),+g.vx.toFixed(1),+g.vy.toFixed(1),g.k,gz])};
 NET.peerHit=b=>{const sr=b.src||P,bz=b.z||0,btz=b.tz!=null?b.tz:bz;for(const q of R.peers){if(q.dead||q===b.src||(q.x-b.x)**2+(q.y-b.y)**2>=(q.r+1)**2||!hostile(sr,q))continue;const qz=q.z||0;if(qz!==bz&&!(bz!==btz&&qz===btz))continue;
-  NET.send(q.conn,{t:'h',am:b.am,vx:b.vx,vy:b.vy,pn:b.pn||(sr.type&&ET[sr.type]?ET[sr.type].n:'적'),wn:b.wn});SND.flesh(q.x,q.y,qz);return true}return false};
+  NET.send(q.conn,{t:'h',of:+(hitOff(b,q.x,q.y,(q.r||13)+1)||0).toFixed(2),am:b.am,vx:b.vx,vy:b.vy,pn:b.pn||(sr.type&&ET[sr.type]?ET[sr.type].n:'적'),wn:b.wn});SND.flesh(q.x,q.y,qz);return true}return false};
 
 // ----- 매 프레임 / 스냅샷 -----
 NET.onShoot=(bb,x,y,a,d,own,src)=>{bb.wn=d.n;if(own==='p')bb.pn=NET.name;else if(src&&src.net)bb.pn=src.name;
@@ -726,7 +726,7 @@ NET.tryRejoin=attempt=>{
 NET.gData=m=>{if(!m||!m.t)return;
  if(m.t==='lobby')return NET.onLobby(m);if(m.t==='start')return NET.gStart(m);if(!NET.live)return;
  if(m.t==='s')return NET.onSnap(m);
- if(m.t==='h'){hitPlayer(DB[m.am],{vx:m.vx,vy:m.vy,src:null,pn:m.pn,wn:m.wn});return}
+ if(m.t==='h'){hitPlayer(DB[m.am],{vx:m.vx,vy:m.vy,of:m.of!=null&&isFinite(+m.of)?clamp(+m.of,0,1):null,src:null,pn:m.pn,wn:m.wn});return}
  if(m.t==='hc'){R.hitT=.15;return}
  if(m.t==='end'){if(state==='raid'){toast(NET.srv?'서버에서 작전이 종료되었습니다':'방장이 작전을 중단했습니다');R.quit=true;endRaid('mia')}}};
 NET.onSnap=m=>{

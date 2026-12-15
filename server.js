@@ -1690,8 +1690,11 @@ class RaidRoom {
   }
   hitEnemy(e, am, b) {
     const atk = b && b.src;
+    // 탄 궤적이 중심에서 떨어진 정도로 부위 결정(클라이언트 hitOff와 동일: 머리 0.2 / 흉부 0.52)
+    let of = null;
+    if (b && b.x != null && (b.vx || b.vy) && !b.isNade) of = Math.min(1, Math.abs((e.x - b.x) * b.vy - (e.y - b.y) * b.vx) / Math.hypot(b.vx, b.vy) / ((e.r || 13) + 2));
     const r = Math.random();
-    const part = r < .1 ? 'head' : r < .4 ? 'thorax' : 'body';
+    const part = of == null ? (r < .1 ? 'head' : r < .4 ? 'thorax' : 'body') : of < .2 ? 'head' : of < .52 ? 'thorax' : 'body';
     let dmg = am.dmg;
     const front = !b || !(b.vx || b.vy) ? true : (b.vx * Math.cos(e.face) + b.vy * Math.sin(e.face)) < 0;
     if (part === 'head') dmg = this.armorHit(e.helm, am, dmg).dmg;
@@ -1762,7 +1765,7 @@ class RaidRoom {
         b.x = x0 + dx * maxT; b.y = y0 + dy * maxT; b.dist += tot * maxT;
         if (hitKind === 'e') { this.hitEnemy(hitObj, DB[b.am], b); dead = true; }
         else if (hitKind === 'p') {
-          hitObj.conn.send({ t: 'h', am: b.am, vx: b.vx, vy: b.vy, pn: b.pn, wn: b.wn });
+          hitObj.conn.send({ t: 'h', of: +Math.min(1, Math.abs((hitObj.tx - b.x) * b.vy - (hitObj.ty - b.y) * b.vx) / Math.hypot(b.vx, b.vy) / ((hitObj.r || 13) + 1)).toFixed(2), am: b.am, vx: b.vx, vy: b.vy, pn: b.pn, wn: b.wn });
           if (b.src && b.src.net && b.src.conn) b.src.conn.send({ t: 'hc' });
           dead = true;
         } else if (hitKind === 'wall') dead = true;
@@ -1786,7 +1789,7 @@ class RaidRoom {
               let hit = (p.tx - b.x) ** 2 + (p.ty - b.y) ** 2 < rr;
               if (!hit) for (const ms of [100, 200]) { const q = this.posAt(p, ms); if ((q[0] - b.x) ** 2 + (q[1] - b.y) ** 2 < rr) { hit = true; break; } }
               if (!hit) continue;
-              p.conn.send({ t: 'h', am: b.am, vx: b.vx, vy: b.vy, pn: b.pn, wn: b.wn });
+              p.conn.send({ t: 'h', of: +Math.min(1, Math.abs((p.tx - b.x) * b.vy - (p.ty - b.y) * b.vx) / Math.hypot(b.vx, b.vy) / ((p.r || 13) + 1)).toFixed(2), am: b.am, vx: b.vx, vy: b.vy, pn: b.pn, wn: b.wn });
               if (b.src && b.src.net && b.src.conn) b.src.conn.send({ t: 'hc' });
               dead = true; break;
             }

@@ -263,7 +263,13 @@ function losCross(ax,ay,zA,bx,by,zB,mode){
  return true;
 }
 function los(ax,ay,bx,by){return losZ(ax,ay,bx,by,0)}
-const MAPCFG={gz:{n:'그라운드 제로',d:'도심 · 다층(B1~3F) · 25분 · 탈출 6곳',scav:15,raider:0,pmc:[2,2,2],limit:25*60,easy:1},factory:{n:'공장',d:'초근접 CQB · 다층(B1~3F) · 20분 · 탈출 3곳',scav:9,raider:1,pmc:[2,2],limit:20*60,easy:0,factory:1}};
+const MAPCFG={gz:{n:'그라운드 제로',d:'도심 · 다층(B1~3F) · 25분 · 탈출 6곳',scav:15,raider:0,pmc:[2,2,2],limit:25*60,easy:1},factory:{n:'공장',d:'초근접 CQB · 다층(B1~3F) · 20분 · 탈출 3곳',scav:9,raider:1,pmc:[2,2],limit:20*60,easy:0,factory:1},terminal:{n:'터미널',d:'임시 테스트맵 · 빈 공간 · 블랙 디비전 · 20분 · 탈출 1곳',scav:0,raider:0,pmc:[],bd:3,limit:20*60,easy:0,terminal:1}};
+// 터미널: 임시 테스트맵(빈 사각 공간, 서쪽 출발·동쪽 탈출). 정식 맵 제작 전까지 블랙 디비전 시험용
+function genTerminal(){const W=60,H=40,m=new Uint8Array(W*H).fill(2);R.W=W;R.H=H;R.map=m;R.rooms=[];const id=(x,y)=>y*W+x;for(let x=0;x<W;x++){m[id(x,0)]=1;m[id(x,H-1)]=1}for(let y=0;y<H;y++){m[id(0,y)]=1;m[id(W-1,y)]=1}
+ R.layers={0:m};R.bldMap={0:new Uint8Array(W*H)};R.blds=[];R.links=[];R.stairs=[];R.stairM=new Uint8Array(W*H);R.props=[];R.doors=[];R.mounts=[];
+ R.geo={outer:null,factory:1,roads:[],plazas:[],parks:[],blds:[],cars:[],b1Props:[]};
+ R.zones=[['터미널 시험 구역',30,20]];R.spawn={x:4.5*T,y:20.5*T};R.exts=[{n:'동쪽 출구',px:56*T,py:20.5*T}];R.conts=[];
+ R.var=new Uint8Array(W*H);for(let i=0;i<W*H;i++)R.var[i]=Math.random()*256|0;buildGeo(R)}
 function genFactory(){
  // 참고: 참고자료/Factory_Map.webp (2024 리워크 공장 · B1 / 1F / 2F / 3F 4층 블루프린트)
  const W=68,H=64,m=new Uint8Array(W*H).fill(6);R.W=W;R.H=H;R.map=m;R.rooms=[];
@@ -995,13 +1001,13 @@ function buildWorld(){
       if(h===9||h===27){g.fillStyle='rgba(110,68,40,.16)';g.fillRect(sx+5,sy+2,5,4)}
      }
     }
-    const haz=(hx,hy,hw,hh)=>{if(!inCh(hx,hy,hw,hh))return;g.fillStyle='#1a1814';g.fillRect(hx,hy,hw,hh);g.fillStyle='#d4a22a';for(let i=0;i<hw;i+=8)g.fillRect(hx+i,hy,4,hh)};
+    const haz=(hx,hy,hw,hh)=>{if(R.cfg.terminal||!inCh(hx,hy,hw,hh))return;g.fillStyle='#1a1814';g.fillRect(hx,hy,hw,hh);g.fillStyle='#d4a22a';for(let i=0;i<hw;i+=8)g.fillRect(hx+i,hy,4,hh)};
     haz(10*TS,13*TS,5*TS,3);haz(10*TS,16*TS,5*TS,3);haz(7*TS,55*TS,6*TS,3);haz(49*TS,44*TS,6*TS,3);haz(51*TS,8*TS,6*TS,3);haz(28*TS,48*TS,5*TS,3);
     g.fillStyle='rgba(212,162,42,.34)';
-    if(inCh(18*TS,20*TS,30*TS,2))g.fillRect(18*TS,20*TS,30*TS,2);
-    if(inCh(31*TS,24*TS,2,20*TS))g.fillRect(31*TS,24*TS,2,20*TS);
+    if(!R.cfg.terminal&&inCh(18*TS,20*TS,30*TS,2))g.fillRect(18*TS,20*TS,30*TS,2);
+    if(!R.cfg.terminal&&inCh(31*TS,24*TS,2,20*TS))g.fillRect(31*TS,24*TS,2,20*TS);
     for(const[gx_,gy_]of[[33,24],[40,24],[33,38],[40,38]]){
-     if(!inCh(gx_*TS,gy_*TS,TS*2,TS))continue;
+     if(R.cfg.terminal||!inCh(gx_*TS,gy_*TS,TS*2,TS))continue;
      g.fillStyle='#1c1e20';g.fillRect(gx_*TS,gy_*TS,TS*2,TS);
      g.fillStyle='#4e545c';for(let i=2;i<TS*2-2;i+=4)g.fillRect(gx_*TS+i,gy_*TS+2,2,TS-4);
     }
@@ -1084,7 +1090,7 @@ function buildWorld(){
     if((h&31)<3){g.fillStyle='rgba(22,22,20,.5)';let cx=sx+(h>>5)%12,cy=sy+(h>>9)%12;for(let i=0;i<6;i++){g.fillRect(cx,cy,1,1);cx+=(h>>(i+3))&1?1:0;cy+=1}}
     else if((h&63)===7){g.fillStyle='rgba(18,20,16,.22)';g.fillRect(sx+3,sy+4,7,4);g.fillRect(sx+5,sy+3,4,6)}
    }
-   if(R.geo&&R.geo.factory&&v===2){
+   if(R.geo&&R.geo.factory&&!R.cfg.terminal&&v===2){
     if((h&127)===11){g.fillStyle='#1c1e20';g.fillRect(sx+4,sy+4,8,8);g.fillStyle='#4a5058';for(let i=5;i<12;i+=2)g.fillRect(sx+i,sy+5,1,6)}
     else if((h&63)===21){g.fillStyle='rgba(120,66,34,.22)';g.fillRect(sx+2,sy+6,6,3);g.fillRect(sx+4,sy+5,3,5)}
    }
@@ -1672,10 +1678,12 @@ const ET={scav:{n:'스캐브',fac:'scav',hp:{head:35,thorax:85,body:330},spr:12,
  kit(){const k=wsel([['ak',3],['m4',2],['mp7',1.2],['vss',.8],['svd',.6],['mp5',1]])[0],w=mk(k);w.at=CAL_AP[DB[k].cal];if(DB[k].ext&&Math.random()<.3)w.mg=DB[k].ext;for(const mk_ of ['dot','s2','comp','sup','grip','laser'].sort(()=>Math.random()-.5).slice(0,ri(1,2))){const m=mk(mk_);if(compat(w,m)&&!w.mods[DB[mk_].mt])w.mods[DB[mk_].mt]=m}w.mag=magCap(w);return{w,arm:armP(wsel([['b23',4],['gzhel',1.5],['a6b13',1.2],['tv110',.6],['jpc',.4]])[0]),helm:Math.random()<.7?mk('helm2'):mk('helm1'),bag:Math.random()<.5?'bag2':null,rolls:ri(2,4),rich:1}}},
  pmc:{n:'PMC',fac:'pmc',hp:{head:35,thorax:85,body:380},spr:5.5,react:[.55,.9],sight:800,turn:5,col:'#4a5236',
  kit(){const k=wsel([['m4',3],['ak',3],['mp7',1.2],['vss',.7],['sks',.8],['mp5',1.5],['svd',.6]])[0],w=mk(k);w.at=Math.random()<.35?CAL_AP[DB[k].cal]:CAL_AMMO[DB[k].cal];if(DB[k].ext&&Math.random()<.35)w.mg=DB[k].ext;for(const mk_ of ['dot','s2','comp','sup','grip','laser'].sort(()=>Math.random()-.5).slice(0,ri(1,3))){const m=mk(mk_);if(compat(w,m)&&!w.mods[DB[mk_].mt])w.mods[DB[mk_].mt]=m}w.mag=magCap(w);return{w,arm:armP(wsel([['b23',3],['gzhel',1.5],['a6b13',1],['korund',.4],['avs',.6],['jpc',.5],['tv110',.5],['slick',.4]])[0]),helm:mk(Math.random()<.75?'helm2':'helm1'),bag:Math.random()<.75?(Math.random()<.4?'bag3':'bag2'):null,rolls:ri(2,4),rich:1}}},
+ bd:{n:'블랙 디비전',fac:'pmc',hp:{head:35,thorax:85,body:420},spr:1.2,aimJ:2,react:[.22,.36],sight:1000,turn:9,col:'#1c1e22',
+ kit(){const k=wsel([['hk416',3],['scarh',2],['mdr762',1.5]].filter(([k])=>DB[k]))[0],w=mk(k);w.at=CAL_AP[DB[k].cal]||CAL_AMMO[DB[k].cal];if(DB[k].ext)w.mg=DB[k].ext;for(const mk_ of ['s4','holo','dot','sup','grip','laser']){if(!DB[mk_])continue;const m=mk(mk_);if(compat(w,m)&&!w.mods[DB[mk_].mt])w.mods[DB[mk_].mt]=m}w.mag=magCap(w);return{w,arm:armP('zabralo'),helm:mk('vulcan'),bag:'bag3',rolls:4,rich:1}}},
  boss:{n:'보스 콜론타이',fac:'raider',hp:{head:65,thorax:160,body:680},spr:4.8,react:[.45,.75],sight:780,turn:5.5,col:'#202b3a',
  kit(){const k=Math.random()<.6?'rpk':'pp19',w=mk(k);w.at=CAL_AP[DB[k].cal];if(DB[k].ext)w.mg=DB[k].ext;const sm=mk('holo');if(compat(w,sm))w.mods.sight=sm;w.mag=magCap(w);return{w,arm:armP(Math.random()<.6?'korund':'a6b13'),helm:mk(Math.random()<.5?'altyn':'bastion'),bag:'bag3',rolls:5,rich:1}}}};
 const PMC_NAMES=['Kobra-7','Valkyrie','Berezov','Ghost_KR','Sokol-4','TarkovFox','Dima_RU','Reaper99','Mantis','Kestrel','Wolfpack','Nomad-2','Sable','Raptor','Volk','Viper-6','Raven','Jackal','Bear-11','USEC-42'];
-function mkEnemy(type,x,y,team,look,z){const t=ET[type],k=t.kit();if(k.w){if(type==='scav'){k.w.maxDur=ri(72,90);k.w.dur=ri(46,k.w.maxDur)}else{k.w.maxDur=ri(88,100);k.w.dur=ri(74,k.w.maxDur)}}return{type,fac:t.fac,team:team||type,callsign:type==='boss'?'콜론타이':(type==='pmc'||type==='raider')?pick(PMC_NAMES):null,lvl:type==='boss'?60:type==='raider'?ri(28,50):type==='pmc'?ri(6,48):ri(1,15),tgt:null,look:look||(type==='scav'?scavLook():type==='boss'?{body:'#202b3a',glove:'#1a1b18',band:'#d84040'}:type==='raider'?{body:'#2e3238',glove:'#1e1f1a'}:{body:'#4a5236'}),x,y,z:z||0,linkCd:0,r:13,face:rnd(0,6.28),hp:{...t.hp},...k,state:'patrol',path:null,wait:rnd(0,3),cool:0,rel:0,burst:0,bp:0,react:0,sees:false,sightT:rnd(0,.2),alertT:0,lostT:0,strafeT:0,sd:0,stuck:0,stun:0,moving:false,dead:false,meds:type==='pmc'||type==='boss'?2:type==='raider'?1:0,nades:type==='pmc'?(Math.random()<.45?2:1):type==='boss'?2:type==='raider'?1:0,nadeCd:rnd(4,8),nadeWind:0,nadeAim:null,peekT:rnd(2.2,3.8),coverT:0,healT:0,holdT:0,shotsOnTgt:0,supp:0,role:'anchor',voT:0,coverPt:null}}
+function mkEnemy(type,x,y,team,look,z){const t=ET[type],k=t.kit();if(k.w){if(type==='scav'){k.w.maxDur=ri(72,90);k.w.dur=ri(46,k.w.maxDur)}else{k.w.maxDur=ri(88,100);k.w.dur=ri(74,k.w.maxDur)}}return{type,fac:t.fac,team:team||type,callsign:type==='boss'?'콜론타이':(type==='pmc'||type==='raider'||type==='bd')?pick(PMC_NAMES):null,lvl:type==='boss'||type==='bd'?60:type==='raider'?ri(28,50):type==='pmc'?ri(6,48):ri(1,15),tgt:null,look:look||(type==='bd'?{body:'#1c1e22',glove:'#111214',band:'#c8c8c8'}:type==='scav'?scavLook():type==='boss'?{body:'#202b3a',glove:'#1a1b18',band:'#d84040'}:type==='raider'?{body:'#2e3238',glove:'#1e1f1a'}:{body:'#4a5236'}),x,y,z:z||0,linkCd:0,r:13,face:rnd(0,6.28),hp:{...t.hp},...k,state:'patrol',path:null,wait:rnd(0,3),cool:0,rel:0,burst:0,bp:0,react:0,sees:false,sightT:rnd(0,.2),alertT:0,lostT:0,strafeT:0,sd:0,stuck:0,stun:0,moving:false,dead:false,meds:type==='bd'?3:type==='pmc'||type==='boss'?2:type==='raider'?1:0,nades:type==='bd'?2:type==='pmc'?(Math.random()<.45?2:1):type==='boss'?2:type==='raider'?1:0,nadeCd:rnd(4,8),nadeWind:0,nadeAim:null,peekT:rnd(2.2,3.8),coverT:0,healT:0,holdT:0,shotsOnTgt:0,supp:0,role:'anchor',voT:0,coverPt:null}}
 const sprOf=e=>lookOf(e.look,e.arm,e.helm,e.bag,e.w&&e.w.k,0);
 
 function startRaid(scav){
@@ -1684,13 +1692,13 @@ function startRaid(scav){
  const rMod=RAID_MOD_ON&&RAID_MODS[S.raidMod||'normal']||RAID_MODS.normal;
  R={pf:scav?'scav':'pmc',plook:scav?scavLook():{body:'#5f7442',glove:'#2a3020',band:'#8bc34a'},scav,night:!!S.night,mod:rMod,mapId:S.mapSel||'gz',time:0,limit:MAPCFG[S.mapSel||'gz'].limit,cfg:MAPCFG[S.mapSel||'gz'],bullets:[],enemies:[],pings:[],sparks:[],flashes:[],nades:[],smokes:[],flashT:0,kills:0,fx:[],ft:[],vo:[],tPings:[],sqNadeCd:{},cas:[],blood:[],open:null,act:null,extT:0,hitT:0,hurtT:0,log:[],cx:0,cy:0,pathBudget:0,dead:null,lootStart:0};
  R.mp=NET.seed!=null;withSeed(NET.seed,()=>{
-  (R.cfg.factory?genFactory:genGZ)();
+  (R.cfg.terminal?genTerminal:R.cfg.factory?genFactory:genGZ)();
   if(rMod.id==='lockdown'&&R.conts){for(const c of R.conts)if(c.grid&&c.type!=='pile'&&Math.random()<.35)fill(c.grid,LT.safe,1)}
   const gzDrops=[[98,52],[68,48],[66,108],[58,125]];let dp=null;
   if(R.cfg.easy){const[dx,dy]=pick(gzDrops);dp=randWalkZ(dx,dy,4,0,0)||{x:dx*T,y:dy*T,z:0}}
-  else if(!R.cfg.factory)dp=randWalk(null,null,0,500);
+  else if(!R.cfg.factory&&!R.cfg.terminal)dp=randWalk(null,null,0,500);
   if(dp)R.airdrop={x:dp.x,y:dp.y,z:0,dropAt:rMod.id==='hotdrop'?rnd(95,145):rnd(360,540),warned:false,dropped:false,smokeT:0};
-  const wr=Math.random();const w0=R.cfg.factory?'clear':(wr<.55?'clear':wr<.8?'fog':'rain');
+  const wr=Math.random();const w0=R.cfg.factory||R.cfg.terminal?'clear':(wr<.55?'clear':wr<.8?'fog':'rain');
   R.weather={cur:w0,next:w0,blend:1,nextAt:R.cfg.factory?99999:rnd(140,230),lightT:0,nextBolt:rnd(10,24)};
  });NET.seed=null;buildWorld();buildMini();
  P={x:R.spawn.x,y:R.spawn.y,z:0,visualZ:0,linkCd:0,r:13,a:0,hp:{...MAXHP},bleed:{},frac:{},stam:100,pain:0,wi:'primary',cool:0,rel:0,recoil:0,ads:false,sneak:false,heal:null,trig:false,moving:false,nadeCool:0,light:false,nvg:false};
@@ -1713,6 +1721,8 @@ function startRaid(scav){
    R.enemies.push(mkEnemy('pmc',q.x,q.y,'sq'+si,{body:pc[0],glove:pc[1],band:pc[2]},q.z||0));
   }
  }
+ // 블랙 디비전 분대(6등급 장비·정밀 조준): 출발점에서 먼 곳
+ if(R.cfg.bd){const sp_=randWalk(null,null,0,R.cfg.terminal?1100:dMinP);if(sp_)for(let i=0;i<R.cfg.bd;i++){const q=randWalk(sp_.x/T|0,sp_.y/T|0,3,R.cfg.terminal?900:dMin)||sp_;R.enemies.push(mkEnemy('bd',q.x,q.y,'bd',null,0))}}
  const rp=RAIDERS_ON&&R.cfg.raider&&randWalk(null,null,0,dMinP);if(rp)for(let i=0;i<ri(1,2);i++){const q=randWalk(rp.x/T|0,rp.y/T|0,4,dMin);if(q)R.enemies.push(mkEnemy('raider',q.x,q.y))}
  if(RAIDERS_ON&&rMod.id==='lockdown'){const lr=randWalk(null,null,0,1700);if(lr)for(let i=0;i<2;i++){const q=randWalk(lr.x/T|0,lr.y/T|0,4,1550)||lr;R.enemies.push(mkEnemy('raider',q.x,q.y,'lockdown'))}}
  // 그라운드 제로 보스 '콜론타이' 비활성화 (사용자 요청)
@@ -1788,7 +1798,7 @@ const DEPLOY_NODES=[
  {id:'reserve',n:'리저브',x:19,y:61,open:0,diff:'상급 · 군사 기지',ds:'지하 벙커와 군수 창고가 밀집한 폐쇄 군사 기지.'},
  {id:'lighthouse',n:'등대',x:16,y:76,open:0,diff:'최상급 · 해안/정수장',ds:'서부 해안도로와 로그(Rogue) 기지. 장거리 저격과 우회 침투 지역.'},
  {id:'shoreline',n:'해안선',x:30,y:88,open:0,diff:'중상급 · 리조트/해안',ds:'요양원 리조트와 남부 해안 마을. 다양한 루팅과 중장거리 교전 지역.'},
- {id:'terminal',n:'터미널',x:52,y:85,open:0,diff:'최종 구역 · 항만',ds:'봉쇄구역 탈출 최종 관문 항만 터미널.'}
+ {id:'terminal',n:'터미널',x:52,y:85,open:1,diff:'임시 테스트맵 · 블랙 디비전',ds:'정식 맵 제작 전 임시 시험장. 빈 공간에 블랙 디비전 분대(6등급 장비·정밀 조준)만 배치된다.'}
 ];
 const DEPLOY_EDGES=[['gz','streets'],['streets','interchange'],['interchange','customs'],['customs','factory'],['factory','reserve'],['labs','woods'],['woods','factory'],['reserve','lighthouse'],['lighthouse','shoreline'],['shoreline','terminal'],['woods','gz']];
 let deployScav=false,deployPick='gz',deployBgReady=false;
