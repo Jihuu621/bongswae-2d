@@ -1694,7 +1694,7 @@ function mkEnemy(type,x,y,team,look,z){const t=ET[type],k=t.kit();if(k.w){if(typ
 const sprOf=e=>lookOf(e.look,e.arm,e.helm,e.bag,e.w&&e.w.k,0);
 
 function startRaid(scav){
- if(scav){BK={eq:S.eq,pockets:S.pockets};const k=ET.scav.kit();S.eq={primary:k.w,primary2:null,secondary:null,helmet:k.helm,ear:null,armor:k.arm,rig:Math.random()<.5?mk('rig1'):null,backpack:Math.random()<.6?mk('bag1'):null,secure:null};S.pockets=G(4,1,'pocket');
+ if(scav){BK={eq:S.eq,pockets:S.pockets};const k=ET.scav.kit();S.eq={primary:k.w,primary2:null,secondary:null,helmet:k.helm,ear:null,armor:k.arm,rig:Math.random()<.5?mk('rig1'):null,backpack:Math.random()<.6?mk('bag1'):null,eye:null,melee:null,secure:null};S.pockets=G(4,1,'pocket');
   if(isMagW(k.w)){const m=mk(k.w.mg);m.cnt=DB[m.k].cap;m.at=k.w.at;addItem(S.pockets,m)}addItem(S.pockets,mk(k.w.at,ri(15,40)));addItem(S.pockets,mk('band'));if(Math.random()<.5)addItem(S.pockets,mk('ai2'))}
  const rMod=RAID_MODS[S.raidMod||'normal']||RAID_MODS.normal;
  R={pf:scav?'scav':'pmc',plook:scav?scavLook():{body:'#5f7442',glove:'#2a3020',band:'#8bc34a'},scav,night:!!S.night,mod:rMod,mapId:S.mapSel||'gz',time:0,limit:MAPCFG[S.mapSel||'gz'].limit,cfg:MAPCFG[S.mapSel||'gz'],bullets:[],enemies:[],pings:[],sparks:[],flashes:[],nades:[],smokes:[],flashT:0,kills:0,fx:[],ft:[],vo:[],tPings:[],sqNadeCd:{},cas:[],blood:[],open:null,act:null,extT:0,hitT:0,hurtT:0,log:[],cx:0,cy:0,pathBudget:0,dead:null,lootStart:0};
@@ -1740,7 +1740,7 @@ function startRaid(scav){
  showBrief();focusGame();SND.radio();fadeIn();addLog(`${R.cfg.n}${R.night?' (야간)':''} — 지도 [M]`);if(R.night)addLog(P.nvg?'야시경 가동 [N]':P.light?'손전등 켜짐 [L]':'야간 작전 — 손전등 [L] / 야시경 [N]');addLog(`작전 시작 — 탈출: ${R.exts.map(e=>e.n).join(', ')}`);save()}
 let briefT=0;function showBrief(){const b=$('#brief');b.innerHTML=`<h2>${R.cfg.n}${R.night?' · 🌙 야간':''}${R.mod&&R.mod.tag?' · '+R.mod.n:''}${R.scav?' · 스캐브':''}</h2><p>탈출 지점: <span class="k">${R.exts.map(e=>e.n).join(' · ')}</span></p><p>${R.mod&&R.mod.id!=='normal'?R.mod.d+' · ':''}${R.night?'야간 작전: 시야가 좁아지지만 상자 전리품이 늘어납니다. 손전등[L]이나 야시경[N]을 활용하세요.':R.cfg.easy?'그라운드 제로(B1~3F): 계단·지하 램프로 층을 오르내리고, 지도[M]에서 B/1/2/3 키로 층별 지도를 확인하세요.':'레이더가 돌아다니는 위험 지역입니다. 소리를 줄이고 움직이세요.'}</p><small>${touchMode?'왼쪽 엄지 이동 · 오른쪽 엄지 조준(크게 밀면 사격) · 위쪽 바: 치료/장전/가방/지도':'WASD 이동 · 마우스 조준/사격 · F 뒤지기 · G 투척 · L 전등 · N 야시경 · Tab 가방 · M 지도 · H 치료'}</small><small>눌러서 닫기</small>`;b.classList.remove('hide');clearTimeout(briefT);briefT=setTimeout(()=>b.classList.add('hide'),7000)}
 $('#brief').addEventListener('pointerdown',e=>{e.preventDefault();$('#brief').classList.add('hide');focusGame()});
-function carriedValue(){let v=0;for(const k in S.eq)if(S.eq[k]&&k!=='secure')v+=realSell(S.eq[k]);for(const e of S.pockets.items)v+=realSell(e.it);return v}
+function carriedValue(){let v=0;for(const k in S.eq)if(S.eq[k]&&k!=='secure'&&k!=='melee')v+=realSell(S.eq[k]);for(const e of S.pockets.items)v+=realSell(e.it);return v}
 function exitRange(){
  if(!R||!R.isRange)return;
  closeInv();$('#brief').classList.add('hide');$('#pause').classList.add('hide');paused=false;

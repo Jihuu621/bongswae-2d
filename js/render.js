@@ -218,6 +218,7 @@ function render(){
   lx.fillStyle=fg;lx.beginPath();lx.arc(fx_,fy_,42,0,PI*2);lx.fill();
   lx.fillStyle='#a8ffb8';lx.fillRect(fx_-1,fy_-1,3,3);
  }
+ if(R.melee&&R.melee.t>0&&!P.gone){const pz_=P.z||0,cx=X(P.x),cy=Y(P.y)-zOffOf(pz_),k_=1-R.melee.t/.16;lx.fillStyle=R.melee.t>.08?'#f4ecd0':'#9a9e98';for(let i=0;i<7;i++){const an=R.melee.a-.9+i*.3*Math.min(1,k_*2+.3),rr=7+(i%2);lx.fillRect(Math.round(cx+Math.cos(an)*rr),Math.round(cy+Math.sin(an)*rr),1,1)}}
  for(const f of R.flashes){const fz=f.z||0;if(pz<0?fz!==-1:fz<0)continue;const fx_=X(f.x),fy=Y(f.y)-zOffOf(fz);if(f.big){lx.fillStyle='#fff6c8';lx.fillRect(fx_-4,fy-4,9,9);lx.fillStyle='#f0a030';lx.fillRect(fx_-7,fy-1,15,3);lx.fillRect(fx_-1,fy-7,3,15)}else{lx.fillStyle='#fff2b0';lx.fillRect(fx_-1,fy-1,3,3);lx.fillStyle='#f0a030';lx.fillRect(fx_-3,fy,7,1);lx.fillRect(fx_,fy-3,1,7)}}
  for(const s of R.smokes){const sz=s.z||0;if(pz<0?sz!==-1:sz<0)continue;const sx=X(s.x),sy=Y(s.y)-zOffOf(sz),sr=Math.round(s.r*K),al=clamp(Math.min(s.t/2.5,(s.max-s.t)/.8),0,1);for(let i=0;i<7;i++){const a=i*.9+R.time*.25,ox_=Math.round(Math.cos(a)*sr*.32),oy_=Math.round(Math.sin(a)*sr*.32),rr=Math.round(sr*(i?0.55:0.75));lx.fillStyle=`rgba(192,198,188,${al*(i?.32:.48)})`;lx.fillRect(sx+ox_-rr,sy+oy_-rr,rr*2,rr*2)}}
  // 안개 · 야간 · 지하 어둠 · 손전등 · 야시경 (통합 360° 레이캐스트 + 부드러운 주변시야 페넘브라 + ADS 동적 시야)
@@ -553,7 +554,7 @@ NET.errText=e=>({load:'연결 서비스(PeerJS)를 불러오지 못했습니다.
 const mkPeerE=(id,name,x,y,idx)=>{const pc=PMC_BODY[(idx||0)%PMC_BODY.length];return{id,name,net:1,fac:'pmc',team:NET.game==='pvpve'?'p'+id:'me',x,y,z:0,tx:x,ty:y,r:13,a:0,ta:0,moving:false,dead:false,out:false,w:{k:null},look:{body:pc[0],glove:pc[1],band:pc[2]},arm:null,helm:null,bag:null,vis:false,snd:0}};
 NET.desc=()=>{const w=curW();return{look:R.plook,arm:S.eq.armor?{k:S.eq.armor.k}:null,helm:S.eq.helmet?{k:S.eq.helmet.k}:null,bag:S.eq.backpack?S.eq.backpack.k:null,wk:w?w.k:null}};
 NET.body=(q,x,y,items,name,z)=>{const g=G(7,8,'cont');for(const it of items||[])addItem(g,it);R.conts.push({x,y,z:z||0,type:'body',name:name+' 시체',grid:g,searched:false,t:1.5,face:0,spr:lookOf(q.look,q.arm,q.helm,q.bag,null,1)})};
-NET.gear=()=>{const items=[];for(const sl in S.eq){const it=S.eq[sl];if(it&&sl!=='secure')items.push(clone(it))}for(const e of S.pockets.items)items.push(clone(e.it));return items};
+NET.gear=()=>{const items=[];for(const sl in S.eq){const it=S.eq[sl];if(it&&sl!=='secure'&&sl!=='melee')items.push(clone(it))}for(const e of S.pockets.items)items.push(clone(e.it));return items};
 
 // ----- 로비 / 연결 -----
 NET.leave=()=>{if(NET.mode==='guest')NET.send(NET.hostConn,{t:'bye'});NET.live=false;NET.nohit=false;NET.final=false;NET.hostRes=null;NET.pz=false;NET.locked=false;NET.cancel=true;NET.srv=false;NET.leader=false;clearInterval(NET.qT);
@@ -659,6 +660,7 @@ NET.hostData=(c,m)=>{if(!m||!m.t)return;
   case 'bw':{const bw=R.brokenWin||(R.brokenWin=new Set());if(typeof m.k==='string'&&!bw.has(m.k)){bw.add(m.k);NET.ev.push(['bw',m.k])}break}
   case 'cs':{const c_=R.conts&&R.conts[m.ci];if(c_&&Array.isArray(m.items)){c_.grid.items=m.items;c_.searched=true;if(R.open===c_&&invOpen)renderInv();NET.ev.push(['cs',p.id,m.ci,m.items])}break}
   case 'dp':{if(m.it&&DB[m.it.k]){const dz=clamp(Math.round(+m.z||0),-1,2),dx=+m.x||0,dy=+m.y||0;NET.applyDrop(dx,dy,dz,m.it);NET.ev.push(['dp',p.id,dx,dy,dz,m.it])}break}
+  case 'ml':if(!q.dead)meleeHit(q,+m.x||0,+m.y||0,+m.a||0,clamp(Math.round(+m.z||0),-1,2),m.k);break;
   case 'pg':{if(NET.game==='coop'){const pz_=clamp(Math.round(+m.z||0),-1,2);R.tPings=R.tPings||[];R.tPings.push({x:+m.x||0,y:+m.y||0,z:pz_,name:q.name,t:6});SND.beep(2);NET.ev.push(['pg',p.id,q.name,Math.round(+m.x||0),Math.round(+m.y||0),pz_])}break}
   case 'px':if(!q.dead){q.dead=true;q.out=true;NET.ev.push(['px',q.id]);addLog(q.name+(m.why==='left'?' 이탈':' 탈출'))}break}};
 NET.applyDrop=(x,y,z,it)=>{if(!R||!it||!DB[it.k])return;let pile=R.conts.find(c=>c.type==='pile'&&(c.z||0)===z&&hyp(c.x-x,c.y-y)<45);if(!pile||!bagOK(pile.grid,it)||!spot(pile.grid,DB[it.k].w,DB[it.k].h)){pile={x,y,z,type:'pile',name:'바닥',grid:G(8,8,'cont'),searched:true,t:0};R.conts.push(pile)}addItem(pile.grid,it);if(R.open===pile&&invOpen)renderInv()};

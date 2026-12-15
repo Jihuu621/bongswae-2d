@@ -154,6 +154,10 @@ function withSeed(sd, f) {
 }
 
 const DB = {
+  // 근접무기 (js/db.js와 같은 값)
+  kn_6h5: { n: '6Kh5 총검', c: 'melee', dmg: 38, pen: 8, cd: .65, rng: 40 },
+  kn_m9: { n: 'M9 총검', c: 'melee', dmg: 48, pen: 14, cd: .7, rng: 42 },
+  kn_axe: { n: '전술 손도끼', c: 'melee', dmg: 62, pen: 6, cd: 1.05, rng: 46 },
   // 무기
   pm: { n: '마카로프 PM', c: 'wpn', cal: '9x18', mag: 8, rpm: 420, auto: 0, spr: 3.5, rl: 1.6, vel: 1100, fam: 'pm', std: 'm_pm', ms: ['muzzle', 'tac'] },
   glock: { n: '글록 17', c: 'wpn', cal: '9x19', mag: 17, rpm: 480, auto: 0, spr: 3, rl: 1.7, vel: 1150, fam: 'g', std: 'm_g17', ext: 'm_g33', ms: ['muzzle', 'sight', 'tac'], sl: ['dot', 'holo', 'dot2', 'kobra'] },
@@ -1993,6 +1997,31 @@ class RaidRoom {
           this.alertAt(sx, sy, 650, p, z);
         }
         break;
+      case 'ml': {
+        if (p.dead || typeof m.k !== 'string' || !Object.hasOwn(DB, m.k) || DB[m.k].c !== 'melee') break;
+        const d = DB[m.k];
+        if (now - (p.lastMl || 0) < d.cd * 900) break;
+        p.lastMl = now;
+        const mx = clamp(+m.x || p.tx, 0, maxX), my = clamp(+m.y || p.ty, 0, maxY), ma = Number.isFinite(+m.a) ? +m.a : p.ta, mz = clamp(Math.round(+m.z || 0), -1, 2);
+        if (hyp(mx - p.tx, my - p.ty) > 160) break;
+        let best = null, bd = 1e9;
+        const chk = t => {
+          if (!t || t.dead || t === p || (t.z || 0) !== mz) return;
+          const dd = hyp(t.x - mx, t.y - my);
+          if (dd > d.rng + (t.r || 10) || dd >= bd) return;
+          let da = Math.atan2(t.y - my, t.x - mx) - ma; da = Math.atan2(Math.sin(da), Math.cos(da));
+          if (Math.abs(da) > 1.05 || !this.losCross(mx, my, mz, t.x, t.y, mz, 'opq')) return;
+          bd = dd; best = t;
+        };
+        for (const e of this.R.enemies) if (this.hostile(p, e)) chk(e);
+        if (this.game === 'pvpve') for (const q of this.players) if (q !== p && this.hostile(p, q)) chk({ x: q.tx, y: q.ty, z: q.z, dead: q.dead, r: 10, q });
+        this.alertAt(mx, my, 160, p, mz);
+        if (!best) break;
+        const vx = Math.cos(ma), vy = Math.sin(ma);
+        if (best.q) best.q.conn.send({ t: 'h', am: m.k, vx, vy, pn: p.name, wn: d.n });
+        else this.hitEnemy(best, { dmg: d.dmg, pen: d.pen }, { vx, vy, src: p });
+        break;
+      }
       case 'ng':
         if (!p.dead && DB[m.k] && DB[m.k].fuse != null && now - (p.lastNg || 0) >= 450) {
           p.lastNg = now;
