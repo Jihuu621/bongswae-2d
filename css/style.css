@@ -198,5 +198,11 @@ body.touch .act .info{flex-basis:140px}
 .pl{display:flex;flex-direction:column;gap:8px}
 .ccol{display:flex;flex-direction:column;gap:6px;min-width:0}
 .csr{display:flex;gap:6px;align-items:flex-start}.csr>.slot{width:92px;flex:none}
-.doll.tk{grid-template-areas:"ear hel sum" ". arm sum" "p1 p1 sd" "p2 p2 .";grid-template-rows:92px 92px 72px 72px}
-.doll.tk .sum{grid-column:auto;font-size:11px;padding:4px 6px;gap:0;overflow:hidden}
+.doll.tk{grid-template-columns:repeat(3,92px);grid-template-areas:"ear hel ." ". arm ." "p1 p1 sd" "p2 p2 ." "sum sum sum";gap:10px 10px}
+.doll.tk .eqc,.csec{display:flex;flex-direction:column;gap:2px;min-width:0}
+.cl{color:var(--dim);font-size:12px;line-height:16px}
+.csec>div:first-of-type{gap:8px}.csec .hint{margin-right:auto}
+.doll.tk .slot.wide{height:92px}
+.doll.tk .slot.empty .lb,.ccol .slot.empty .lb{display:none}
+.doll.tk .sum{grid-column:auto;flex-direction:row;flex-wrap:wrap;gap:4px 12px;margin-top:6px}
+.ccol{gap:10px}
