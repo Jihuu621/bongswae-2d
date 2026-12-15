@@ -1884,7 +1884,7 @@ class RaidRoom {
         e.push([i, Math.round(o.x), Math.round(o.y), +o.face.toFixed(2),
           (o.sees ? 1 : 0) | (o.moving ? 2 : 0) | (o.flash > 0 ? 4 : 0) | (o.blind > 0 ? 8 : 0) | (o.state === 'combat' ? 16 : 0), o.z || 0]);
       }
-      const p = this.players.map(q => [q.id, Math.round(q.tx), Math.round(q.ty), +q.ta.toFixed(2), q.moving ? 1 : 0, q.dead ? 1 : 0, q.w && q.w.k, q.z || 0]);
+      const p = this.players.map(q => [q.id, Math.round(q.tx), Math.round(q.ty), +q.ta.toFixed(2), q.moving ? 1 : 0, q.dead ? 1 : 0, q.w && q.w.k, q.z || 0, q.hpP, q.bl]);
       const m = { t: 's', e, p, b: this.bq, v: this.ev };
       this.bq = []; this.ev = [];
       this.dT -= .066;
@@ -1915,6 +1915,7 @@ class RaidRoom {
           p.tx = nx; p.ty = ny; p.ta = Number.isFinite(+m.a) ? +m.a : p.ta; p.z = nz;
           (p.hist = p.hist || []).push([now, p.tx, p.ty]);
           while (p.hist.length > 1 && now - p.hist[0][0] > 400) p.hist.shift();
+          p.hpP = clamp(Math.round(+m.hp || 0), 0, 100); p.bl = m.bl ? 1 : 0;
           p.moving = !!m.mv; p.w = { k: (typeof m.k === 'string' && Object.hasOwn(DB, m.k)) ? m.k : null };
           if (m.d && typeof m.d === 'object') Object.assign(p, { look: m.d.look || p.look, arm: m.d.arm, helm: m.d.helm, bag: m.d.bag });
         }

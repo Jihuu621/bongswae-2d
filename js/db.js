@@ -834,7 +834,7 @@ function traderView(rc,sc){if(!S.curTr||!TRD[S.curTr])S.curTr='prapor';const id=
  const nextSp=T.norep?(ll===1?60000:250000):(ll===1?100000:400000),nextRep=ll===1?.15:.40;
  const spPct=ll>=3?100:Math.min(100,Math.round(ts.spent/nextSp*100)),repPct=ll>=3?100:Math.min(100,Math.round(Math.max(0,ts.rep)/nextRep*100));
  const disc=(ll-1)*3;
- const hd=el('div','trhead',`<div class="trava"><img src="${traderPortrait(id)}" alt=""><em>LL${ll}</em></div><div class="trmeta"><div class="trtop"><b>${T.n}</b><span class="trds">${T.ds}</span>${disc?`<span class="trtag">할인 -${disc}%</span>`:''}</div><div class="trstats">${T.norep?'':`<div class="trstat"><span>신뢰 <b>${ts.rep.toFixed(2)}</b>${ll<3?` / ${nextRep.toFixed(2)}`:''}</span><div class="trbar"><i style="width:${repPct}%"></i></div></div>`}<div class="trstat"><span>거래 <b>₽${fmtK(ts.spent)}</b>${ll<3?` / ₽${fmtK(nextSp)}`:' · MAX'}</span><div class="trbar"><i style="width:${spPct}%"></i></div></div></div></div>`);
+ const hd=el('div','trhead',`<div class="trava"><img src="${traderPortrait(id)}" alt=""><em>LL${ll}</em></div><div class="trmeta"><div class="trtop"><b>${T.n}</b><span class="trds">${T.ds}</span>${disc?`<span class="trtag">할인 -${disc}%</span>`:''}</div><div class="trstats">${T.norep?'':`<div class="trstat"><span>신뢰 <b>${ts.rep.toFixed(2)}</b>${ll<3?` / ${nextRep.toFixed(2)}`:''}</span><div class="trbar"><i style="width:${repPct}%"></i></div></div>`}${T.norep||ll>=3?'':`<div class="trstat"><span>레벨 <b>${pmcLvl()}</b> / ${LL_LV[ll+1]}</span><div class="trbar"><i style="width:${Math.min(100,Math.round(pmcLvl()/LL_LV[ll+1]*100))}%"></i></div></div>`}<div class="trstat"><span>거래 <b>₽${fmtK(ts.spent)}</b>${ll<3?` / ₽${fmtK(nextSp)}`:' · MAX'}</span><div class="trbar"><i style="width:${spPct}%"></i></div></div></div></div>`);
  rc.append(hd);
  const intelB=(S.fac&&S.fac.intel>=3)?.10:0,hotPct=Math.round((mkt.hot.mul+intelB-1)*100);
  const hb_=el('div','');hb_.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:5px 8px;margin:2px 0;background:#242014;border:2px solid #8a6420;font-size:12px';
@@ -889,7 +889,10 @@ function traderView(rc,sc){if(!S.curTr||!TRD[S.curTr])S.curTr='prapor';const id=
   ie.oncontextmenu=ev=>{ev.preventDefault();ie.ondblclick(ev)};gd.append(ie)}
  showI(selE);sc.append(info,gd)}
 function trState(id){S.tr=S.tr||{};return S.tr[id]=S.tr[id]||{rep:0,spent:0}}
-function llOf(id){const t=trState(id);if(TRD[id]&&TRD[id].norep)return 1+(t.spent>=60000?1:0)+(t.spent>=250000?1:0);return 1+(t.rep>=.15&&t.spent>=100000?1:0)+(t.rep>=.4&&t.spent>=400000?1:0)}
+// PMC 레벨: 레벨 L까지 누적 경험치 XPL(L). 상인 LL2는 레벨 5, LL3은 레벨 10 필요(펜스 제외)
+const XPL=L=>300*(L-1)*(L-1),LL_LV=[0,1,5,10];
+function pmcLvl(){const x=(S&&S.xp)||0;let L=1;while(L<79&&x>=XPL(L+1))L++;return L}
+function llOf(id){const t=trState(id);if(TRD[id]&&TRD[id].norep)return 1+(t.spent>=60000?1:0)+(t.spent>=250000?1:0);const lv=pmcLvl();return 1+(t.rep>=.15&&t.spent>=100000&&lv>=LL_LV[2]?1:0)+(t.rep>=.4&&t.spent>=400000&&lv>=LL_LV[3]?1:0)}
 function stockOf(id,k,max){S.stock=S.stock||{};const a=S.stock[id]=S.stock[id]||{};if(a[k]==null)a[k]=max;return a[k]}
 function restock(){S.stock={};rollMarket()}
 function bestSell(it){const d=DB[it.k];if(d.c==='sec')return null;const base=sellPrice(it);let best=null;
