@@ -1077,6 +1077,7 @@ function drawItem(x,k,d,W,H){const P=PNT(x),{F,px,box,ell,ln,poly,dots}=P;
  case 'trimadol':{ln(3,13,12,4,'#26281f');for(let i=0;i<8;i++){F('#e08a24',3+i,11-i,2,2);px(3+i,12-i,'#9c5a10');px(4+i,10-i,'#ffc870')}F('#efe8cf',6,8,2,2);F('#e08a24',11,3,2,2);px(13,2,'#9a9a8a');px(14,1,'#c8cabf');F('#9c5a10',2,13,2,2);return}
  case 'w_repkit':{box(2,3,28,10,'#465038');F('#62704e',3,3,26,1);box(11,1,10,3,'#26281f');F('#c99a3c',5,6,6,4);F('#9a9e98',13,7,12,2);F('#c8cabf',13,6,3,4);F('#c8cabf',23,6,3,4);F('#26281f',4,12,24,1);return}
  case 'dogtag':{ln(4,2,8,5,'#9a9e98');ln(8,5,11,2,'#9a9e98');box(4,5,8,9,'#b8bec4');F('#e4eaee',5,6,6,1);F('#6c7278',5,8,5,1);F('#6c7278',5,10,6,1);F('#6c7278',5,12,4,1);px(8,6,'#26281f');return}
+ case 'eye_tac':case 'eye_6b34':{const fc=d.col,lc=d.lens;F('#1a1c16',0,6,32,2);box(3,3,12,9,fc);box(17,3,12,9,fc);F(lc,5,5,8,5);F(lc,19,5,8,5);F('#c8d4c8',6,5,2,1);F('#c8d4c8',20,5,2,1);F(fc,14,5,4,3);F('#14160f',14,9,4,2);return}
  case 'ear_gssh':case 'ear_comtac2':case 'ear_comtac4':{const ec=d.col||'#3c4434';for(let a=0;a<=18;a++){const th=PI+a/18*PI,ex=Math.round(16+Math.cos(th)*11),ey=Math.round(16+Math.sin(th)*11);F('#22241e',ex-1,ey-1,3,3);px(ex,ey,'#4e5246')}box(3,14,7,12,ec);box(22,14,7,12,ec);F('#1a1c18',9,16,2,8);F('#1a1c18',21,16,2,8);F('#9a9e98',5,17,2,2);F('#9a9e98',25,17,2,2);ln(6,24,14,28,'#26281f');F('#1a1c18',13,27,4,3);return}
  case 'pfilter':{box(2,3,12,10,'#46503c');F('#687458',3,3,10,1);for(let i=4;i<12;i+=2)F('#242820',i,5,1,6);F('#c99a3c',2,12,12,1);return}
  case 'tnt':{box(2,4,12,8,'#a83228');F('#c84a3e',3,4,10,1);F('#efe8cf',4,6,8,4);F('#26281f',5,7,6,2);return}
@@ -1268,3 +1269,6 @@ function openMods(w,keep){const d=DB[w.k];w.mods=w.mods||{};const b=$('#mbox');b
 // ---------- 상인 초상화 ----------
 function traderPortrait(id){return`img/traders/${id}.png`}
 
+// 장착 화면 뒤 인물 실루엣(16x30 도트, 1:1로 그린 뒤 CSS pixelated로 확대)
+let _dollSil=null;function dollSil(){if(_dollSil)return _dollSil;const M=['......####......','.....######.....','.....######.....','.....######.....','......####......','.......##.......','...##########...','..############..','..############..','.###.######.###.','.###.######.###.','.##..######..##.','.##..######..##.','##...######...##','##...######...##','#....######....#','....########....','....########....','...####..####...','...####..####...','...####..####...','...####..####...','...####..####...','...####..####...','...####..####...','...####..####...','...####..####...','...####..####...','..#####..#####..','..#####..#####..'];
+ const c=document.createElement('canvas');c.width=16;c.height=M.length;const x=c.getContext('2d');x.fillStyle='#2a2d22';M.forEach((r,y)=>{for(let i=0;i<16;i++)if(r[i]==='#')x.fillRect(i,y,1,1)});return _dollSil=c.toDataURL()}
