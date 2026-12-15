@@ -424,7 +424,8 @@ function render(){
    const z2l=R.zones2||[['스카이사이드 2F',44,40],['테라그룹 2F',124,48],['퓨전 2F',46,84],['엠파이어 2F',96,100],['가가린 2F',94,132],['캐피털 2F',52,144]];
    for(const[n,zx,zy]of z2l)mtxt(n,mx0+zx*s,my0+zy*s,'#e0d8b0');
   }else if(mf===2){
-   mtxt('캐피털 인사이트 3F 전망 거점',mx0+54*s,my0+144*s,'#f0c850');
+   const z3l=R.zones3||[['캐피털 인사이트 3F 전망 거점',54,144]];
+   for(const[n,zx,zy]of z3l)mtxt(n,mx0+zx*s,my0+zy*s,'#f0c850');
   }
   for(const d of R.doors||[]){if(!d.locked||d.open||(d.z||0)!==mf)continue;const dx=mx0+d.x/T*s,dy=my0+d.y/T*s;ux.fillStyle='#e2bb55';ux.fillRect(dx-3*DPR,dy-3*DPR,6*DPR,6*DPR);mtxt('🔒 '+d.s,dx,dy-7*DPR,'#e2bb55')}
   for(const m of R.mounts||[]){if((m.z||0)!==mf)continue;const mx_=mx0+m.x/T*s,my_=my0+m.y/T*s;ux.fillStyle='#ff9c48';ux.fillRect(mx_-3*DPR,my_-3*DPR,6*DPR,6*DPR);mtxt('🎯 '+(m.type==='ags'?'AGS-30':'NSV-12.7'),mx_,my_-7*DPR,'#ffd080')}
