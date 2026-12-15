@@ -824,14 +824,17 @@ function rollMarket(){
  S.mkt={hot,used};
 }
 function ensureMarket(){if(!S.mkt||!S.mkt.hot||!Array.isArray(S.mkt.used))rollMarket();return S.mkt}
-function traderView(rc,sc){S.curTr=S.curTr||'prapor';const id=S.curTr,T=TRD[id],ll=llOf(id),ts=trState(id),mkt=ensureMarket();
- const tl=el('div','trs');for(const k in TRD){const b=el('button','trb'+(k===id?' on':''),`<b>${TRD[k].n}</b><small>LL${llOf(k)}</small>`);b.onclick=()=>{S.curTr=k;tcat='all';TSEL=null;refresh()};tl.append(b)}rc.append(tl);
+function traderView(rc,sc){if(!S.curTr||!TRD[S.curTr])S.curTr='prapor';const id=S.curTr,T=TRD[id],ll=llOf(id),ts=trState(id),mkt=ensureMarket();
+ const tl=el('div','trs');for(const k in TRD){const b=el('button','trb'+(k===id?' on':''),`<img class="trp" src="${traderPortrait(k)}" alt=""><span class="trll">LL${llOf(k)}</span><span class="trn">${TRD[k].n}</span>`);b.onclick=()=>{S.curTr=k;tcat='all';TSEL=null;refresh()};tl.append(b)}rc.append(tl);
+ const nextSp=T.norep?(ll===1?60000:250000):(ll===1?100000:400000),nextRep=ll===1?.15:.40;
+ const spPct=ll>=3?100:Math.min(100,Math.round(ts.spent/nextSp*100)),repPct=ll>=3?100:Math.min(100,Math.round(Math.max(0,ts.rep)/nextRep*100));
+ const disc=(ll-1)*3;
+ const hd=el('div','trhead',`<div class="trava"><img src="${traderPortrait(id)}" alt=""><em>LL${ll}</em></div><div class="trmeta"><div class="trtop"><b>${T.n}</b><span class="trds">${T.ds}</span>${disc?`<span class="trtag">할인 -${disc}%</span>`:''}</div><div class="trstats">${T.norep?'':`<div class="trstat"><span>신뢰 <b>${ts.rep.toFixed(2)}</b>${ll<3?` / ${nextRep.toFixed(2)}`:''}</span><div class="trbar"><i style="width:${repPct}%"></i></div></div>`}<div class="trstat"><span>거래 <b>₽${fmtK(ts.spent)}</b>${ll<3?` / ₽${fmtK(nextSp)}`:' · MAX'}</span><div class="trbar"><i style="width:${spPct}%"></i></div></div></div></div>`);
+ rc.append(hd);
  const intelB=(S.fac&&S.fac.intel>=3)?.10:0,hotPct=Math.round((mkt.hot.mul+intelB-1)*100);
- const hb_=el('div','');hb_.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:5px 8px;margin:4px 0;background:#242014;border:2px solid #8a6420;font-size:12px';
+ const hb_=el('div','');hb_.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:5px 8px;margin:2px 0;background:#242014;border:2px solid #8a6420;font-size:12px';
  hb_.innerHTML=`<span>📢 <b>긴급 수배 시세</b> · <b style="color:var(--ac)">${mkt.hot.n}</b> 매입가 <b style="color:#a8e070">+${hotPct}%</b>${intelB?' (정보센터 보너스 포함)':''}</span><span class="hint">레이드 완료 시 갱신</span>`;
  rc.append(hb_);
- const nx=ll>=3?'최고 등급':T.norep?`다음 등급: 거래액 ₽${ll===1?'60,000':'250,000'} (현재 ₽${fmt(ts.spent)})`:`다음 등급: 신뢰도 ${ll===1?'0.15':'0.40'} · 거래액 ₽${ll===1?'100,000':'400,000'} (현재 ₽${fmt(ts.spent)})`;
- rc.append(el('div','hint',`${T.ds} · LL${ll} · 신뢰 ${ts.rep.toFixed(2)} · 구매 할인 ${(ll-1)*3}% · ${nx}`));
  const cats=[...new Set(T.inv.map(x=>DB[x[0]].c))];const ch=el('div','chips');for(const[c,n]of CATS){if(c!=='all'&&!cats.includes(c))continue;const b=el('button',c===tcat?'on':'',n);b.onclick=()=>{tcat=c;TSEL=null;refresh()};ch.append(b)}const bt=el('button',tcat==='bar'?'on':'','물물교환');bt.onclick=()=>{tcat='bar';TSEL=null;refresh()};const bu=el('button',tcat==='used'?'on':'',`중고 특가 (${mkt.used.filter(x=>!x.sold).length})`);bu.onclick=()=>{tcat='used';TSEL=null;refresh()};ch.append(bt,bu);rc.append(ch);
  const sbar=el('div','');sbar.style.cssText='display:flex;gap:4px;align-items:center;margin:4px 0 6px;flex-wrap:wrap';
  const sinp=el('input','');sinp.id='tsearch';sinp.type='text';sinp.placeholder='검색 (이름 · 구경 · 소음기)';sinp.value=tq;
