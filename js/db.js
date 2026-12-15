@@ -573,16 +573,16 @@ const QS=[
  {id:'p_chk',l:'P',pre:'p2',mapLock:'customs',tr:'prapor',n:'확인 작업 (Checking)',ds:'"세관 건설 현장의 유조차 안에서 황금 회중시계를 찾아와라."',obs:[{t:'ext',map:'customs',n:1}],rw:{m:40000,it:[['tt',1]],rep:.05}},
  {id:'p_del',l:'P',pre:'p_chk',mapLock:'customs',tr:'prapor',n:'과거로부터의 배달 (Delivery from the Past)',ds:'"세관 타르콘 사무실의 기밀 케이스를 공장 2층 휴게실에 숨겨라."',obs:[{t:'ext',map:'customs',n:1}],rw:{m:55000,it:[['m_ak',2]],rep:.06}},
  {id:'p_bp',l:'P',pre:'p_del',mapLock:'customs',tr:'prapor',n:'BP 주유소 (BP Depot)',ds:'"세관 곳곳에 세워진 유조차 4대에 위치 표식기를 부착하라."',obs:[{t:'ext',map:'customs',n:1}],rw:{m:65000,it:[['a545bp',60]],rep:.06}},
- {id:'p3',l:'P',pre:'p2',tr:'prapor',n:'폐허 정찰 (Search & Recon)',ds:'"폐허 도시 상황이 궁금하다." 폐허 도시의 스캐브를 처치하고 탈출해 보고하라.',obs:[{t:'kill',f:'scav',map:'ruin',n:5},{t:'ext',map:'ruin',n:1}],rw:{m:50000,it:[['s2',1]],rep:.06}},
+ {id:'p3',l:'P',pre:'p2',tr:'prapor',n:'공장 정찰 (Search & Recon)',ds:'"공장 상황이 궁금하다." 공장의 스캐브를 처치하고 탈출해 보고하라.',obs:[{t:'kill',f:'scav',map:'factory',n:5},{t:'ext',map:'factory',n:1}],rw:{m:50000,it:[['s2',1]],rep:.06}},
  {id:'p4',l:'P',pre:'p2',tr:'prapor',n:'아이스크림 콘 (Ice Cream Cones)',ds:'"60발 탄창과 탄약 보급 재료가 모자라." 레이드에서 찾은 볼트·담배·AK 탄창을 넘겨라.',obs:[{t:'give',k:'bolts',n:3},{t:'give',k:'cig',n:2},{t:'give',k:'m_ak',n:2}],rw:{m:65000,it:[['m_ak60',1]],rep:.06,un:[['prapor','a545bp']]}},
  {id:'p5',l:'P',pre:'p3',tr:'prapor',n:'퍼니셔 - 1부 (The Punisher Pt.1)',ds:'"AK 계열 소총은 전장의 기본이다." AK 계열 화기로 적 8명을 처치하라.',obs:[{t:'kill',wgrp:'ak',n:8}],rw:{m:80000,it:[['ak74m',1],['a545bp',60]],rep:.07}},
  {id:'p_bnk',l:'P',pre:'p5',mapLock:'reserve',tr:'prapor',n:'지하 벙커 - 1부 (The Bunker Pt.1)',ds:'"리저브 지하 지휘 통제실을 찾아 내부를 정찰하고 탈출하라."',obs:[{t:'ext',map:'reserve',n:1}],rw:{m:85000,it:[['a545bp',60]],rep:.07}},
  {id:'p6',l:'P',pre:'p5',tr:'prapor',n:'퍼니셔 - 2부 (The Punisher Pt.2)',ds:'"소리를 죽이고 사냥해라." 소음기 무기로 스캐브 8명을 처치하고 탈출하라.',obs:[{t:'kill',f:'scav',sup:1,n:8},{t:'ext',n:2}],rw:{m:100000,it:[['sup_pbs',1],['b23',1]],rep:.08}},
- {id:'p7',l:'P',pre:'p6',tr:'prapor',n:'퍼니셔 - 3부 (The Punisher Pt.3)',ds:'"폐허에서 화력을 증명해라." AK 계열 화기로 적 10명을 처치하고 폐허 도시에서 탈출하라.',obs:[{t:'kill',wgrp:'ak',n:10},{t:'ext',map:'ruin',n:1}],rw:{m:120000,it:[['a545bp',90],['a6b13',1]],rep:.08}},
+ {id:'p7',l:'P',pre:'p6',tr:'prapor',n:'퍼니셔 - 3부 (The Punisher Pt.3)',ds:'"공장에서 화력을 증명해라." AK 계열 화기로 적 10명을 처치하고 공장에서 탈출하라.',obs:[{t:'kill',wgrp:'ak',n:10},{t:'ext',map:'factory',n:1}],rw:{m:120000,it:[['a545bp',90],['a6b13',1]],rep:.08}},
  {id:'p8',l:'P',pre:'p7',tr:'prapor',n:'퍼니셔 - 4부 (The Punisher Pt.4)',ds:'"다른 PMC들이 내 구역을 넘본다." 적 PMC 5명을 처치하고, 그중 2명은 헤드샷으로 끝내라.',obs:[{t:'kill',f:'pmc',n:5},{t:'kill',f:'pmc',hs:1,n:2}],rw:{m:150000,it:[['sup',1],['a762x39bp',60]],rep:.09}},
  {id:'p_ez',l:'P',pre:'p8',mapLock:'lighthouse',tr:'prapor',n:'쉬운 일 - 1부 (Easy Job Pt.1)',ds:'"등대 수처리 시설의 로그 헬리콥터를 찾아 표식기를 부착하라."',obs:[{t:'ext',map:'lighthouse',n:1}],rw:{m:130000,it:[['ak12',1]],rep:.08}},
  {id:'p9',l:'P',pre:'p8',tr:'prapor',n:'퍼니셔 - 5부 (The Punisher Pt.5)',ds:'"표준 방호구를 모아 두고 실전을 치러라." PACA와 SSh-68을 전달하고 PMC 4명을 처치하라.',obs:[{t:'give',k:'paca',n:1},{t:'give',k:'helm1',n:1},{t:'kill',f:'pmc',n:4}],rw:{m:180000,it:[['korund',1],['a545igo',60]],rep:.1}},
- {id:'p10',l:'P',pre:'p9',tr:'prapor',n:'퍼니셔 - 6부 (The Punisher Pt.6)',ds:'"마지막 시험이다." 레이더 3명과 적 PMC 4명을 처치하고 폐허 도시에서 탈출하라.',obs:[{t:'kill',f:'raider',n:3},{t:'kill',f:'pmc',n:4},{t:'ext',map:'ruin',n:1}],rw:{m:260000,it:[['m4',1],['m_m4x',1],['svd',1]],rep:.14,un:[['prapor','m4'],['prapor','slick']]}},
+ {id:'p10',l:'P',pre:'p9',tr:'prapor',n:'퍼니셔 - 6부 (The Punisher Pt.6)',ds:'"마지막 시험이다." 레이더 3명과 적 PMC 4명을 처치하고 공장에서 탈출하라.',obs:[{t:'kill',f:'raider',n:3},{t:'kill',f:'pmc',n:4},{t:'ext',map:'factory',n:1}],rw:{m:260000,it:[['m4',1],['m_m4x',1],['svd',1]],rep:.14,un:[['prapor','m4'],['prapor','slick']]}},
  {id:'p11',l:'P',pre:'p4',tr:'prapor',n:'척탄병 (Grenadier)',ds:'"엄폐물 뒤의 놈들은 총알로 안 된다." 투척 수류탄으로 적 3명을 처치하라.',obs:[{t:'kill',nade:1,n:3}],rw:{m:110000,it:[['f1',4],['m67',3],['a545bp',60]],rep:.08}},
  {id:'p12',l:'P',pre:'p8',tr:'prapor',n:'불면증 (Insomnia)',ds:'"밤의 봉쇄구역은 또 다른 전장이다." 야간 레이드에서 적 8명을 처치하고 2회 탈출하라.',obs:[{t:'kill',night:1,n:8},{t:'ext',night:1,n:2}],rw:{m:170000,it:[['nvg_helm',1],['peq',1]],rep:.1}},
  {id:'p13',l:'P',pre:'p10',tr:'prapor',n:'규제 물질 (Regulated Materials)',ds:'"특수 화력 정비에 중장비 부품이 필요하다." 전차 배터리와 TNT를 구해 와라.',obs:[{t:'give',k:'tank_batt',n:1},{t:'give',k:'tnt',n:2}],rw:{m:320000,it:[['pkm',1],['m_pkm100',1]],rep:.14}},
@@ -612,7 +612,7 @@ const QS=[
  {id:'m5',l:'M',pre:'m3',tr:'mech',n:'파밍 - 3부 (Farming Pt.3)',ds:'"연산 노드를 세워야 해." CPU·쿨러·그래픽카드를 가져와라.',obs:[{t:'give',k:'cpu',n:2},{t:'give',k:'fan',n:2},{t:'give',k:'gpu',n:1}],rw:{m:150000,it:[['s4',1],['c_mod',1]],rep:.08}},
  {id:'m_bkd',l:'M',pre:'m5',mapLock:'reserve',tr:'mech',n:'뒷문 (Back Door)',ds:'"리저브 D-2 지하 발전실의 비상 전원을 가동하고 탈출하라."',obs:[{t:'ext',map:'reserve',n:1}],rw:{m:110000,it:[['sup_rc2',1]],rep:.08}},
  {id:'m6',l:'M',pre:'m4',tr:'mech',n:'부품 조달 (Fertilizers)',ds:'"배선과 회로가 또 동났다." 전선 5개와 기판 3개를 보급하라.',obs:[{t:'give',k:'wires',n:5},{t:'give',k:'pcb',n:3}],rw:{m:95000,it:[['elcan',1],['b25u',1]],rep:.07}},
- {id:'m7',l:'M',pre:'m5',tr:'mech',n:'원거리 탄도 데이터 (Ballistics Data)',ds:'"폐허 도시의 원거리 교전 기록이 필요하다." 폐허 도시에서 헤드샷 4회 처치 후 탈출하라.',obs:[{t:'kill',hs:1,map:'ruin',n:4},{t:'ext',map:'ruin',n:1}],rw:{m:140000,it:[['m_svdx',1],['vudu',1]],rep:.09,un:[['prapor','svd']]}},
+ {id:'m7',l:'M',pre:'m5',tr:'mech',n:'원거리 탄도 데이터 (Ballistics Data)',ds:'"그라운드 제로의 원거리 교전 기록이 필요하다." 그라운드 제로에서 헤드샷 4회 처치 후 탈출하라.',obs:[{t:'kill',hs:1,map:'gz',n:4},{t:'ext',map:'gz',n:1}],rw:{m:140000,it:[['m_svdx',1],['vudu',1]],rep:.09,un:[['prapor','svd']]}},
  {id:'m_corp',l:'M',pre:'m7',mapLock:'lighthouse',tr:'mech',n:'기업 기밀 (Corporate Secrets)',ds:'"등대 수처리 시설 창고 1·2동에서 기술 문서를 회수하라."',obs:[{t:'ext',map:'lighthouse',n:1}],rw:{m:160000,it:[['razor',1]],rep:.09}},
  {id:'m_sbih',l:'M',pre:'m7',mapLock:'streets',tr:'mech',n:'천국에서 태어난 저격수 (SBIH)',ds:'"타르코프 시내·세관·삼림·해안선에서 볼트액션으로 PMC 헤드샷을 기록하라."',obs:[{t:'kill',f:'pmc',hs:1,bolt:1,n:15}],rw:{m:350000,it:[['dvl',1],['s6',1]],rep:.15}},
  {id:'m8',l:'M',pre:'m5',tr:'mech',n:'파밍 - 4부 (Farming Pt.4)',ds:'"클러스터가 완성 직전이다." 그래픽카드 2개와 암호화 USB 2개를 전달하라.',obs:[{t:'give',k:'gpu',n:2},{t:'give',k:'usb',n:2}],rw:{m:280000,it:[['sup',1],['peq',1],['hk416',1]],rep:.12}},
@@ -645,8 +645,8 @@ const QS=[
  {id:'j5',l:'J',pre:'j3',tr:'jaeger',n:'타르코프 슈터 - 2부 (Tarkov Shooter Pt.2)',ds:'"정확히 머리를 노려라." 볼트액션 소총으로 헤드샷 4회를 기록하라.',obs:[{t:'kill',bolt:1,hs:1,n:4}],rw:{m:110000,it:[['m_sv98',2],['a762bs',30]],rep:.09}},
  {id:'j_sht',l:'J',pre:'j5',mapLock:'woods',tr:'jaeger',n:'사냥꾼의 길 - 숲의 수호자 (Woods Keeper)',ds:'"삼림 벌목장의 보스 슈트르만을 사살하고 보관함 열쇠를 회수하라."',obs:[{t:'ext',map:'woods',n:1}],rw:{m:220000,it:[['t5000',1]],rep:.12}},
  {id:'j6',l:'J',pre:'j5',tr:'jaeger',n:'타르코프 슈터 - 3부 (Tarkov Shooter Pt.3)',ds:'"이제 진짜 사냥감이다." 볼트액션 소총으로 적 PMC 3명을 처치하라.',obs:[{t:'kill',f:'pmc',bolt:1,n:3}],rw:{m:160000,it:[['sv98',1],['pso',1]],rep:.11}},
- {id:'j7',l:'J',pre:'j4',tr:'jaeger',n:'생존주의자의 길 - 올빼미 (Owl)',ds:'"어둠 속 사냥을 증명해라." 야간 레이드에서 스캐브 6명을 처치하고 폐허 도시에서 탈출하라.',obs:[{t:'kill',f:'scav',night:1,n:6},{t:'ext',map:'ruin',n:1}],rw:{m:140000,it:[['mp155',1],['a12ap',30]],rep:.1}},
- {id:'j8',l:'J',pre:'j6',tr:'jaeger',n:'사냥꾼의 길 - 정점 (Huntsman Apex)',ds:'"폐허의 포식자들을 정리하라." 폐허 도시에서 헤드샷 4회, 레이더 2명을 처치하고 탈출하라.',obs:[{t:'kill',hs:1,map:'ruin',n:4},{t:'kill',f:'raider',n:2},{t:'ext',map:'ruin',n:1}],rw:{m:240000,it:[['dvl',1],['s6',1]],rep:.14}},
+ {id:'j7',l:'J',pre:'j4',tr:'jaeger',n:'생존주의자의 길 - 올빼미 (Owl)',ds:'"어둠 속 사냥을 증명해라." 야간 레이드에서 스캐브 6명을 처치하고 그라운드 제로에서 탈출하라.',obs:[{t:'kill',f:'scav',night:1,n:6},{t:'ext',map:'gz',n:1}],rw:{m:140000,it:[['mp155',1],['a12ap',30]],rep:.1}},
+ {id:'j8',l:'J',pre:'j6',tr:'jaeger',n:'사냥꾼의 길 - 정점 (Huntsman Apex)',ds:'"공장의 포식자들을 정리하라." 공장에서 헤드샷 4회, 레이더 2명을 처치하고 탈출하라.',obs:[{t:'kill',hs:1,map:'factory',n:4},{t:'kill',f:'raider',n:2},{t:'ext',map:'factory',n:1}],rw:{m:240000,it:[['dvl',1],['s6',1]],rep:.14}},
  {id:'j_str',l:'J',pre:'j8',mapLock:'lighthouse',tr:'jaeger',n:'떠돌이 개들 (Stray Dogs)',ds:'"군즈 분대(나이트·빅파이프·버드아이)를 전부 사살하라."',obs:[{t:'ext',map:'lighthouse',n:1}],rw:{m:350000,it:[['mk47',1]],rep:.16}},
 
  // ===== 피스키퍼 (W) =====
@@ -661,7 +661,7 @@ const QS=[
  {id:'w_rev',l:'W',pre:'w5',mapLock:'reserve',tr:'peace',n:'수정 - 리저브 (Revision - Reserve)',ds:'"리저브 기지 곳곳의 장갑차량 4대에 위치 표식기를 부착하라."',obs:[{t:'ext',map:'reserve',n:1}],rw:{m:160000,it:[['m1a',1]],rep:.1}},
  {id:'w6',l:'W',pre:'w4',tr:'peace',n:'샘플 수집 (Samples)',ds:'"테라그룹 전투 자극제 샘플이 필요하다." SJ6·프로피탈·eTG-change를 전달하라.',obs:[{t:'give',k:'sj6',n:1},{t:'give',k:'propital',n:1},{t:'give',k:'etg',n:1}],rw:{m:220000,it:[['exfil',1],['fast',1]],rep:.12}},
  {id:'w_tg',l:'W',pre:'w6',mapLock:'labs',tr:'peace',n:'테라그룹 직원 (TerraGroup Employee)',ds:'"연구소(Labs) 사니타르의 사무실에서 백신 플래시 드라이브를 회수하라."',obs:[{t:'ext',map:'labs',n:1}],rw:{m:300000,it:[['hexgrid',1]],rep:.14}},
- {id:'w7',l:'W',pre:'w5',tr:'peace',n:'평화유지 임무 (Peacekeeping Mission)',ds:'"서방 화기로 두 구역을 순찰하라." 서방 화기로 스캐브 10명 처치 + 그라운드 제로·폐허 도시 각 1회 탈출.',obs:[{t:'kill',f:'scav',wgrp:'west',n:10},{t:'ext',map:'gz',n:1},{t:'ext',map:'ruin',n:1}],rw:{m:210000,it:[['scarl',1],['a556ap',90]],rep:.12}},
+ {id:'w7',l:'W',pre:'w5',tr:'peace',n:'평화유지 임무 (Peacekeeping Mission)',ds:'"서방 화기로 두 구역을 순찰하라." 서방 화기로 스캐브 10명 처치 + 그라운드 제로·공장 각 1회 탈출.',obs:[{t:'kill',f:'scav',wgrp:'west',n:10},{t:'ext',map:'gz',n:1},{t:'ext',map:'factory',n:1}],rw:{m:210000,it:[['scarl',1],['a556ap',90]],rep:.12}},
  {id:'w8',l:'W',pre:'w7',tr:'peace',n:'청소 작업 (Clean Sweep)',ds:'"보급선을 노리는 위협을 완전히 치워라." 레이더 4명과 PMC 4명을 처치하라.',obs:[{t:'kill',f:'raider',n:4},{t:'kill',f:'pmc',n:4}],rw:{m:300000,it:[['peq',1],['mag15',1],['scarh',1]],rep:.16}},
 
  // ===== 그라운드 제로 특임 (G) =====
@@ -717,7 +717,7 @@ function genDailyList(seedOff){
  const survPool=[
   {tr:'ther',n:'일일 생존: 그라운드 제로 탈출',obs:[{t:'ext',map:'gz',n:2}],rw:{m:45000,it:[['salewa',1]],rep:.02}},
   {tr:'ragman',n:'일일 수확: 고가치 탈출',obs:[{t:'ext',v:45000,n:1}],rw:{m:50000,it:[['ifak',2]],rep:.02}},
-  {tr:'jaeger',n:'일일 순찰: 폐허 도시 탈출',obs:[{t:'ext',map:'ruin',n:1}],rw:{m:55000,it:[['morph',2]],rep:.03}}
+  {tr:'jaeger',n:'일일 순찰: 공장 탈출',obs:[{t:'ext',map:'factory',n:1}],rw:{m:55000,it:[['morph',2]],rep:.03}}
  ];
  const givePool=[
   {tr:'mech',n:'일일 보급: 전선 조달',obs:[{t:'give',k:'wires',n:2}],rw:{m:38000,it:[['holo',1]],rep:.02}},
@@ -744,7 +744,7 @@ function qFinish(q){if(!qReady(q))return;for(const o of q.obs){if(o.t==='give')q
  modal('퀘스트 완료',`<p><b style="color:var(--ac)">${q.n}</b> — ${TRD[q.tr].n}</p><p>보상: ${rwTxt(q.rw)} · 신뢰도 +${q.rw.rep}</p>${nxt.length?`<p>새 퀘스트: ${nxt.map(x=>'「'+x.n+'」').join(', ')}</p>`:''}${lost.length?`<p style="color:#ff8a7a">창고 공간 부족으로 받지 못함: ${lost.join(', ')}</p>`:''}`,[['확인','pri',null]]);save();refresh()}
 let QOPEN=null,QFILT='all';
 function questView(sc){
- sc.append(el('p','hint','타르코프 상인별 퀘스트라인입니다. 아직 출시되지 않은 맵의 퀘스트는 잠겨 있으며, 그라운드 제로·폐허 도시·공통 퀘스트는 전부 완료할 수 있습니다. (전달: 레이드 획득품 ✔ · 처치/방문/탈출: PMC 전용)'));
+ sc.append(el('p','hint','타르코프 상인별 퀘스트라인입니다. 아직 출시되지 않은 맵의 퀘스트는 잠겨 있으며, 그라운드 제로·공장·공통 퀘스트는 전부 완료할 수 있습니다. (전달: 레이드 획득품 ✔ · 처치/방문/탈출: PMC 전용)'));
  // 일일 작전 과제
  const dl=ensureDaily();
  const dbox=el('div','qline');
@@ -774,7 +774,7 @@ function questView(sc){
  if(ready.length){const h=el('div','qready');h.style.cssText='display:flex;flex-wrap:wrap;gap:6px;align-items:center';h.append(el('span','','보고 가능:'));for(const q of ready){const rb=el('button','pri',`✓ ${q.n}`);rb.style.cssText='min-height:28px;padding:1px 8px 4px';rb.onclick=()=>qFinish(q);h.append(rb)}sc.append(h)}
  let shownLines=0;
  for(const L of QL){const qs=QS.filter(q=>q.l===L.id),playQs=qs.filter(q=>!q.mapLock),dn=playQs.filter(q=>qDone(q.id)).length,locked=L.id==='K'&&!qs.some(q=>qSt(q.id)||qAvail(q));
-  const fqs=QFILT==='act'?qs.filter(q=>{if(q.mapLock)return false;const st=qSt(q.id);return(st&&st.s==='a')||qAvail(q)}):QFILT==='done'?qs.filter(q=>qDone(q.id)):QFILT==='mlock'?qs.filter(q=>!!q.mapLock):qs;
+  const fqs=QFILT==='act'?qs.filter(q=>{if(q.mapLock)return false;const st=qSt(q.id);return(st&&st.s==='a')||qAvail(q)}):QFILT==='done'?qs.filter(q=>qDone(q.id)):QFILT==='mlock'?qs.filter(q=>!!q.mapLock):qs.filter(q=>!q.mapLock);
   if(QFILT!=='all'&&!fqs.length)continue;
   shownLines++;
   const mlCnt=qs.length-playQs.length;

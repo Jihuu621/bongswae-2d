@@ -321,8 +321,7 @@ const CAL_AMMO = { '9x18': 'a918', '9x19': 'a919', '12g': 'a12', '5.45': 'a545',
 const CAL_AP = { '9x18': 'a918', '9x19': 'a919ap', '12g': 'a12s', '5.45': 'a545bp', '5.56': 'a556ap', '7.62R': 'a762bs', '9x39': 'a939bp', '4.6': 'a46ap', '7.62x39': 'a762x39bp', '.45': 'a45ap', '7.62x51': 'a762x51m61', '5.7': 'a57ss190' };
 const MAPCFG = {
   gz: { n: '그라운드 제로', scav: 15, raider: 0, pmc: [2, 2, 2], limit: 25 * 60, easy: 1 },
-  factory: { n: '공장', scav: 9, raider: 1, pmc: [2, 2], limit: 20 * 60, easy: 0, factory: 1 },
-  ruin: { n: '폐허 도시', scav: 14, raider: 1, pmc: [2, 2, 2], limit: 18 * 60, easy: 0 }
+  factory: { n: '공장', scav: 9, raider: 1, pmc: [2, 2], limit: 20 * 60, easy: 0, factory: 1 }
 };
 const SCAV_BODY = ['#3a4f7a', '#5a4a36', '#555a5e', '#6a2e2e', '#4a5a3a', '#2e2e34'];
 const PMC_BODY = [['#6b5e44', '#3a3a30', '#e0b030'], ['#3f4a30', '#2a3020', '#4a9ad8'], ['#4a4f58', '#24272c', '#d85040']];
@@ -398,69 +397,6 @@ const ET = {
 // ==================== 맵 생성 (index.html과 동일한 시드 지형) ====================
 const solidM = v => v === 1 || v === 4 || v === 5 || v === 6 || v === 7;
 const opq = v => v === 1 || v === 6 || v === 7;
-
-function genMap(R) {
-  const W = 84, H = 84, m = new Uint8Array(W * H);
-  R.W = W; R.H = H; R.map = m; R.rooms = [];
-  const id = (x, y) => y * W + x;
-  const rv = [ri(18, 30), ri(50, 62)], rh = [ri(18, 30), ri(50, 62)];
-  for (const v of rv) for (let y = 0; y < H; y++) for (let d = 0; d < 3; d++) m[id(v + d, y)] = 3;
-  for (const h of rh) for (let x = 0; x < W; x++) for (let d = 0; d < 3; d++) m[id(x, h + d)] = 3;
-  const split = (x, y, w, h) => {
-    if (w >= 10 && (w >= h || h < 10)) {
-      const sx = x + ri(4, w - 5);
-      for (let yy = y; yy < y + h; yy++) m[id(sx, yy)] = 1;
-      const gy = y + ri(0, h - 2); m[id(sx, gy)] = 2; m[id(sx, gy + 1)] = 2;
-      split(x, y, sx - x, h); split(sx + 1, y, x + w - sx - 1, h);
-    } else if (h >= 10) {
-      const sy = y + ri(4, h - 5);
-      for (let xx = x; xx < x + w; xx++) m[id(xx, sy)] = 1;
-      const gx = x + ri(0, w - 2); m[id(gx, sy)] = 2; m[id(gx + 1, sy)] = 2;
-      split(x, y, w, sy - y); split(x, sy + 1, w, y + h - sy - 1);
-    } else R.rooms.push({ x, y, w, h });
-  };
-  let nb = 0;
-  for (let t = 0; t < 500 && nb < 15; t++) {
-    const bw = ri(8, 15), bh = ri(7, 13), bx = ri(4, W - bw - 5), by = ri(4, H - bh - 5);
-    let ok = true;
-    for (let y = by - 2; y < by + bh + 2 && ok; y++) for (let x = bx - 2; x < bx + bw + 2; x++) { if (m[id(x, y)] !== 0) { ok = false; break; } }
-    if (!ok) continue;
-    nb++;
-    for (let y = by; y < by + bh; y++) for (let x = bx; x < bx + bw; x++) m[id(x, y)] = (x === bx || y === by || x === bx + bw - 1 || y === by + bh - 1) ? 1 : 2;
-    split(bx + 1, by + 1, bw - 2, bh - 2);
-    const sides = [0, 1, 2, 3].sort(() => Math.random() - .5).slice(0, ri(2, 3));
-    for (const s of sides) {
-      if (s < 2) { const dx = bx + ri(2, bw - 4), yy = s ? by + bh - 1 : by, yi = s ? yy - 1 : yy + 1; for (const x of [dx, dx + 1]) { m[id(x, yy)] = 2; m[id(x, yi)] = 2; } }
-      else { const dy = by + ri(2, bh - 4), xx = s === 3 ? bx + bw - 1 : bx, xi = s === 3 ? xx - 1 : xx + 1; for (const y of [dy, dy + 1]) { m[id(xx, y)] = 2; m[id(xi, y)] = 2; } }
-    }
-  }
-  const free = (x, y, w, h, v) => { for (let yy = y; yy < y + h; yy++) for (let xx = x; xx < x + w; xx++) if (xx < 2 || yy < 2 || xx >= W - 2 || yy >= H - 2 || m[id(xx, yy)] !== v) return false; return true; };
-  for (let i = 0; i < 90; i++) { const x = ri(2, W - 3), y = ri(2, H - 3); if (free(x - 1, y - 1, 3, 3, 0)) m[id(x, y)] = 5; }
-  for (let i = 0; i < 14; i++) { const x = ri(2, W - 4), y = ri(2, H - 4); if (free(x - 1, y - 1, 4, 4, 0)) { for (const [a, b] of [[0, 0], [1, 0], [0, 1], [1, 1]]) m[id(x + a, y + b)] = 4; } }
-  for (let i = 0; i < 12; i++) { const vert = Math.random() < .5, L = ri(3, 6), x = ri(3, W - 10), y = ri(3, H - 10); if (free(x - 1, y - 1, vert ? 3 : L + 2, vert ? L + 2 : 3, 0)) for (let k = 0; k < L; k++) m[id(x + (vert ? 0 : k), y + (vert ? k : 0))] = 1; }
-  for (let i = 0; i < 10; i++) {
-    if (Math.random() < .5) { const v = pick(rv), y = ri(4, H - 8), o = ri(0, 1); if (free(v + o, y, 2, 3, 3)) for (let a = 0; a < 2; a++) for (let b = 0; b < 3; b++) m[id(v + o + a, y + b)] = 4; }
-    else { const h = pick(rh), x = ri(4, W - 8), o = ri(0, 1); if (free(x, h + o, 3, 2, 3)) for (let a = 0; a < 3; a++) for (let b = 0; b < 2; b++) m[id(x + a, h + o + b)] = 4; }
-  }
-  for (let x = 0; x < W; x++) { m[id(x, 0)] = 1; m[id(x, H - 1)] = 1; }
-  for (let y = 0; y < H; y++) { m[id(0, y)] = 1; m[id(W - 1, y)] = 1; }
-  const cand = [
-    { n: '북쪽 철도 다리', x: ri(12, W - 12), y: 3 }, { n: '남쪽 부두', x: ri(12, W - 12), y: H - 4 },
-    { n: '서쪽 검문소', x: 3, y: ri(12, H - 12) }, { n: '동쪽 하수구', x: W - 4, y: ri(12, H - 12) },
-    { n: '북서 스캐브 벙커', x: 4, y: 4 }, { n: '남동 구조 헬기', x: W - 5, y: H - 5 },
-    { n: '북동 터널', x: W - 5, y: 4 }, { n: '남서 차량 출구', x: 4, y: H - 5 }
-  ];
-  for (const c of cand) {
-    for (let y = c.y - 2; y <= c.y + 2; y++) for (let x = c.x - 2; x <= c.x + 2; x++) if (x > 0 && y > 0 && x < W - 1 && y < H - 1) m[id(x, y)] = 0;
-    c.px = (c.x + .5) * T; c.py = (c.y + .5) * T;
-  }
-  const sp = pick(cand);
-  const others = cand.filter(c => c !== sp).sort((a, b) => hyp(b.x - sp.x, b.y - sp.y) - hyp(a.x - sp.x, a.y - sp.y));
-  R.exts = [others[0], others[ri(1, 3)]];
-  if (Math.random() < .4) R.exts.push(others[ri(4, others.length - 1)]);
-  const ix = sp.x < W / 2 ? 3 : -3, iy = sp.y < H / 2 ? 3 : -3;
-  R.spawn = { x: (sp.x + (sp.x < 8 || sp.x > W - 9 ? ix : 0) + .5) * T, y: (sp.y + (sp.y < 8 || sp.y > H - 9 ? iy : 0) + .5) * T };
-}
 
 function genFactory(R) {
   const W = 68, H = 64, m = new Uint8Array(W * H).fill(6); R.W = W; R.H = H; R.map = m; R.rooms = [];
@@ -1397,7 +1333,7 @@ class RaidRoom {
       enemies: [], bullets: [], nades: [], smokes: [], sqNadeCd: {}, pathBudget: 0
     };
     withSeed(seed, () => {
-      (cfg.easy ? genGZ : cfg.factory ? genFactory : genMap)(R);
+      (cfg.factory ? genFactory : genGZ)(R);
       const wr = Math.random();
       R.weather = cfg.factory ? 'clear' : (wr < .55 ? 'clear' : wr < .8 ? 'fog' : 'rain');
     });

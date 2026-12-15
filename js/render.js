@@ -574,7 +574,7 @@ NET.wsConnect=(url,initMsg)=>new Promise((ok,no)=>{NET.leave();NET.cancel=false;
  ws.onclose=()=>{if(!acc)done(false,{type:'ws-fail'});else if(NET.hostConn===conn)NET.onHostGone()}});
 NET.lobbyBroadcast=()=>{const pl=[{id:'h',name:NET.name},...NET.players.map(p=>({id:p.id,name:p.name}))];NET.lobby=pl;for(const p of NET.players)NET.send(p.conn,{t:'lobby',pl,game:NET.game,map:S.mapSel||'gz',me:p.id,cd:NET.cd,quick:NET.quick});NET.renderLobby()};
 NET.onLobby=m=>{NET.me=m.me;NET.lobby=m.pl;NET.game=m.game;NET.cd=m.cd;NET.quick=m.quick;NET.lobbyMap=m.map;if(m.code!=null)NET.code=m.code;NET.leader=!!m.leader;NET.renderLobby()};
-NET.renderLobby=()=>{if(NET.live)return;const host=NET.mode==='host',canStart=host||(NET.srv&&NET.leader),pl=NET.lobby||[];const mp=MAPCFG[(host?S.mapSel:NET.lobbyMap)||'gz'];
+NET.renderLobby=()=>{if(NET.live)return;const host=NET.mode==='host',canStart=host||(NET.srv&&NET.leader),pl=NET.lobby||[];const mp=MAPCFG[(host?S.mapSel:NET.lobbyMap)||'gz']||MAPCFG.gz;
  NET.ui(`<h2>${NET.srv?'전용 서버 · ':''}${NET.quick?'빠른 매칭':'방'} · ${NET.game==='coop'?'코옵 PvE':'PvPvE'}</h2>${NET.code&&!NET.quick?`<p>방 코드 <b style="font-size:24px;letter-spacing:5px;color:var(--ac)">${NET.code}</b> <button id="mpCopy" style="min-height:28px;padding:1px 8px 4px;margin-left:6px">복사</button></p>`:`<p>${pl.length<2?'다른 플레이어를 기다리는 중…':'플레이어가 모였습니다'}</p>`}
  <ul style="margin:6px 0 10px;padding-left:18px">${pl.map(p=>`<li>${escH(p.name)}${(p.id==='h'||p.leader)?' (방장)':''}${p.id===NET.me?' ← 나':''}</li>`).join('')}</ul>
  <p style="color:#9a9680">맵: ${mp?mp.n:'?'}${canStart?' (최대 '+NET.max+'명'+(NET.srv?' · 혼자서도 출격 가능':'')+')':' (방장이 정함)'}</p><p id="mpCd" style="color:var(--ac);min-height:20px">${NET.cd!=null?NET.cd+'초 뒤 자동 출격':''}</p>
@@ -691,7 +691,7 @@ NET.gLerp=dt=>{const k=Math.min(1,dt*14);for(const e of R.enemies){if(e.dead||e.
 
 // ----- 참가자 -----
 NET.gStart=m=>{if(state!=='hideout'||NET.live)return;$('#modal').classList.add('hide');
- NET.game=m.game;NET.seed=m.seed;if(m.token)NET.rcToken=m.token;if(m.code)NET.rcCode=m.code;else if(NET.code)NET.rcCode=NET.code;const km=S.mapSel,kn=S.night,kmd=S.raidMod;S.mapSel=m.map;S.night=m.night;if(m.mod)S.raidMod=m.mod;try{startRaid(false)}finally{S.mapSel=km;S.night=kn;S.raidMod=kmd}save();
+ NET.game=m.game;NET.seed=m.seed;if(m.token)NET.rcToken=m.token;if(m.code)NET.rcCode=m.code;else if(NET.code)NET.rcCode=NET.code;const km=S.mapSel,kn=S.night,kmd=S.raidMod;S.mapSel=MAPCFG[m.map]?m.map:'gz';S.night=m.night;if(m.mod)S.raidMod=m.mod;try{startRaid(false)}finally{S.mapSel=km;S.night=kn;S.raidMod=kmd}save();
  R.mp=true;const me=m.sp[NET.me]||R.spawn;P.x=me.x;P.y=me.y;R.cx=R.camX=P.x;R.cy=R.camY=P.y;
  R.enemies=m.en.map(d=>{const e=mkEnemy(d.type,d.x,d.y,d.team,d.look,d.z||0);Object.assign(e,{w:d.w,arm:d.arm,helm:d.helm,bag:d.bag,rich:d.rich,rolls:d.rolls,face:d.face,tx:d.x,ty:d.y,tf:d.face,z:d.z||0});return e});
  R.peers=m.pl.filter(p=>p.id!==NET.me).map((p,i)=>{const s=m.sp[p.id]||R.spawn;return mkPeerE(p.id,p.name,s.x,s.y,i)});

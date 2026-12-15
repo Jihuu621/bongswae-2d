@@ -263,39 +263,7 @@ function losCross(ax,ay,zA,bx,by,zB,mode){
  return true;
 }
 function los(ax,ay,bx,by){return losZ(ax,ay,bx,by,0)}
-function genMap(){const W=84,H=84,m=new Uint8Array(W*H);R.W=W;R.H=H;R.map=m;const id=(x,y)=>y*W+x;R.rooms=[];
- const rv=[ri(18,30),ri(50,62)],rh=[ri(18,30),ri(50,62)];
- for(const v of rv)for(let y=0;y<H;y++)for(let d=0;d<3;d++)m[id(v+d,y)]=3;
- for(const h of rh)for(let x=0;x<W;x++)for(let d=0;d<3;d++)m[id(x,h+d)]=3;
- const split=(x,y,w,h)=>{if(w>=10&&(w>=h||h<10)){const sx=x+ri(4,w-5);for(let yy=y;yy<y+h;yy++)m[id(sx,yy)]=1;const gy=y+ri(0,h-2);m[id(sx,gy)]=2;m[id(sx,gy+1)]=2;split(x,y,sx-x,h);split(sx+1,y,x+w-sx-1,h)}
-  else if(h>=10){const sy=y+ri(4,h-5);for(let xx=x;xx<x+w;xx++)m[id(xx,sy)]=1;const gx=x+ri(0,w-2);m[id(gx,sy)]=2;m[id(gx+1,sy)]=2;split(x,y,w,sy-y);split(x,sy+1,w,y+h-sy-1)}else R.rooms.push({x,y,w,h})};
- let nb=0;for(let t=0;t<500&&nb<15;t++){const bw=ri(8,15),bh=ri(7,13),bx=ri(4,W-bw-5),by=ri(4,H-bh-5);let ok=true;
-  for(let y=by-2;y<by+bh+2&&ok;y++)for(let x=bx-2;x<bx+bw+2;x++){if(m[id(x,y)]!==0){ok=false;break}}if(!ok)continue;nb++;
-  for(let y=by;y<by+bh;y++)for(let x=bx;x<bx+bw;x++)m[id(x,y)]=(x===bx||y===by||x===bx+bw-1||y===by+bh-1)?1:2;
-  split(bx+1,by+1,bw-2,bh-2);
-  const sides=[0,1,2,3].sort(()=>Math.random()-.5).slice(0,ri(2,3));
-  for(const s of sides){if(s<2){const dx=bx+ri(2,bw-4),yy=s?by+bh-1:by,yi=s?yy-1:yy+1;for(const x of [dx,dx+1]){m[id(x,yy)]=2;m[id(x,yi)]=2}}
-   else{const dy=by+ri(2,bh-4),xx=s===3?bx+bw-1:bx,xi=s===3?xx-1:xx+1;for(const y of [dy,dy+1]){m[id(xx,y)]=2;m[id(xi,y)]=2}}}}
- const free=(x,y,w,h,v)=>{for(let yy=y;yy<y+h;yy++)for(let xx=x;xx<x+w;xx++)if(xx<2||yy<2||xx>=W-2||yy>=H-2||m[id(xx,yy)]!==v)return false;return true};
- for(let i=0;i<90;i++){const x=ri(2,W-3),y=ri(2,H-3);if(free(x-1,y-1,3,3,0))m[id(x,y)]=5}
- for(let i=0;i<14;i++){const x=ri(2,W-4),y=ri(2,H-4);if(free(x-1,y-1,4,4,0)){for(const[a,b]of[[0,0],[1,0],[0,1],[1,1]])m[id(x+a,y+b)]=4}}
- for(let i=0;i<12;i++){const vert=Math.random()<.5,L=ri(3,6),x=ri(3,W-10),y=ri(3,H-10);if(free(x-1,y-1,vert?3:L+2,vert?L+2:3,0))for(let k=0;k<L;k++)m[id(x+(vert?0:k),y+(vert?k:0))]=1}
- for(let i=0;i<10;i++){if(Math.random()<.5){const v=pick(rv),y=ri(4,H-8),o=ri(0,1);if(free(v+o,y,2,3,3))for(let a=0;a<2;a++)for(let b=0;b<3;b++)m[id(v+o+a,y+b)]=4}else{const h=pick(rh),x=ri(4,W-8),o=ri(0,1);if(free(x,h+o,3,2,3))for(let a=0;a<3;a++)for(let b=0;b<2;b++)m[id(x+a,h+o+b)]=4}}
- for(let x=0;x<W;x++){m[id(x,0)]=1;m[id(x,H-1)]=1}for(let y=0;y<H;y++){m[id(0,y)]=1;m[id(W-1,y)]=1}
- const cand=[{n:'북쪽 철도 다리',x:ri(12,W-12),y:3},{n:'남쪽 부두',x:ri(12,W-12),y:H-4},{n:'서쪽 검문소',x:3,y:ri(12,H-12)},{n:'동쪽 하수구',x:W-4,y:ri(12,H-12)},{n:'북서 스캐브 벙커',x:4,y:4},{n:'남동 구조 헬기',x:W-5,y:H-5},{n:'북동 터널',x:W-5,y:4},{n:'남서 차량 출구',x:4,y:H-5}];
- for(const c of cand){for(let y=c.y-2;y<=c.y+2;y++)for(let x=c.x-2;x<=c.x+2;x++)if(x>0&&y>0&&x<W-1&&y<H-1)m[id(x,y)]=0;c.px=(c.x+.5)*T;c.py=(c.y+.5)*T}
- const sp=pick(cand);const others=cand.filter(c=>c!==sp).sort((a,b)=>hyp(b.x-sp.x,b.y-sp.y)-hyp(a.x-sp.x,a.y-sp.y));
- R.exts=[others[0],others[ri(1,3)]];if(Math.random()<.4)R.exts.push(others[ri(4,others.length-1)]);
- const ix=sp.x<W/2?3:-3,iy=sp.y<H/2?3:-3;R.spawn={x:(sp.x+(sp.x<8||sp.x>W-9?ix:0)+.5)*T,y:(sp.y+(sp.y<8||sp.y>H-9?iy:0)+.5)*T};
- const spx=R.spawn.x/T|0,spy=R.spawn.y/T|0;for(let y=spy-2;y<=spy+2;y++)for(let x=spx-2;x<=spx+2;x++)if(x>0&&y>0&&x<W-1&&y<H-1)m[id(x,y)]=0;
- R.conts=[];const used=new Set();
- const addC=(tx,ty,type)=>{if(used.has(tx+','+ty))return;used.add(tx+','+ty);const ct=CT[type],g=G(ct.gw,ct.gh,'cont');fill(g,LT[type],ri(ct.r[0],ct.r[1])+(R.night?1:0));R.conts.push({x:(tx+.5)*T,y:(ty+.5)*T,type,name:ct.n,grid:g,searched:false,t:ct.t})};
- for(const r of R.rooms){if(r.w<2||r.h<2)continue;const n=r.w*r.h>30?ri(1,3):ri(0,2);for(let i=0;i<n;i++){const side=ri(0,3);let tx,ty;if(side===0){tx=r.x+ri(0,r.w-1);ty=r.y}else if(side===1){tx=r.x+ri(0,r.w-1);ty=r.y+r.h-1}else if(side===2){tx=r.x;ty=r.y+ri(0,r.h-1)}else{tx=r.x+r.w-1;ty=r.y+ri(0,r.h-1)}if(m[id(tx,ty)]===2)addC(tx,ty,wsel(IN_CT)[0])}}
- for(let i=0;i<22;i++){const x=ri(3,W-4),y=ri(3,H-4);if(m[id(x,y)]===0&&[[1,0],[-1,0],[0,1],[0,-1]].some(([a,b])=>solidM(m[id(x+a,y+b)])))addC(x,y,wsel(OUT_CT)[0])}
- for(let i=0;i<18;i++){const r=pick(R.rooms);const x=r.x+ri(0,r.w-1),y=r.y+ri(0,r.h-1);if(m[id(x,y)]===2&&!used.has(x+','+y)){used.add(x+','+y);const g=G(8,8,'cont');fill(g,Math.random()<.5?LT.crate:LT.duffle,1);R.conts.push({x:(x+rnd(.2,.8))*T,y:(y+rnd(.2,.8))*T,type:'pile',name:'바닥',grid:g,searched:true,t:0})}}
- placeDoors(m,W,H,used);
- R.var=new Uint8Array(W*H);for(let i=0;i<W*H;i++)R.var[i]=Math.random()*256|0}
-const MAPCFG={gz:{n:'그라운드 제로',d:'도심 · 다층(B1~3F) · 25분 · 탈출 6곳',scav:15,raider:0,pmc:[2,2,2],limit:25*60,easy:1},factory:{n:'공장',d:'초근접 CQB · 다층(B1~3F) · 20분 · 탈출 3곳',scav:9,raider:1,pmc:[2,2],limit:20*60,easy:0,factory:1},ruin:{n:'폐허 도시',d:'무작위 지형 · 레이더 출몰 · 18분',scav:14,raider:1,pmc:[2,2,2],limit:18*60,easy:0}};
+const MAPCFG={gz:{n:'그라운드 제로',d:'도심 · 다층(B1~3F) · 25분 · 탈출 6곳',scav:15,raider:0,pmc:[2,2,2],limit:25*60,easy:1},factory:{n:'공장',d:'초근접 CQB · 다층(B1~3F) · 20분 · 탈출 3곳',scav:9,raider:1,pmc:[2,2],limit:20*60,easy:0,factory:1}};
 function genFactory(){
  // 참고: 참고자료/Factory_Map.webp (2024 리워크 공장 · B1 / 1F / 2F / 3F 4층 블루프린트)
  const W=68,H=64,m=new Uint8Array(W*H).fill(6);R.W=W;R.H=H;R.map=m;R.rooms=[];
@@ -1699,7 +1667,7 @@ function startRaid(scav){
  const rMod=RAID_MODS[S.raidMod||'normal']||RAID_MODS.normal;
  R={pf:scav?'scav':'pmc',plook:scav?scavLook():{body:'#5f7442',glove:'#2a3020',band:'#8bc34a'},scav,night:!!S.night,mod:rMod,mapId:S.mapSel||'gz',time:0,limit:MAPCFG[S.mapSel||'gz'].limit,cfg:MAPCFG[S.mapSel||'gz'],bullets:[],enemies:[],pings:[],sparks:[],flashes:[],nades:[],smokes:[],flashT:0,kills:0,fx:[],ft:[],vo:[],tPings:[],sqNadeCd:{},cas:[],blood:[],open:null,act:null,extT:0,hitT:0,hurtT:0,log:[],cx:0,cy:0,pathBudget:0,dead:null,lootStart:0};
  R.mp=NET.seed!=null;withSeed(NET.seed,()=>{
-  (R.cfg.easy?genGZ:R.cfg.factory?genFactory:genMap)();
+  (R.cfg.factory?genFactory:genGZ)();
   if(rMod.id==='lockdown'&&R.conts){for(const c of R.conts)if(c.grid&&c.type!=='pile'&&Math.random()<.35)fill(c.grid,LT.safe,1)}
   const gzDrops=[[98,52],[68,48],[66,108],[58,125]];let dp=null;
   if(R.cfg.easy){const[dx,dy]=pick(gzDrops);dp=randWalkZ(dx,dy,4,0,0)||{x:dx*T,y:dy*T,z:0}}
@@ -1798,14 +1766,13 @@ const DEPLOY_NODES=[
  {id:'interchange',n:'인터체인지',x:66,y:31,open:0,diff:'중상급 · 대형 쇼핑몰',ds:'ULTRA 대형 쇼핑몰과 외곽 고속도로 교차로. 어두운 실내 교전이 특징.'},
  {id:'woods',n:'삼림',x:31,y:36,open:0,diff:'중급 · 장거리 산림전',ds:'제재소와 울창한 침엽수림. 은폐와 저격 교전이 주를 이루는 광활한 야외 맵.'},
  {id:'customs',n:'세관',x:59,y:39,open:0,diff:'초중급 · 기숙사/공단',ds:'초반 핵심 퀘스트 무대. 기숙사 근접전과 건설현장·유조차 중거리 교전 지역.'},
- {id:'ruin',n:'폐허 도시',x:40,y:51,open:1,diff:'상급 · 레이더 출몰',ds:'무너진 시가지와 레이더 순찰 구역. 고가 전리품과 치열한 교전이 기다립니다.'},
  {id:'factory',n:'공장',x:52,y:52,open:1,diff:'초고속 CQB · 다층(B1~2F)',ds:'폐쇄된 화학 공장 내부. 좁은 통로와 복층(B1~2F) 구조의 15분 초근접 전면전 구역.'},
  {id:'reserve',n:'리저브',x:19,y:61,open:0,diff:'상급 · 군사 기지',ds:'지하 벙커와 군수 창고가 밀집한 폐쇄 군사 기지.'},
  {id:'lighthouse',n:'등대',x:16,y:76,open:0,diff:'최상급 · 해안/정수장',ds:'서부 해안도로와 로그(Rogue) 기지. 장거리 저격과 우회 침투 지역.'},
  {id:'shoreline',n:'해안선',x:30,y:88,open:0,diff:'중상급 · 리조트/해안',ds:'요양원 리조트와 남부 해안 마을. 다양한 루팅과 중장거리 교전 지역.'},
  {id:'terminal',n:'터미널',x:52,y:85,open:0,diff:'최종 구역 · 항만',ds:'봉쇄구역 탈출 최종 관문 항만 터미널.'}
 ];
-const DEPLOY_EDGES=[['gz','streets'],['streets','interchange'],['interchange','customs'],['customs','factory'],['factory','ruin'],['labs','woods'],['woods','ruin'],['ruin','reserve'],['reserve','lighthouse'],['lighthouse','shoreline'],['shoreline','terminal'],['woods','gz']];
+const DEPLOY_EDGES=[['gz','streets'],['streets','interchange'],['interchange','customs'],['customs','factory'],['factory','reserve'],['labs','woods'],['woods','factory'],['reserve','lighthouse'],['lighthouse','shoreline'],['shoreline','terminal'],['woods','gz']];
 let deployScav=false,deployPick='gz',deployBgReady=false;
 function drawDeployBg(){
  if(deployBgReady)return;deployBgReady=true;

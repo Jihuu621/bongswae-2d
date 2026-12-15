@@ -8,6 +8,7 @@
 
 ## 작업 방식
 - 수정 후 문법 검사: 수정한 `js/*.js` 및 `server.js`를 `node --check`로 확인한다.
+- 커밋 전 `npm test`(tests/smoke.js)로 최소 스모크를 돌린다(1분 이내).
 - 동작 확인이 필요하면 Playwright로 파일을 열고 `window.__g`(R, P, S, mk, LD, bagOK, addItem, wst, compat, icon, iconIt 등) 테스트 훅을 쓴다.
 - 저장 구조를 바꾸면 `migrate()`에 변환 코드를 넣어 기존 저장(localStorage `bongswae2d_v1`)을 깨지 않는다.
 - 아이템 아이콘은 `drawGun` / `drawItem` / `drawMag`로 1:1 도트를 직접 그린다. 작은 그림을 확대해 채우지 않는다.
