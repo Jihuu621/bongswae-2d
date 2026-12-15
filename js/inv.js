@@ -151,7 +151,7 @@ function insOne(it){if(!insurable(it)||it.ins)return;const c=insCost(it);if(S.mo
 function insReady(){const out=[];for(const b of S.ins||[])if(b.due<=S.st.raids)for(const it of b.items)out.push(it);return out}
 function openInsClaim(){const items=insReady();if(!items.length)return toast('회수할 보험 장비가 없습니다');
  const list=items.map(it=>`<div style="display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:2px solid #1a1c14">${imgI(it,48,32)}<span>${DB[it.k].n}</span></div>`).join('');
- modal('프라포르 보험 회수',`<p class="hint" style="margin:0 0 8px">사망 시 떨어뜨린 보험 장비가 돌아왔습니다.</p><div style="max-height:240px;overflow:auto">${list}</div>`,[['닫기','',null],['창고로 모두 받기','pri',()=>{
+ modal('프라퍼 보험 회수',`<p class="hint" style="margin:0 0 8px">사망 시 떨어뜨린 보험 장비가 돌아왔습니다.</p><div style="max-height:240px;overflow:auto">${list}</div>`,[['닫기','',null],['창고로 모두 받기','pri',()=>{
   let got=0,left=0;
   for(const b of S.ins||[]){if(b.due>S.st.raids)continue;const rem=[];for(const it of b.items){if(addItem(S.stash,it))got++;else{rem.push(it);left++}}b.items=rem}
   S.ins=(S.ins||[]).filter(b=>b.items.length>0);
