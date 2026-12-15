@@ -99,7 +99,7 @@ body.dragging,body.dragging *{cursor:grabbing!important}
 #ex{position:absolute;right:8px;top:8px;padding:6px 10px 10px;text-align:right;line-height:1.7}
 #ex .k{color:#a8e070}
 #wp{position:absolute;right:8px;bottom:8px;padding:6px 10px 10px;text-align:right;min-width:150px}
-#wp img{height:32px;display:block;margin-left:auto}
+#wp img{display:block;margin-left:auto}
 #wp b{font-size:24px;color:#fff;line-height:1.1}
 #prog{position:absolute;left:50%;top:64%;transform:translateX(-50%);width:200px;text-align:center;text-shadow:1px 1px 0 #000}
 #prog .bar{height:8px}
@@ -213,12 +213,14 @@ body.touch .act .info{flex-basis:140px}
 .doll.tk .slot.full .c,.ccol .slot.full .c{top:auto;bottom:2px;right:4px}
 .pcw{gap:22px}
 /* 장착 화면 다듬기: 큰 칸, 실루엣 전체, 빈 칸 장비 윤곽, 단축키 표시, 요약 한 줄 */
-.doll.tk{grid-template-columns:repeat(3,112px);background-size:auto 96%;background-position:center 2px}
+.doll.tk{grid-template-columns:repeat(3,112px);background-position:center 2px}
 .doll.tk .slot,.doll.tk .slot.wide{height:112px}
 .ccol .csr>.slot{width:104px;height:104px}
-.slot .gh{position:absolute;inset:0;margin:auto;width:70%;height:60%;object-fit:contain;filter:brightness(0) invert(.32);opacity:.28;image-rendering:pixelated;pointer-events:none}
+.slot .gh{position:absolute;inset:0;margin:auto;filter:brightness(0) invert(.32);opacity:.28;image-rendering:pixelated;pointer-events:none}
 .slot .hk{display:none}
 .doll.tk .slot .hk{display:block;position:absolute;left:3px;top:3px;min-width:12px;height:14px;line-height:13px;text-align:center;font-size:11px;color:#c9c2a2;background:#1a1c14;box-shadow:inset 0 0 0 1px #6b6650;pointer-events:none}
 .doll.tk .slot.full .insb{top:20px}
 .doll.tk .sum{background:none;border:0;box-shadow:none;padding:2px 0;justify-content:space-around;font-size:13px}
 .csec .hint{font-size:11px;opacity:.85}
+/* 슬롯 내구도 게이지(2px) */
+.slot .dg{position:absolute;left:4px;right:4px;bottom:2px;height:2px;background:#15170f;pointer-events:none}.slot .dg i{display:block;height:2px}

@@ -921,7 +921,7 @@ function buildWorld(){
     for(const[lx_,ly_]of[[68*TS,28*TS],[80*TS,44*TS],[68*TS,60*TS],[80*TS,78*TS],[68*TS,96*TS],[80*TS,114*TS],[88*TS,138*TS],[98*TS,38*TS],[98*TS,54*TS],[98*TS,68*TS]]){
      if(!inCh(lx_-52,ly_-52,104,104))continue;
      g.fillStyle='#26282a';g.fillRect(lx_-2,ly_-2,4,4);g.fillStyle='#5c6268';g.fillRect(lx_-1,ly_-1,2,2);
-     if(R.night){const lg=g.createRadialGradient(lx_,ly_,2,lx_,ly_,48);lg.addColorStop(0,'rgba(255,214,130,.28)');lg.addColorStop(1,'rgba(255,214,130,0)');g.fillStyle=lg;g.beginPath();g.arc(lx_,ly_,48,0,PI*2);g.fill()}
+     if(R.night){g.fillStyle='rgba(255,214,130,.08)';dotEll(g,lx_,ly_,48,40,true);dotEll(g,lx_,ly_,32,27,true);dotEll(g,lx_,ly_,18,15,true)}
     }
     g.fillStyle='rgba(205,200,175,.34)';
     for(const[ax,ay,dn]of[[74*TS,32*TS,1],[73*TS,90*TS,1],[22*TS,48*TS,1],[22*TS,88*TS,1]]){
@@ -1071,6 +1071,23 @@ function buildWorld(){
    }
    shG.restore();
    g.save();g.setTransform(1,0,0,1,0,0);g.globalAlpha=.33;g.drawImage(shScr,0,0,cw,ch,0,0,cw,ch);g.restore();
+  }
+  // 벽 접지 AO(디더) + 도로 균열·얼룩 + 공장 배수구·녹
+  for(let y=ty0;y<=ty1;y++)for(let x=tx0;x<=tx1;x++){
+   const k=id(x,y),v=M[k];if(opq(v)||v===6)continue;
+   const sx=x*TS,sy=y*TS,h=treeHash(x,y);
+   const nW=x>0&&opq(M[k-1]),nN=y>0&&opq(M[k-W]);
+   if(nW||nN){g.fillStyle='rgba(6,8,5,.34)';
+    if(nW)for(let yy=0;yy<TS;yy+=2){g.fillRect(sx,sy+yy,1,1);g.fillRect(sx+1,sy+yy+1,1,1);g.fillRect(sx+2,sy+yy,1,1)}
+    if(nN)for(let xx=0;xx<TS;xx+=2){g.fillRect(sx+xx,sy,1,1);g.fillRect(sx+xx+1,sy+1,1,1);g.fillRect(sx+xx,sy+2,1,1)}}
+   if(v===3&&R.geo&&R.geo.outer){
+    if((h&31)<3){g.fillStyle='rgba(22,22,20,.5)';let cx=sx+(h>>5)%12,cy=sy+(h>>9)%12;for(let i=0;i<6;i++){g.fillRect(cx,cy,1,1);cx+=(h>>(i+3))&1?1:0;cy+=1}}
+    else if((h&63)===7){g.fillStyle='rgba(18,20,16,.22)';g.fillRect(sx+3,sy+4,7,4);g.fillRect(sx+5,sy+3,4,6)}
+   }
+   if(R.geo&&R.geo.factory&&v===2){
+    if((h&127)===11){g.fillStyle='#1c1e20';g.fillRect(sx+4,sy+4,8,8);g.fillStyle='#4a5058';for(let i=5;i<12;i+=2)g.fillRect(sx+i,sy+5,1,6)}
+    else if((h&63)===21){g.fillStyle='rgba(120,66,34,.22)';g.fillRect(sx+2,sy+6,6,3);g.fillRect(sx+4,sy+5,3,5)}
+   }
   }
   // 외곽 다각형 2.5D 벽면 + 외곽 지붕 (청크에 직접 합성 → 거대 2240×2944 R.outerRoof 폐기)
   if(R.geo&&R.geo.outer){

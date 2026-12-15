@@ -60,6 +60,7 @@
 - 맵(2026-12-15): gz(그라운드 제로)·factory(공장) 2개. 임시 맵 폐허 도시(ruin, genMap)는 삭제했다. 생성기 선택은 cfg.factory?genFactory:genGZ(클라·server.js 동일). migrate는 mapSel 'ruin'/없음 → 'gz'. 참가자는 모르는 맵 키를 받으면 gz.
 - 테스트: npm test(tests/smoke.js, Playwright) — 로드 오류, 구버전 저장 migrate, gz·factory 레이드 시작, 근접 명중. 저장 구조·맵·전투를 바꾸면 같이 갱신.
 - 근접무기 슬롯(2026-12-15): S.eq.melee(c:'melee', dmg/pen/cd/rng). [X]/터치 '근접' meleeAttack → meleeHit(src,...): 전방 ±60°·rng·벽(losCross) 검사, 적·PvP 상대(R.peers/P) 중 가장 가까운 대상. 참가자는 {t:'ml'}을 방장/서버(server.js case 'ml', 서버 DB에도 근접 3종)로 보내 판정. 처치 기록은 meleeKill로 근접무기 이름. 사망 시 유지(근접·보안 컨테이너)라 NET.gear·carriedValue에서 제외. migrate가 없으면 6Kh5 지급.
+- 도트 그리기 도우미(2026-12-15): render.js dotEll(c,cx,cy,rx,ry,dith) = 1:1 행 단위 타원(가장자리 체커 디더). 그림자·탈출 원·연막·총구 빛·야간 가로등은 arc/그라디언트 대신 이것을 쓴다. 바닥 청크에 벽 접지 AO 디더·도로 균열·공장 배수구를 굽는다. 벽 피격 시 'cdust' 입자. 장착칸 빈 슬롯 고스트·실루엣(dollSil 32×60)도 fitS 정수배. 무기·방어구 슬롯 하단 2px 내구도 게이지(.dg).
 - 고글 슬롯(2026-12-15): S.eq.eye(c:'eye', eyeRed = 머리 피격 피해 감소율, hitPlayer에서 헬멧 다음 적용). migrate가 없으면 null 추가. 데스크톱 장착 화면은 타르코프식 배치(왼쪽 인형 칸 ear/eye/helmet·armor·무기, 오른쪽 리그·주머니·가방·보안 컨테이너 칸+격자).
 - 확장 시스템(2026-12-15): 거치 화기(R.mounts: 엠파이어 2F AGS-30 · 캐피털 2F NSV-12.7, [F] 탑승/해제), 문 강제 개방(breachDoor, [B] 큰 소음 + 반경 135u 적 1.6초 경직), 동적 날씨(R.weather: clear/fog/rain 전환, 시야 축소·폭우 발소리 감쇄·번개 섬광), 총기 내구도·탄걸림(it.dur/maxDur/jam, [T]/[R] 1.5초 제거, w_repkit 무기 정비 키트), 도그태그(dogtag, PMC/레이더/보스 시체 드롭 · 상인 물물교환 · 은신처 트로피 보드 S.trophies), 전술 헤드셋(S.eq.ear: ear_gssh/ear_comtac2/ear_comtac4, 중장갑 헬멧과 착용 제한, 가청·층간 음향 틱 확장 및 폭우 소음 감쇄), 동적 경제(S.mkt: 레이드별 긴급 수배 시세 +35~45% · 중고 특가 상인), 은신처 전용 탭(tab==='fac': 발전기 전력/연료 관리 · 6개 모듈 카드 그리드 · 정보센터 intel Lv.0~3 스캐브 쿨/보험 회수율 강화).
 - 지형 블록(genGZ)은 server.js genGZ(R)와 동일한 시드·난수 순서로 유지한다(서버 쪽엔 상자·placeDoors가 없으므로 그 앞 지형·스폰·탈출구까지 일치시킬 것).
@@ -133,7 +134,6 @@ button.red{background:linear-gradient(180deg,#a83a30,#76251f);box-shadow:inset 0
 .it{--tc:transparent;background-blend-mode:normal}
 .it::after{content:'';position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),inset 0 -2px 0 var(--tc),inset 0 2px 0 rgba(255,255,255,.04)}
 
-.it.t1{--tc:#6fae4a}.it.t2{--tc:#4a8ad8}.it.t3{--tc:#b070e0}.it.t4{--tc:#f0c040}
 
 .it .n,.it .c{z-index:2}
 .slot{background:linear-gradient(180deg,#0e100b,#090a07);border:2px solid #050604;box-shadow:inset 0 0 0 1px #2e3324,inset 0 5px 10px rgba(0,0,0,.6)}

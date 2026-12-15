@@ -1,5 +1,7 @@
 'use strict';
 // ---------- 그리기 ----------
+// 1:1 도트 타원(행 단위 사각형). dith=가장자리 행을 체커 디더로
+function dotEll(c,cx,cy,rx,ry,dith){cx=Math.round(cx);cy=Math.round(cy);for(let dy=-ry;dy<=ry;dy++){const w=Math.round(rx*Math.sqrt(Math.max(0,1-(dy/(ry+.5))**2)));if(dith&&Math.abs(dy)===ry){for(let x=-w;x<=w;x+=2)c.fillRect(cx+x+(dy&1),cy+dy,1,1)}else c.fillRect(cx-w,cy+dy,w*2+1,1)}}
 function render(){
  const cwl=curW();const look=P.ads?(cwl?wst(cwl).look:150):0;R.lk=(R.lk||0)+(look-(R.lk||0))*.06;R.cx=P.x+Math.cos(P.a)*R.lk;R.cy=P.y+Math.sin(P.a)*R.lk;
  R.camX=R.cx;R.camY=R.cy;
@@ -30,17 +32,17 @@ function render(){
   if(!e.vis)continue;
   const ez=e.z||0;if(pz<0?ez!==-1:ez<0)continue;
   const cx=X(e.x),cy=Y(e.y)-zOffOf(ez),sp_=sprDir(sprOf(e),e.face);
-  pushEnt(ez,e.y,()=>{lx.fillStyle='rgba(6,8,5,.38)';lx.fillRect(cx-5,cy+4,10,3);lx.drawImage(e.flash>0?whiteOf(sp_):sp_,cx-16,cy-16)});
+  pushEnt(ez,e.y,()=>{lx.fillStyle='rgba(6,8,5,.38)';dotEll(lx,cx,cy+5,5,1,true);lx.drawImage(e.flash>0?whiteOf(sp_):sp_,cx-16,cy-16)});
  }
  for(const q of R.peers||[]){
   if(!q.vis)continue;
   const qz=q.z||0;if(pz<0?qz!==-1:qz<0)continue;
   const qx=X(q.x),qy=Y(q.y)-zOffOf(qz);
-  pushEnt(qz,q.y,()=>{lx.fillStyle='rgba(6,8,5,.38)';lx.fillRect(qx-5,qy+4,10,3);lx.drawImage(sprDir(sprOf(q),q.a),qx-16,qy-16)});
+  pushEnt(qz,q.y,()=>{lx.fillStyle='rgba(6,8,5,.38)';dotEll(lx,qx,qy+5,5,1,true);lx.drawImage(sprDir(sprOf(q),q.a),qx-16,qy-16)});
  }
  if(!P.gone){
   const ppx_=X(P.x),ppy_=Y(P.y)-pzy;
-  pushEnt(pz,P.y,()=>{lx.fillStyle='rgba(6,8,5,.42)';lx.fillRect(ppx_-5,ppy_+4,10,3);lx.drawImage(sprDir(lookOf(R.plook,S.eq.armor,S.eq.helmet,S.eq.backpack&&S.eq.backpack.k,w&&w.k,0),P.a),ppx_-16,ppy_-16)});
+  pushEnt(pz,P.y,()=>{lx.fillStyle='rgba(6,8,5,.42)';dotEll(lx,ppx_,ppy_+5,5,1,true);lx.drawImage(sprDir(lookOf(R.plook,S.eq.armor,S.eq.helmet,S.eq.backpack&&S.eq.backpack.k,w&&w.k,0),P.a),ppx_-16,ppy_-16)});
  }
  // 실내/실외 2.5D 구조물(R.props) 및 개폐 문(R.doors) — 뷰포트 컬링 후 층별 footY 정렬 버킷에 합류
  if(R.props)for(const p of R.props){
@@ -113,7 +115,7 @@ function render(){
   if(R.links)for(const lk of R.links)if(lk.fromZ===0||lk.toZ===0)drawLink25D(lk,ox,oy,0);
   for(const b of R.blood){if((b.z||0)!==0)continue;const bx=X(b.x),by=Y(b.y);if(bx<-2||by<-2||bx>LW||by>LH)continue;lx.fillStyle=b.c;lx.fillRect(bx,by,b.s,b.s)}
   for(const c of R.cas){if((c.z||0)!==0)continue;const cx=X(c.x),cy=Y(c.y);if(cx<0||cy<0||cx>LW||cy>LH)continue;lx.fillStyle=c.sh?'#b8332a':'#d8a840';lx.fillRect(cx,cy,c.t<.35?1:2,1)}
-  for(const e of R.exts){const cx=X(e.px),cy=Y(e.py);lx.fillStyle=e.req==='cash'?'rgba(240,200,80,.14)':'rgba(140,220,90,.12)';lx.beginPath();lx.arc(cx,cy,32,0,7);lx.fill();lx.fillStyle=e.req==='cash'?'#f0c850':'#9ce060';for(let i=0;i<40;i++){if((i+tk)%2)continue;const a=i/40*PI*2;lx.fillRect(Math.round(cx+Math.cos(a)*32),Math.round(cy+Math.sin(a)*32),2,2)}
+  for(const e of R.exts){const cx=X(e.px),cy=Y(e.py);lx.fillStyle=e.req==='cash'?'rgba(240,200,80,.14)':'rgba(140,220,90,.12)';dotEll(lx,cx,cy,32,32);lx.fillStyle=e.req==='cash'?'#f0c850':'#9ce060';for(let i=0;i<40;i++){if((i+tk)%2)continue;const a=i/40*PI*2;lx.fillRect(Math.round(cx+Math.cos(a)*32),Math.round(cy+Math.sin(a)*32),2,2)}
    lx.fillStyle='#3a6a20';lx.fillRect(cx-1,cy-12,2,12);lx.fillStyle=e.req==='cash'?'#f0c850':tk?'#9ce060':'#7cc040';lx.fillRect(cx+1,cy-12,6,4)}
   const rows0=bucketByRow(entsByZ[0]);
   const carRows=new Map();if(R.geo)for(const c of R.geo.cars){if(c.by<y0||c.by>yEnd)continue;let a=carRows.get(c.by);if(!a){a=[];carRows.set(c.by,a)}a.push(c)}
@@ -135,7 +137,7 @@ function render(){
    const nearP=pz===0&&hyp((x+.5)*T+jx/K-P.x,(y+.5)*T+jy/K-P.y)<38;
    // 부드러운 바닥 드리움 그림자
    lx.fillStyle='rgba(6,10,5,.34)';
-   lx.fillRect(bx-sp.shR+3,by-Math.round(sp.shR*.45)+4,sp.shR*2,Math.round(sp.shR*1.1));
+   dotEll(lx,bx+3,by+4,sp.shR,Math.max(1,Math.round(sp.shR*.55)),true);
    // 나무 종(활엽수/침엽수)은 2.5D 줄기 표현
    if(sp.trunk){
     lx.fillStyle='#3b2a19';lx.fillRect(bx-2,by-6,4,8);
@@ -204,7 +206,7 @@ function render(){
  }
  for(const b of R.bullets){const bz=b.z||0;if(pz<0?bz!==-1:bz<0)continue;const zy=zOffOf(bz),ax=X(b.x),ay=Y(b.y)-zy,bx=X(b.x-b.vx*.018),by=Y(b.y-b.vy*.018)-zy;const n=Math.max(Math.abs(ax-bx),Math.abs(ay-by))||1;for(let i=0;i<=n;i++){lx.fillStyle=i<2?'#fff6c8':b.own==='p'?'#f0c850':'#ff8a5a';lx.fillRect(Math.round(ax+(bx-ax)*i/n),Math.round(ay+(by-ay)*i/n),1,1)}}
  for(const s of R.sparks){const sz=s.z||0;if(pz<0?sz!==-1:sz<0)continue;lx.fillStyle=s.blood?'#a8261c':'#ffe28a';const sx=X(s.x),sy=Y(s.y)-zOffOf(sz);lx.fillRect(sx,sy,1,1);lx.fillRect(sx+1,sy-1,1,1);lx.fillRect(sx-1,sy+1,1,1)}
- for(const f of R.fx){const fz=f.z||0;if(pz<0?fz!==-1:fz<0)continue;const fx_=X(f.x),fy=Y(f.y)-zOffOf(fz),al=Math.min(1,f.t*2);lx.fillStyle=f.k==='glass'?`rgba(180,232,255,${al*.9})`:f.k==='rsmoke'?`rgba(235,68,54,${al*.52})`:f.k==='smoke'?`rgba(190,190,180,${al*.45})`:`rgba(160,140,100,${al*.5})`;lx.fillRect(fx_,fy,f.k==='smoke'||f.k==='rsmoke'?3:1,f.k==='smoke'||f.k==='rsmoke'?3:1)}
+ for(const f of R.fx){const fz=f.z||0;if(pz<0?fz!==-1:fz<0)continue;const fx_=X(f.x),fy=Y(f.y)-zOffOf(fz),al=Math.min(1,f.t*2);lx.fillStyle=f.k==='glass'?`rgba(180,232,255,${al*.9})`:f.k==='rsmoke'?`rgba(235,68,54,${al*.52})`:f.k==='smoke'?`rgba(190,190,180,${al*.45})`:f.k==='cdust'?`rgba(176,170,152,${al*.8})`:`rgba(160,140,100,${al*.5})`;lx.fillRect(fx_,fy,f.k==='smoke'||f.k==='rsmoke'?3:1,f.k==='smoke'||f.k==='rsmoke'?3:1)}
  for(const g of R.nades){const gz=g.z||0;if(pz<0?gz!==-1:gz<0)continue;const gx=X(g.x),gy=Y(g.y)-zOffOf(gz);lx.fillStyle='#0b0c08';lx.fillRect(gx-2,gy-2,5,5);lx.fillStyle=g.k==='f1'?'#4a5a32':g.k==='flashg'?'#e2bb55':g.k==='flare_g'?'#48c858':'#c8c4b0';lx.fillRect(gx-1,gy-1,3,3);if(g.fuse<.8&&Math.floor(R.time*14)%2){lx.fillStyle='#ff5a4a';lx.fillRect(gx,gy-2,1,1)}}
  if(R.airdrop&&R.airdrop.dropped&&R.airdrop.smokeT>0&&pz>=0){
   const ax_=X(R.airdrop.x),ay_=Y(R.airdrop.y);
@@ -219,8 +221,8 @@ function render(){
   lx.fillStyle='#a8ffb8';lx.fillRect(fx_-1,fy_-1,3,3);
  }
  if(R.melee&&R.melee.t>0&&!P.gone){const pz_=P.z||0,cx=X(P.x),cy=Y(P.y)-zOffOf(pz_),k_=1-R.melee.t/.16;lx.fillStyle=R.melee.t>.08?'#f4ecd0':'#9a9e98';for(let i=0;i<7;i++){const an=R.melee.a-.9+i*.3*Math.min(1,k_*2+.3),rr=7+(i%2);lx.fillRect(Math.round(cx+Math.cos(an)*rr),Math.round(cy+Math.sin(an)*rr),1,1)}}
- for(const f of R.flashes){const fz=f.z||0;if(pz<0?fz!==-1:fz<0)continue;const fx_=X(f.x),fy=Y(f.y)-zOffOf(fz);if(f.big){lx.fillStyle='#fff6c8';lx.fillRect(fx_-4,fy-4,9,9);lx.fillStyle='#f0a030';lx.fillRect(fx_-7,fy-1,15,3);lx.fillRect(fx_-1,fy-7,3,15)}else{lx.fillStyle='#fff2b0';lx.fillRect(fx_-1,fy-1,3,3);lx.fillStyle='#f0a030';lx.fillRect(fx_-3,fy,7,1);lx.fillRect(fx_,fy-3,1,7)}}
- for(const s of R.smokes){const sz=s.z||0;if(pz<0?sz!==-1:sz<0)continue;const sx=X(s.x),sy=Y(s.y)-zOffOf(sz),sr=Math.round(s.r*K),al=clamp(Math.min(s.t/2.5,(s.max-s.t)/.8),0,1);for(let i=0;i<7;i++){const a=i*.9+R.time*.25,ox_=Math.round(Math.cos(a)*sr*.32),oy_=Math.round(Math.sin(a)*sr*.32),rr=Math.round(sr*(i?0.55:0.75));lx.fillStyle=`rgba(192,198,188,${al*(i?.32:.48)})`;lx.fillRect(sx+ox_-rr,sy+oy_-rr,rr*2,rr*2)}}
+ for(const f of R.flashes){const fz=f.z||0;if(pz<0?fz!==-1:fz<0)continue;const fx_=X(f.x),fy=Y(f.y)-zOffOf(fz);{const lr=f.big?40:16;lx.fillStyle=`rgba(255,200,110,${R.night||pz<0?.14:.07})`;dotEll(lx,fx_,fy,lr,lr,true);lx.fillStyle=`rgba(255,214,140,${R.night||pz<0?.14:.07})`;dotEll(lx,fx_,fy,lr>>1,lr>>1,true)}if(f.big){lx.fillStyle='#fff6c8';lx.fillRect(fx_-4,fy-4,9,9);lx.fillStyle='#f0a030';lx.fillRect(fx_-7,fy-1,15,3);lx.fillRect(fx_-1,fy-7,3,15)}else{lx.fillStyle='#fff2b0';lx.fillRect(fx_-1,fy-1,3,3);lx.fillStyle='#f0a030';lx.fillRect(fx_-3,fy,7,1);lx.fillRect(fx_,fy-3,1,7)}}
+ for(const s of R.smokes){const sz=s.z||0;if(pz<0?sz!==-1:sz<0)continue;const sx=X(s.x),sy=Y(s.y)-zOffOf(sz),sr=Math.round(s.r*K),al=clamp(Math.min(s.t/2.5,(s.max-s.t)/.8),0,1);for(let i=0;i<7;i++){const a=i*.9+R.time*.25,ox_=Math.round(Math.cos(a)*sr*.32),oy_=Math.round(Math.sin(a)*sr*.32),rr=Math.round(sr*(i?0.55:0.75));lx.fillStyle=`rgba(192,198,188,${al*(i?.32:.48)})`;dotEll(lx,sx+ox_,sy+oy_,rr,rr,true)}}
  // 안개 · 야간 · 지하 어둠 · 손전등 · 야시경 (통합 360° 레이캐스트 + 부드러운 주변시야 페넘브라 + ADS 동적 시야)
  const nvgOn=hasNVG(),ltOn=hasLight(),darkEnv=R.night||pz<0,inBld=isIndoor(P.x,P.y,pz);
  const wMul=inBld?(1-(1-weatherVisMul(pz))*.35):weatherVisMul(pz);
@@ -256,7 +258,7 @@ function render(){
   lx.closePath();lx.fill();
  }
  fx.setTransform(1,0,0,1,0,0);fx.globalCompositeOperation='source-over';fx.shadowBlur=0;fx.clearRect(0,0,LW,LH);
- const fogCol=darkEnv?(nvgOn?'rgba(2,10,4,.68)':(pz<0?'rgba(4,6,12,.85)':R.weather&&R.weather.lightT>0?'rgba(14,22,36,.42)':'rgba(3,5,10,.89)')):(inBld?'rgba(6,8,5,.62)':'rgba(6,8,5,.48)');
+ const fogCol=darkEnv?(nvgOn?'rgba(2,10,4,.68)':(pz<0?'rgba(4,6,12,.85)':R.weather&&R.weather.lightT>0?'rgba(14,22,36,.42)':'rgba(3,5,10,.89)')):(inBld?'rgba(6,8,5,.5)':'rgba(6,8,5,.36)');
  fx.fillStyle=fogCol;fx.fillRect(0,0,LW,LH);
  fx.globalCompositeOperation='destination-out';
  const fPt=(a,d,max)=>{const hit=d<max-.5,ed=hit?d+7:d;return[X(P.x+Math.cos(a)*ed),Y(P.y+Math.sin(a)*ed)-pzy]};
@@ -265,7 +267,7 @@ function render(){
   rg.addColorStop(0,`rgba(0,0,0,${al})`);
   rg.addColorStop(softStop||.72,`rgba(0,0,0,${al})`);
   rg.addColorStop(1,'rgba(0,0,0,0)');
-  fx.fillStyle=rg;if(!touchMode){fx.shadowColor=`rgba(0,0,0,${al*.9})`;fx.shadowBlur=5}else fx.shadowBlur=0;
+  fx.fillStyle=rg;fx.shadowBlur=0;
   fx.beginPath();
   if(cone)fx.moveTo(px_,py_);
   for(let i=0;i<pts.length;i++){const[qx,qy]=fPt(pts[i][0],pts[i][1],max);if(!cone&&i===0)fx.moveTo(qx,qy);else fx.lineTo(qx,qy)}
@@ -286,7 +288,7 @@ function render(){
  }else{
   cutVis(sliceVis(fullVis,P.a,R.visFov+.42,maxVR*.76),maxVR*.76,.46,true,.52);
   cutVis(sliceVis(fullVis,P.a,R.visFov+.18,maxVR*.90),maxVR*.90,.74,true,.62);
-  cutVis(sliceVis(fullVis,P.a,R.visFov,maxVR),maxVR,1,true,.72);
+  cutVis(sliceVis(fullVis,P.a,R.visFov,maxVR),maxVR,1,true,.86);
  }
  fx.shadowBlur=0;fx.shadowColor='transparent';
  lx.drawImage(fog,0,0);
@@ -304,6 +306,7 @@ function render(){
   if(p.dz)txt(p.dz>0?'▲위층':'▼아래층',px0,py0-5*DPR,p.dz>0?'#88d8ff':'#e2bb55');
  }
  const mt=(touchMode?96:70)*DPR,mb=(touchMode?60:50)*DPR,ms=34*DPR;
+ const labs=[],briefOn=!$('#brief').classList.contains('hide');
  for(const e of R.exts){const sx=UX(e.px),sy=UY(e.py),dm=Math.round(hyp(e.px-P.x,e.py-P.y)/T);
   const ecol=e.req==='cash'?'#f0c850':'#bfe88a';
   if(pz===0&&sx>ms&&sx<uw-ms&&sy>mt&&sy<uh-mb){const sub=e.req==='cash'?(e.paid?' · 결제 완료':' · ₽5,000'):e.req==='code'?(e.paid?' · 개방 완료':' · 타르타워 키'):e.req==='flare'?(R.flareT>0?' · 신호탄 활성':' · 신호탄 권장'):'';txt('탈출 · '+e.n+sub,sx,sy+40*U*K*1.1,ecol)}
@@ -312,7 +315,7 @@ function render(){
    const sn=e.n.replace(/\s*\([^)]*\)/g,''),ca=Math.cos(a);
    ux.textAlign=ca>.35?'right':ca<-.35?'left':'center';
    const lx=ca>.35?Math.min(uw-10*DPR,ax-12*DPR):ca<-.35?Math.max(10*DPR,ax+12*DPR):clamp(ax,ms+40*DPR,uw-ms-40*DPR);
-   txt(`${sn} ${dm}m`,lx,ay-Math.sin(a)*14*DPR+(Math.sin(a)<0?fs:0),ecol);ux.textAlign='center'}}
+   {const s_=`${sn} ${dm}m`,w_=ux.measureText(s_).width,x0=ca>.35?lx-w_:ca<-.35?lx:lx-w_/2,x1=x0+w_,dir=ay>uh/2?-1:1;let ty=ay-Math.sin(a)*14*DPR+(Math.sin(a)<0?fs:0);for(let n=0;n<6&&labs.some(r=>r[0]<x1+4*DPR&&x0<r[1]+4*DPR&&Math.abs(r[2]-ty)<fs+2*DPR);n++)ty+=dir*(fs+4*DPR);labs.push([x0,x1,ty]);txt(s_,lx,ty,ecol)}ux.textAlign='center'}}
  for(const q of R.peers||[]){if(!q.vis)continue;txt(q.name+(q.z!==pz?` (${Z_NAME(q.z)})`:''),UX(q.x),UY(q.y)-zOffOf(q.z||0)*U-18*U*K*1.4,NET.game==='pvpve'?'#ff9c8f':'#9cd0ff')}
  for(const e of R.enemies){if(!e.vis)continue;const ez=e.z||0,ex=UX(e.x),ey=UY(e.y)-zOffOf(ez)*U-18*U*K*1.4,zt=ez!==pz?` ${Z_NAME(ez)}`:'';
   if(e.stun>0)txt('경직!'+zt,ex,ey,'#ffd84a');
@@ -344,7 +347,7 @@ function render(){
   if(R.extT>0){const bf=Math.round(fs*2);ux.font=`700 ${bf}px Galmuri11,monospace`;txt(`탈출까지 ${(8-R.extT).toFixed(1)}초`,uw/2,uh*.26,'#bfe88a');ux.font=`${fs}px Galmuri11,monospace`}}
  const nc=nearCont(),nd=nearDoor(),nm=nearMount();const tu=$('#tuse');if(touchMode){const show=!!((P.mount||nm||nd||nc)&&!invOpen&&!R.act);tu.classList.toggle('hide',!show);if(show){const lb=P.mount?'🎯 거치 화기 해제':nm?`🎯 ${nm.name} (${nm.ammo})`:nd?(nd.locked?(findKey(nd.key)?'🔓 열기 · '+nd.name:'🔒 '+nd.name+' (열쇠 필요)'):(nd.open?'🚪 문 닫기':'🚪 문 열기')):(nc.searched?'✓ 열기 · ':'📦 줍기 · ')+nc.name;if(tu.textContent!==lb)tu.textContent=lb}}
  if(touchMode&&(stick(TR).m>.18||fireId!==null)&&!invOpen){const sh=stick(TR).m>.72||fireId!==null;ux.fillStyle=sh?'rgba(255,110,90,.85)':'rgba(240,220,160,.6)';for(let d=40;d<520;d+=26){ux.fillRect(UX(P.x+Math.cos(P.a)*d)-2*DPR,UY(P.y+Math.sin(P.a)*d)-2*DPR,4*DPR,4*DPR)}}
- if(P.mount&&!invOpen&&!touchMode){
+ if(briefOn){}else if(P.mount&&!invOpen&&!touchMode){
   txt(`[F] ${P.mount.name} 해제 (${P.mount.ammo}/${P.mount.maxAmmo})`,UX(P.mount.x),UY(P.mount.y)-zOffOf(P.mount.z||0)*U-18*U,'#f0c850');
  }else if(nm&&!invOpen&&!touchMode){
   txt(`[F] ${nm.name} 탑승 (${nm.ammo}/${nm.maxAmmo})`,UX(nm.x),UY(nm.y)-zOffOf(nm.z||0)*U-16*U,'#ffd87a');
@@ -355,7 +358,7 @@ function render(){
  }
  else if(nc&&!invOpen&&!touchMode)txt('[F] '+nc.name+(nc.searched?' (확인됨 ✓)':' 뒤지기'),UX(nc.x),UY(nc.y)-zOffOf(nc.z||0)*U-14*U,nc.searched?'#b4be9e':'#f0e2b0');
  // 근처 계단/지하 램프 안내 라벨
- if(R.links&&!R.showMap&&!invOpen){
+ if(R.links&&!R.showMap&&!invOpen&&!briefOn){
   for(const lk of R.links){
    if(lk.fromZ!==pz&&lk.toZ!==pz)continue;
    const lx_=(lk.x+.5)*T,ly_=(lk.y+1)*T;

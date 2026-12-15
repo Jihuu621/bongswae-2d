@@ -1,4 +1,5 @@
 'use strict';
+const wallDust=(x,y,z)=>{if(R.fx.length>400)return;for(let i=0;i<4;i++)R.fx.push({k:'cdust',x:x+rnd(-2,2),y:y+rnd(-2,2),z:z||0,vx:rnd(-40,40),vy:rnd(-40,40),t:rnd(.25,.5)})};
 // ---------- 무기 ----------
 const curW=()=>S.eq[P.wi]||null;
 function ammoStacks(cal){const out=[];for(const g of aGrids())for(const e of g.items)if(DB[e.it.k].c==='ammo'&&DB[e.it.k].cal===cal)out.push({g,e});return out}
@@ -1108,12 +1109,12 @@ function updBullets(dt){
     else NET.send(hitObj.conn,{t:'h',am:b.am,vx:b.vx,vy:b.vy,pn:b.pn||(sr.type&&ET[sr.type]?ET[sr.type].n:'적'),wn:b.wn});
     SND.flesh(hitObj.x,hitObj.y);dead=true;
    }else if(hitKind==='wall'){
-    if(b.isAgs)detonateAgs(b.x,b.y,bz,b.src);else{R.sparks.push({x:b.x,y:b.y,z:bz,t:.15});SND.wall(b.x,b.y)}dead=true;
+    if(b.isAgs)detonateAgs(b.x,b.y,bz,b.src);else{R.sparks.push({x:b.x,y:b.y,z:bz,t:.15});wallDust(b.x,b.y,bz);SND.wall(b.x,b.y)}dead=true;
    }
   }else{
    const n=Math.max(1,Math.ceil(tot/8));
    for(let s=0;s<n&&!dead;s++){b.x+=dx/n;b.y+=dy/n;b.dist+=tot/n;
-    if(solidB(b.x,b.y,bz)){dead=true;R.sparks.push({x:b.x,y:b.y,z:bz,t:.15});SND.wall(b.x,b.y);break}
+    if(solidB(b.x,b.y,bz)){dead=true;R.sparks.push({x:b.x,y:b.y,z:bz,t:.15});wallDust(b.x,b.y,bz);SND.wall(b.x,b.y);break}
     if(b.own==='e'&&!b.wz&&(P.x-b.x)**2+(P.y-b.y)**2<48*48){b.wz=1;SND.whiz(b.x,b.y)}
     for(const e of NET.nohit?[]:R.enemies){if(e.dead||e===b.src||(e.x-b.x)**2+(e.y-b.y)**2>=(e.r+2)**2)continue;if(!canHitZ(bz,btz,e.z||0,e.x,e.y))continue;if(b.src&&!hostile(b.src,e))continue;hitEnemy(e,DB[b.am],b);dead=true;break}
     if(!dead&&!NET.nohit&&!P.gone&&(b.own==='e'||b.own==='n')&&(P.x-b.x)**2+(P.y-b.y)**2<(P.r+1)**2&&b.src&&hostile(b.src,P)){if(canHitZ(bz,btz,P.z||0,P.x,P.y)){hitPlayer(DB[b.am],b);dead=true}}
