@@ -2095,7 +2095,7 @@ const server = http.createServer((req, res) => {
     });
     return;
   }
-  if (/^\/(css|js)\/[a-zA-Z0-9._-]+$/.test(u)) {
+  if (/^\/(css|js)\/[a-zA-Z0-9._-]+$/.test(u) || /^\/img\/traders\/[a-z0-9_-]+\.png$/.test(u)) {
     const fp = path.join(__dirname, u.slice(1));
     fs.readFile(fp, (err, data) => {
       if (err) { res.writeHead(404); res.end('Not Found'); return; }
