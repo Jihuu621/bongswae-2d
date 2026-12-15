@@ -43,6 +43,7 @@ function fireE(e){const d=DB[e.w.k],am=DB[e.w.at];e.w.mag--;e.cool=60/d.rpm*(d.a
  R.flashes.push({x:e.x+Math.cos(e.face)*24,y:e.y+Math.sin(e.face)*24,z:ez,t:.06})}
 function alertAt(x,y,rad,src,z){const sz=z!=null?z:(src?src.z||0:0);for(const e of R.enemies){if(e.dead||e.state==='combat'||e===src)continue;if(src&&!hostile(e,src))continue;const dz=Math.abs((e.z||0)-sz),k=dz===0?1:dz===1?.55:.25;if(hyp(e.x-x,e.y-y)<rad*k){e.state='inv';e.goal={x:x+rnd(-120,120),y:y+rnd(-120,120),z:sz};e.path=null;e.alertT=20}}}
 let lastPen=false;
+function meleeAttack(){const m=S.eq.melee;if(!m)return addLog('근접무기 없음');const d=DB[m.k];if((P.meleeT||0)>R.time)return;P.meleeT=R.time+d.cd;SND.whoosh();R.melee={t:.18,a:P.a};let best=null,bd=d.rng+1;for(const e of R.enemies){if(e.dead||(e.z||0)!==(P.z||0))continue;const dd=hyp(e.x-P.x,e.y-P.y);if(dd>d.rng+10)continue;let da=Math.atan2(e.y-P.y,e.x-P.x)-P.a;da=Math.atan2(Math.sin(da),Math.cos(da));if(Math.abs(da)<1.05&&dd<bd){bd=dd;best=e}}if(best){hitEnemy(best,{dmg:d.dmg,pen:d.pen},{vx:Math.cos(P.a),vy:Math.sin(P.a)});alertAt(P.x,P.y,160,P,P.z)}}
 function armorHit(ar,am,dmg){lastPen=true;if(!ar||ar.dur<=0)return dmg;const d=DB[ar.k];const eff=d.cls*(.45+.55*ar.dur/d.dur);const ch=clamp((am.pen-eff*10+12)/26,.03,.97);
  if(Math.random()<ch){ar.dur=Math.max(0,ar.dur-am.dmg*.12);return dmg*.9}lastPen=false;ar.dur=Math.max(0,ar.dur-am.dmg*.2);return dmg*.22}
 function torsoHit(ar,am,dmg,front){if(!ar)return armorHit(null,am,dmg);const d=DB[ar.k];if(!d.ps)return armorHit(ar,am,dmg);const p=ar.pl&&ar.pl[front?'front':'back'];
@@ -325,6 +326,7 @@ addEventListener('keydown',e=>{if(state!=='raid'||!R||!P)return;const k=e.key.to
  keys[k]=true;if(e.repeat)return;
  if(k==='c'){P.sneak=!P.sneak;if(S.onb)S.onb.sneak=1;addLog(P.sneak?'은신 걷기 켜짐 [C]':'은신 걷기 해제');return}
  if(k==='t'){clearJam();return}
+ if(k==='x'){meleeAttack();return}
  if(k==='b'){const d_=nearDoor();if(d_)breachDoor(d_);return}
  if(k==='r'){const cw_=curW();if(cw_&&cw_.jam)clearJam();else startReload()}if(k==='f')interact();if(k==='g')throwNade();if(k==='v')placeTacPing();if(k==='l')toggleLight();if(k==='n')toggleNVG();if(k==='h')autoHeal();if(k==='1'&&S.eq.primary)swapTo('primary');if(k==='2'&&S.eq.primary2)swapTo('primary2');if(k==='3'&&S.eq.secondary)swapTo('secondary');if(k==='q')cycleW()});
 addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false});
