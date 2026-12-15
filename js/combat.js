@@ -1,5 +1,5 @@
 'use strict';
-const wallDust=(x,y,z)=>{if(R.fx.length>400)return;for(let i=0;i<4;i++)R.fx.push({k:'cdust',x:x+rnd(-2,2),y:y+rnd(-2,2),z:z||0,vx:rnd(-40,40),vy:rnd(-40,40),t:rnd(.25,.5)})};
+const wallDust=(x,y,z)=>{if(R.fx.length>400)return;for(let i=0;i<4;i++)R.fx.push({k:'cdust',x:x+rnd(-2,2),y:y+rnd(-2,2),z:z||0,vx:rnd(-40,40),vy:rnd(-40,40),t:rnd(.25,.5)});for(let i=0;i<5;i++){const a=rnd(0,PI*2),v=rnd(60,180);R.fx.push({k:'spk',x,y,z:z||0,vx:Math.cos(a)*v,vy:Math.sin(a)*v,t:rnd(.08,.2)})}};
 // ---------- 무기 ----------
 const curW=()=>S.eq[P.wi]||null;
 function ammoStacks(cal){const out=[];for(const g of aGrids())for(const e of g.items)if(DB[e.it.k].c==='ammo'&&DB[e.it.k].cal===cal)out.push({g,e});return out}

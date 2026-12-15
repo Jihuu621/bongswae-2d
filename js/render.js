@@ -206,7 +206,7 @@ function render(){
  }
  for(const b of R.bullets){const bz=b.z||0;if(pz<0?bz!==-1:bz<0)continue;const zy=zOffOf(bz),ax=X(b.x),ay=Y(b.y)-zy,bx=X(b.x-b.vx*.018),by=Y(b.y-b.vy*.018)-zy;const n=Math.max(Math.abs(ax-bx),Math.abs(ay-by))||1;for(let i=0;i<=n;i++){lx.fillStyle=i<2?'#fff6c8':b.own==='p'?'#f0c850':'#ff8a5a';lx.fillRect(Math.round(ax+(bx-ax)*i/n),Math.round(ay+(by-ay)*i/n),1,1)}}
  for(const s of R.sparks){const sz=s.z||0;if(pz<0?sz!==-1:sz<0)continue;lx.fillStyle=s.blood?'#a8261c':'#ffe28a';const sx=X(s.x),sy=Y(s.y)-zOffOf(sz);lx.fillRect(sx,sy,1,1);lx.fillRect(sx+1,sy-1,1,1);lx.fillRect(sx-1,sy+1,1,1)}
- for(const f of R.fx){const fz=f.z||0;if(pz<0?fz!==-1:fz<0)continue;const fx_=X(f.x),fy=Y(f.y)-zOffOf(fz),al=Math.min(1,f.t*2);lx.fillStyle=f.k==='glass'?`rgba(180,232,255,${al*.9})`:f.k==='rsmoke'?`rgba(235,68,54,${al*.52})`:f.k==='smoke'?`rgba(190,190,180,${al*.45})`:f.k==='cdust'?`rgba(176,170,152,${al*.8})`:`rgba(160,140,100,${al*.5})`;lx.fillRect(fx_,fy,f.k==='smoke'||f.k==='rsmoke'?3:1,f.k==='smoke'||f.k==='rsmoke'?3:1)}
+ for(const f of R.fx){const fz=f.z||0;if(pz<0?fz!==-1:fz<0)continue;const fx_=X(f.x),fy=Y(f.y)-zOffOf(fz),al=Math.min(1,f.t*2);lx.fillStyle=f.k==='glass'?`rgba(180,232,255,${al*.9})`:f.k==='rsmoke'?`rgba(235,68,54,${al*.52})`:f.k==='smoke'?`rgba(190,190,180,${al*.45})`:f.k==='cdust'?`rgba(176,170,152,${al*.8})`:f.k==='spk'?'rgba(0,0,0,0)':`rgba(160,140,100,${al*.5})`;lx.fillRect(fx_,fy,f.k==='smoke'||f.k==='rsmoke'?3:1,f.k==='smoke'||f.k==='rsmoke'?3:1)}
  for(const g of R.nades){const gz=g.z||0;if(pz<0?gz!==-1:gz<0)continue;const gx=X(g.x),gy=Y(g.y)-zOffOf(gz);lx.fillStyle='#0b0c08';lx.fillRect(gx-2,gy-2,5,5);lx.fillStyle=g.k==='f1'?'#4a5a32':g.k==='flashg'?'#e2bb55':g.k==='flare_g'?'#48c858':'#c8c4b0';lx.fillRect(gx-1,gy-1,3,3);if(g.fuse<.8&&Math.floor(R.time*14)%2){lx.fillStyle='#ff5a4a';lx.fillRect(gx,gy-2,1,1)}}
  if(R.airdrop&&R.airdrop.dropped&&R.airdrop.smokeT>0&&pz>=0){
   const ax_=X(R.airdrop.x),ay_=Y(R.airdrop.y);
@@ -292,6 +292,14 @@ function render(){
  }
  fx.shadowBlur=0;fx.shadowColor='transparent';
  lx.drawImage(fog,0,0);
+ // 총알·피격 광원(안개 위 가산 합성, 어두울수록 강하게)
+ {const dk=darkEnv&&!nvgOn?1:.45;lx.save();lx.globalCompositeOperation='lighter';
+  for(const b of R.bullets){const bz=b.z||0;if(pz<0?bz!==-1:bz<0)continue;const ax=X(b.x),ay=Y(b.y)-zOffOf(bz);if(ax<-10||ay<-10||ax>LW+10||ay>LH+10)continue;
+   lx.fillStyle=b.own==='p'?`rgba(255,190,90,${.16*dk})`:`rgba(255,120,70,${.16*dk})`;dotEll(lx,ax,ay,5,5,true);lx.fillStyle=`rgba(255,236,180,${.5*dk})`;lx.fillRect(Math.round(ax),Math.round(ay),1,1)}
+  for(const s_ of R.sparks){if(s_.blood)continue;const sz=s_.z||0;if(pz<0?sz!==-1:sz<0)continue;const sx=X(s_.x),sy=Y(s_.y)-zOffOf(sz),r=Math.max(2,Math.round(10*Math.min(1,s_.t/.15)));
+   lx.fillStyle=`rgba(255,200,110,${.22*dk})`;dotEll(lx,sx,sy,r,r,true);lx.fillStyle=`rgba(255,240,190,${.35*dk})`;dotEll(lx,sx,sy,r>>1,r>>1)}
+  for(const f of R.fx){if(f.k!=='spk')continue;const fz=f.z||0;if(pz<0?fz!==-1:fz<0)continue;lx.fillStyle=`rgba(255,210,120,${Math.min(1,f.t*4)*.8})`;lx.fillRect(X(f.x),Y(f.y)-zOffOf(fz),1,1)}
+  lx.restore()}
  // UI 레이어
  const U=PX,uw=ui.width,uh=ui.height;ux.setTransform(1,0,0,1,0,0);ux.clearRect(0,0,uw,uh);ux.imageSmoothingEnabled=false;
  if(nvgOn){ux.fillStyle='rgba(34,195,72,.2)';ux.fillRect(0,0,uw,uh);ux.fillStyle='rgba(0,28,8,.14)';for(let y=0;y<uh;y+=U*2)ux.fillRect(0,y,uw,U);const vb=U*8;ux.fillStyle='rgba(0,14,4,.38)';ux.fillRect(0,0,uw,vb);ux.fillRect(0,uh-vb,uw,vb);ux.fillRect(0,vb,vb,uh-vb*2);ux.fillRect(uw-vb,vb,vb,uh-vb*2)}
