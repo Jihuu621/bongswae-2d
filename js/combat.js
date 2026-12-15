@@ -31,7 +31,8 @@ function swapMag(w){const ms=magStacks(w);if(!ms.length)return false;const{g,e}=
   if(!ok&&R){R.conts.push({x:P.x,y:P.y,z:P.z||0,type:'pile',name:'바닥',grid:G(8,8,'cont'),searched:true,t:0});addItem(R.conts[R.conts.length-1].grid,old);toast('빈 탄창을 바닥에 떨어뜨렸습니다')}}
  w.mg=m.k;LDcopy(m,w);if(invOpen)renderInv();return true}
 function startReload(){const w=curW();if(!w||P.rel>0||P.heal)return;P.dropMag=0;P.chk=null;const d=DB[w.k];if(R&&R.isRange){if(w.mag>=magCap(w))return;P.rel=P.relT=wst(w).rl*.7;P.rq=relSeq(w);return}if(isMagW(w)){if(!magStacks(w).length)return toast(w.mg?'장전된 예비 탄창이 없습니다 — 가방에서 탄창에 탄을 채우세요':'탄창이 없습니다');P.rel=P.relT=wst(w).rl*(w.mg?1:.8);P.rq=relSeq(w);return}if(w.mag>=magCap(w))return;if(!ammoStacks(d.cal).length)return toast('맞는 탄약이 없습니다');P.rel=P.relT=wst(w).rl;P.rq=relSeq(w)}
-function shoot(x,y,a,d,am,own,src,z,tz){const sp=d.vel;const bb={x:x+Math.cos(a)*16,y:y+Math.sin(a)*16,px:x,py:y,z:z||0,tz:tz!=null?tz:(z||0),vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,am,own,src,dist:0,maxd:(d.pel&&!DB[am].slug)?650:1800};R.bullets.push(bb);if(NET.live)NET.onShoot(bb,x,y,a,d,own,src)}
+const BULLET_SPD=1.6;// 전체 탄속 배율(server.js와 같게)
+function shoot(x,y,a,d,am,own,src,z,tz){const sp=d.vel*BULLET_SPD;const bb={x:x+Math.cos(a)*16,y:y+Math.sin(a)*16,px:x,py:y,z:z||0,tz:tz!=null?tz:(z||0),vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,am,own,src,dist:0,maxd:(d.pel&&!DB[am].slug)?650:1800};R.bullets.push(bb);if(NET.live)NET.onShoot(bb,x,y,a,d,own,src)}
 function fireP(){const w=curW(),d=DB[w.k];if(w.jam){SND.dry();if(!R.jamWarn||R.time-R.jamWarn>1.5){R.jamWarn=R.time;addLog('⚠ 탄걸림! [T] 또는 [R]로 제거하세요')}return}
  if(!R.isRange&&!DEV.infAmmo){const curD=w.dur==null?100:w.dur;if(curD<92){const jc=curD>=70?(92-curD)*.0008:(.018+(70-curD)*.0025);if(Math.random()<jc){w.jam=1;P.cool=.35;SND.dry();addLog('⚠ 탄걸림 발생! [T] 키로 제거하세요');return}}w.dur=Math.max(0,curD-(d.auto?.14:.22))}
  buzz(DB[curW().k].pel?25:8);LD(w);const rk=w.at,am=DB[rk];if(!DEV.infAmmo)LDpop(w,1);P.cool=60/d.rpm;
@@ -48,7 +49,7 @@ function fireP(){const w=curW(),d=DB[w.k];if(w.jam){SND.dry();if(!R.jamWarn||R.t
   else if(pz>=1&&tileZ(wx,wy,pz)===0&&bldAt(wx,wy,0)===0)tz=0;
  }else if(P.lock&&P.lock.vis)tz=P.lock.z||0;
  const pel=am.slug?1:(d.pel||1);for(let i=0;i<pel;i++){shoot(P.x,P.y,P.a+rnd(-spr,spr),d,rk,'p',null,pz,tz);if(touchMode)R.bullets[R.bullets.length-1].auto=1}
- P.recoil=Math.min(P.recoil+o.rec*(d.auto&&w.fm==='semi'?.7:1),9);if(w.mag<=0&&isMagW(w)&&!d.pel)V({n:1,bp:3400,q:7,d:.05,v:.1,at:.04});if(w.mag<=0&&(isMagW(w)?magStacks(w).length:ammoStacks(d.cal).length))P.autoRl=.25;if(o.flash)R.flashes.push({x:P.x+Math.cos(P.a)*24,y:P.y+Math.sin(P.a)*24,z:pz,t:.06});R.shake=Math.min(4,(R.shake||0)+d.rec*.8);
+ P.recoil=Math.min(P.recoil+o.rec*(d.auto&&w.fm==='semi'?.7:1),9);if(w.mag<=0&&isMagW(w)&&!d.pel)V({n:1,bp:3400,q:7,d:.05,v:.1,at:.04});if(w.mag<=0&&(isMagW(w)?magStacks(w).length:ammoStacks(d.cal).length))P.autoRl=.25;if(o.flash)R.flashes.push({x:P.x+Math.cos(P.a)*24,y:P.y+Math.sin(P.a)*24,z:pz,t:.07,t0:.07,a:P.a});R.shake=Math.min(4,(R.shake||0)+d.rec*.8);
  gunSnd(d.cal,P.x,P.y,o.alert<1,null,pz);if(d.g==='mosin')setTimeout(()=>{if(state==='raid'&&R&&P){SND.bolt();ejectCase()}},380);else if(d.g==='shotgun')setTimeout(()=>{if(state==='raid'&&R&&P){SND.rack();ejectCase(1)}},300);else ejectCase();for(let i=0;i<3;i++)R.fx.push({k:'smoke',x:P.x+Math.cos(P.a)*24,y:P.y+Math.sin(P.a)*24,z:pz,vx:rnd(-15,15)+Math.cos(P.a)*20,vy:rnd(-15,15)+Math.sin(P.a)*20,t:rnd(.3,.6)});alertAt(P.x,P.y,(d.cal==='9x18'||d.cal==='9x19'?500:700)*o.alert,P,pz)}
 function fireE(e){const d=DB[e.w.k],am=DB[e.w.at];e.w.mag--;e.cool=60/d.rpm*(d.auto?1.35:2.4);
  if(d.auto){e.burst++;if(e.burst>=ri(2,4)){e.burst=0;e.bp=rnd(.75,1.5)}}
@@ -59,7 +60,7 @@ function fireE(e){const d=DB[e.w.k],am=DB[e.w.at];e.w.mag--;e.cool=60/d.rpm*(d.a
  const dT=e.tgt?Math.max(40,hyp(e.tgt.x-e.x,e.tgt.y-e.y)):300,aj=Math.atan2(rnd(-1,1)*(ET[e.type].aimJ!=null?ET[e.type].aimJ:10),dT);
  for(let i=0;i<pel;i++)shoot(e.x,e.y,e.face+aj+rnd(-sp,sp),d,e.w.at,'e',e,ez,tz);
  const dd=hyp(e.x-P.x,e.y-P.y);const sup_=!!(d.sup||(e.w.mods&&e.w.mods.muzzle&&e.w.mods.muzzle.k==='sup'));gunSnd(d.cal,e.x,e.y,sup_,sup_?900:3600,ez);alertAt(e.x,e.y,sup_?250:650,e,ez);if(!e.vis&&dd<1500)R.pings.push({a:Math.atan2(e.y-P.y,e.x-P.x),t:1.2,dz:Math.sign(ez-(P.z||0))});
- R.flashes.push({x:e.x+Math.cos(e.face)*24,y:e.y+Math.sin(e.face)*24,z:ez,t:.06})}
+ R.flashes.push({x:e.x+Math.cos(e.face)*24,y:e.y+Math.sin(e.face)*24,z:ez,t:.07,t0:.07,a:e.face})}
 function alertAt(x,y,rad,src,z){const sz=z!=null?z:(src?src.z||0:0);for(const e of R.enemies){if(e.dead||e.state==='combat'||e===src)continue;if(src&&!hostile(e,src))continue;const dz=Math.abs((e.z||0)-sz),k=dz===0?1:dz===1?.55:.25;if(hyp(e.x-x,e.y-y)<rad*k){e.state='inv';e.goal={x:x+rnd(-120,120),y:y+rnd(-120,120),z:sz};e.path=null;e.alertT=20}}}
 let lastPen=false;
 let meleeKill=null;

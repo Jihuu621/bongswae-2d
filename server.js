@@ -1452,7 +1452,7 @@ class RaidRoom {
     return best;
   }
   shoot(x, y, a, d, am, own, src, z, tz) {
-    const sp = d.vel;
+    const sp = d.vel * 1.6; // 클라이언트 BULLET_SPD와 같게
     const bb = {
       x: x + Math.cos(a) * 16, y: y + Math.sin(a) * 16,
       z: z || 0, tz: tz != null ? tz : (z || 0),
