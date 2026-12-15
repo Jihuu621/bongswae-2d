@@ -3,7 +3,8 @@
 // 1:1 도트 타원(행 단위 사각형). dith=가장자리 행을 체커 디더로
 function dotEll(c,cx,cy,rx,ry,dith){cx=Math.round(cx);cy=Math.round(cy);for(let dy=-ry;dy<=ry;dy++){const w=Math.round(rx*Math.sqrt(Math.max(0,1-(dy/(ry+.5))**2)));if(dith&&Math.abs(dy)===ry){for(let x=-w;x<=w;x+=2)c.fillRect(cx+x+(dy&1),cy+dy,1,1)}else c.fillRect(cx-w,cy+dy,w*2+1,1)}}
 function render(){
- const cwl=curW();const look=P.ads?(cwl?wst(cwl).look:150):0;R.lk=(R.lk||0)+(look-(R.lk||0))*.06;R.cx=P.x+Math.cos(P.a)*R.lk;R.cy=P.y+Math.sin(P.a)*R.lk;
+ const cwl=curW();const look=P.ads?(cwl?wst(cwl).look:150):0;// 조준 시선 이동: PC는 화면 중심→마우스 벡터에 비례(커서가 캐릭터 근처면 이동 0) → 각도-카메라 되먹임 없음
+ {let tx_=0,ty_=0;if(look){if(touchMode||P.mount){tx_=Math.cos(P.a)*look;ty_=Math.sin(P.a)*look}else{const mdx=mouse.x-VX-VW/2,mdy=mouse.y-VY-VH/2,md=hyp(mdx,mdy);if(md>1){const f=look*clamp(md/(Math.min(VW,VH)*.42),0,1)/md;tx_=mdx*f;ty_=mdy*f}}}R.lkx=(R.lkx||0)+(tx_-(R.lkx||0))*.06;R.lky=(R.lky||0)+(ty_-(R.lky||0))*.06;R.lk=hyp(R.lkx,R.lky)}R.cx=P.x+R.lkx;R.cy=P.y+R.lky;
  R.camX=R.cx;R.camY=R.cy;
  const pz=P.z||0;
  if(P.visualZ==null)P.visualZ=pz;

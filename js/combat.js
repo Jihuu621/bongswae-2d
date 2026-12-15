@@ -815,7 +815,7 @@ function updPlayer(dt){
   }
  }
  const Rs=stick(TR);
- if(touchMode){if(Rs.m>.18){P.a=turn(P.a,assist(Rs.a,.8),dt*14);P.aimHold=.9}else if(fireId!==null){P.a=turn(P.a,assist(P.a,.26),dt*10);P.aimHold=.9}else if(P.aimHold>0)P.aimHold-=dt;else if(P.moving&&L.a!=null&&!P.ads)P.a=turn(P.a,L.a,7*dt)}else{{const mdx=mouse.x-VX-VW/2,mdy=mouse.y-VY-VH/2;if(R.lk>1){if(mdx*mdx+mdy*mdy>36)P.a=Math.atan2(mdy,mdx)}else{const tx=R.camX+mdx*DPR/PX/K-P.x,ty=R.camY+mdy*DPR/PX/K-P.y;if(tx*tx+ty*ty>9)P.a=Math.atan2(ty,tx)}}}
+ if(touchMode){if(Rs.m>.18){P.a=turn(P.a,assist(Rs.a,.8),dt*14);P.aimHold=.9}else if(fireId!==null){P.a=turn(P.a,assist(P.a,.26),dt*10);P.aimHold=.9}else if(P.aimHold>0)P.aimHold-=dt;else if(P.moving&&L.a!=null&&!P.ads)P.a=turn(P.a,L.a,7*dt)}else{{const mdx=mouse.x-VX-VW/2,mdy=mouse.y-VY-VH/2,tx=R.camX+mdx*DPR/PX/K-P.x,ty=R.camY+mdy*DPR/PX/K-P.y;if(tx*tx+ty*ty>9)P.a=Math.atan2(ty,tx)}}
  P.recoil=Math.max(0,P.recoil-dt*7);if(P.autoRl>0){P.autoRl-=dt;if(P.autoRl<=0)startReload()}if(P.cool>0)P.cool-=dt;if(P.pain>0)P.pain-=dt;
  if(P.buffs){
   if(P.buffs.hot){P.buffs.hot.t-=dt;const hAmt=P.buffs.hot.r*dt;for(const k of Object.keys(MAXHP))if(P.hp[k]>0&&P.hp[k]<MAXHP[k])P.hp[k]=Math.min(MAXHP[k],P.hp[k]+hAmt);if(P.buffs.hot.t<=0)delete P.buffs.hot}
