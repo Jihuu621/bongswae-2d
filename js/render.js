@@ -508,7 +508,9 @@ function reticle(mx,my,g,xh,ads,hit,laser){const u=PX,c=hit?'#ff5a4a':'#f4ecd0';
  const l=3;B(g,0,l,1,c);B(-g-l+1,0,l,1,c);B(0,g,1,l,c);B(0,-g-l+1,1,l,c);B(0,0,1,1,c)}
 // ---------- HUD ----------
 const hpd=$('#hpd');const HPL=[null,'head',null,'larm','thorax','rarm',null,'stomach',null,'lleg',null,'rleg'];
-hpd.innerHTML=HPL.map(k=>k?`<div data-p="${k}"></div>`:'<span></span>').join('');
+// 데스크톱 체력 인형: 부위별 칸(세로 채움 게이지 + 수치 + 출혈/골절 표시)
+const HPN={head:'머리',thorax:'흉부',stomach:'복부',larm:'좌팔',rarm:'우팔',lleg:'좌다리',rleg:'우다리'};
+hpd.innerHTML=Object.keys(HPN).map(k=>`<div class="pt p_${k}" data-p="${k}"><i class="f"></i><em>${HPN[k]}</em><b></b><s class="bd"></s><s class="fr"></s></div>`).join('');
 const dirName=a=>['동','남동','남','남서','서','북서','북','북동'][((Math.round(a/(PI/4))%8)+8)%8];
 const ARW=['→','↘','↓','↙','←','↖','↑','↗'];
 const extTag=e=>{if(!e)return'';const hasP=/\(/.test(e.n||'');if(e.req==='cash')return e.paid?' (결제✓)':(hasP?'':' (₽5천)');if(e.req==='code')return e.paid?' (개방✓)':(hasP?'':' (열쇠)');if(e.req==='flare')return R&&R.flareT>0?' (안전✓)':(hasP?'':' (신호탄)');return''};
@@ -532,7 +534,9 @@ function zoneNameAt(wx,wy,z){
  return R.cfg.n;
 }
 function hud(dt){hudT-=dt;if(hudT>0)return;hudT=.1;if(touchMode)hudTouch();
- for(const d of hpd.querySelectorAll('div')){const k=d.dataset.p,v=P.hp[k],r=v/MAXHP[k];d.textContent=Math.ceil(v);d.style.background=P.hitAt&&R.time-(P.hitAt[k]||-9)<.3?'#fff':v<=0?'#111':r>.66?'#8bc34a':r>.33?'#e0b030':'#d8473b';d.style.color=v<=0?'#d8473b':'#0c0d09';d.classList.toggle('bl',!!P.bleed[k])}
+ {let tot=0,mx=0;for(const d of hpd.querySelectorAll('.pt')){const k=d.dataset.p,v=P.hp[k],r=v/MAXHP[k];tot+=v;mx+=MAXHP[k];const f=d.firstChild;f.style.height=Math.round(r*100)+'%';f.style.background=r>.66?'#6f9a3e':r>.33?'#c08a2a':'#b8392e';d.querySelector('b').textContent=Math.ceil(v);d.classList.toggle('hit',!!(P.hitAt&&R.time-(P.hitAt[k]||-9)<.3));d.classList.toggle('dead',v<=0);d.classList.toggle('bl',P.bleed[k]===1);d.classList.toggle('hb',P.bleed[k]>=2);d.classList.toggle('fx',!!(P.frac&&P.frac[k]))}const tr=tot/mx;const ht=$('#hpt');ht.textContent=`${Math.ceil(tot)} / ${mx}`;ht.style.color=tr>.66?'#a8d070':tr>.33?'#e0b030':'#ff6a5a'}
+ {const kg=P.kg||0,kb=$('#kgb i');kb.style.width=Math.min(100,kg/KG2*100)+'%';kb.style.background=kg>KG2?'#b8392e':kg>KG1?'#c8842a':'#7a8a6a';$('#kgl').textContent=kg.toFixed(1)+'kg'}
+ $('#stam i').style.background=P.stam<20?'#c8842a':'';
  $('#stam i').style.width=P.stam+'%';
  const st=[];if(P.sneak)st.push('은신 [C]');{const bv=Object.values(P.bleed);if(bv.some(v=>v>=2))st.push('심한 출혈 [H]');else if(bv.length)st.push('출혈 [H]')}{const fr=Object.keys(P.frac||{});if(fr.length)st.push(fr.map(k=>PN[k]).join('·')+' 골절')}if((P.kg||0)>KG1)st.push(`${P.kg>KG2?'과적':'무거움'} ${P.kg.toFixed(1)}kg`);if(P.pain>0)st.push(`진통 ${Math.ceil(P.pain)}초`);if(P.buffs){if(P.buffs.hot)st.push(`재생 ${Math.ceil(P.buffs.hot.t)}초`);if(P.buffs.spd)st.push(`이속 ${Math.ceil(P.buffs.spd.t)}초`);if(P.buffs.noBleed>0)st.push(`지혈면역 ${Math.ceil(P.buffs.noBleed)}초`);if(P.buffs.dmgRed)st.push(`피해경감 ${Math.ceil(P.buffs.dmgRed.t)}초`)}if((P.hp.lleg<=0||P.hp.rleg<=0)&&P.pain<=0)st.push('다리 손상 [H]');if((P.hp.larm<=0||P.hp.rarm<=0)&&P.pain<=0)st.push('팔 손상 [H]');$('#status').textContent=st.join(' · ');
  const rem=R.limit-R.time,zn=zoneNameAt(P.x,P.y,P.z||0),wTag=weatherRain()>.45?' · 🌧 폭우':weatherFog()>.45?' · 🌫 안개':'';$('#tm').innerHTML=`<b>${String(Math.floor(rem/60)).padStart(2,'0')}:${String(Math.floor(rem%60)).padStart(2,'0')}</b>사살 ${R.kills} · [${Z_NAME(P.z||0)}] ${zn}${R.night?' · 🌙 야간':''}${wTag}${R.mod&&R.mod.tag?' · '+R.mod.tag:''}`;

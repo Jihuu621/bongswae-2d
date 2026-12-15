@@ -87,10 +87,25 @@ body.dragging,body.dragging *{cursor:grabbing!important}
 #lb{position:fixed;pointer-events:none;box-shadow:0 0 0 4000px #07080500;outline:4000px solid #050604;z-index:0}#cv.hide~#lb{display:none}
 #ui{position:fixed;pointer-events:none;touch-action:none}
 #hud{position:fixed;inset:0;pointer-events:none}
-.hp{position:absolute;left:8px;top:8px;padding:6px 8px 10px;width:150px}
-.doll2{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;width:126px;margin:0 auto}
-.doll2 div{height:18px;text-align:center;line-height:18px;color:#0c0d09;font-size:12px}
-.doll2 .bl{outline:2px solid #ff3a2a;outline-offset:-2px;animation:blk .5s steps(2) infinite}
+.hp{position:absolute;left:8px;top:8px;padding:6px 8px 8px;width:168px}
+.doll2{display:grid;grid-template-columns:30px 44px 44px 30px;grid-template-rows:24px 34px 26px 40px;grid-template-areas:". hd hd ." "la th th ra" "la st st ra" ". ll rl .";gap:2px;width:154px;margin:2px auto 0}
+.doll2 .pt{position:relative;background:#0e100b;box-shadow:inset 0 0 0 1px #3a3f30;overflow:hidden;color:#f0ecd8}
+.doll2 .p_head{grid-area:hd;margin:0 14px}.doll2 .p_thorax{grid-area:th}.doll2 .p_stomach{grid-area:st}.doll2 .p_larm{grid-area:la}.doll2 .p_rarm{grid-area:ra}.doll2 .p_lleg{grid-area:ll;margin-left:8px}.doll2 .p_rleg{grid-area:rl;margin-right:8px}
+.doll2 .pt .f{position:absolute;left:1px;right:1px;bottom:1px;max-height:calc(100% - 2px);transition:height .25s steps(6)}
+.doll2 .pt .f::after{content:'';position:absolute;left:0;right:0;top:0;height:1px;background:rgba(255,255,255,.28)}
+.doll2 .pt em{position:absolute;left:2px;top:1px;white-space:nowrap;font-style:normal;font-size:9px;line-height:1;color:rgba(240,236,216,.7);text-shadow:1px 1px 0 #000}
+.doll2 .pt b{position:absolute;left:0;right:0;bottom:2px;text-align:center;font-size:12px;line-height:1;text-shadow:1px 1px 0 #000}
+.doll2 .p_head em,.doll2 .p_larm em,.doll2 .p_rarm em{display:none}
+.doll2 .pt s{display:none;position:absolute;top:2px;width:5px;height:5px}
+.doll2 .pt .bd{right:2px;background:#d8302a;box-shadow:0 0 0 1px #000}
+.doll2 .pt .fr{right:9px;background:#e8e4d4;box-shadow:0 0 0 1px #000;clip-path:polygon(0 0,40% 0,100% 60%,100% 100%,60% 100%,0 40%)}
+.doll2 .bl .bd,.doll2 .hb .bd,.doll2 .fx .fr{display:block}
+.doll2 .hb .bd{width:7px;height:7px;background:#8a0e0a;animation:blk .5s steps(2) infinite}
+.doll2 .hb{box-shadow:inset 0 0 0 1px #d8302a}
+.doll2 .dead{background:repeating-linear-gradient(45deg,#1a0c0a 0 3px,#0e100b 3px 6px);box-shadow:inset 0 0 0 1px #8a2a22}.doll2 .dead b{color:#ff6a5a}
+.doll2 .hit{box-shadow:inset 0 0 0 2px #fff}
+.hph{display:flex;justify-content:space-between;align-items:baseline;font-size:11px;color:var(--dim)}.hph b{font-size:13px}
+.hpr{display:grid;grid-template-columns:52px 1fr;align-items:center;gap:4px;margin-top:4px;font-size:10px;color:var(--dim)}.hpr .bar{margin-top:0}
 @keyframes blk{50%{outline-color:transparent}}
 .bar{height:6px;background:#0a0b08;margin-top:6px;border:1px solid #000}.bar i{display:block;height:100%;background:var(--ac)}
 #status{margin-top:4px;color:#ff9c8f;min-height:0}
@@ -104,7 +119,7 @@ body.dragging,body.dragging *{cursor:grabbing!important}
 #prog{position:absolute;left:50%;top:64%;transform:translateX(-50%);width:200px;text-align:center;text-shadow:1px 1px 0 #000}
 #prog .bar{height:8px}
 #log{position:absolute;left:10px;bottom:10px;max-width:55%;text-shadow:1px 1px 0 #000,-1px 0 0 #000;line-height:1.8}
-#ibtn{position:absolute;left:8px;top:150px;pointer-events:auto;min-height:36px;padding:3px 10px 6px}
+#ibtn{position:absolute;left:200px;top:8px;pointer-events:auto;min-height:36px;padding:3px 10px 6px}
 #toast{position:fixed;left:50%;top:16%;transform:translateX(-50%);padding:6px 14px 10px;z-index:60;pointer-events:none;transition:opacity .2s}
 #touch{position:fixed;inset:0;pointer-events:none}
 #touch .tb{pointer-events:auto;width:58px;height:58px;padding:0;opacity:.9;touch-action:none}
