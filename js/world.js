@@ -297,80 +297,127 @@ function genMap(){const W=84,H=84,m=new Uint8Array(W*H);R.W=W;R.H=H;R.map=m;cons
  R.var=new Uint8Array(W*H);for(let i=0;i<W*H;i++)R.var[i]=Math.random()*256|0}
 const MAPCFG={gz:{n:'그라운드 제로',d:'도심 · 다층(B1~3F) · 25분 · 탈출 6곳',scav:15,raider:0,pmc:[2,2,2],limit:25*60,easy:1},factory:{n:'공장',d:'초근접 CQB · 다층(B1~2F) · 15분 · 탈출 4곳',scav:9,raider:1,pmc:[2,2],limit:15*60,easy:0,factory:1},ruin:{n:'폐허 도시',d:'무작위 지형 · 레이더 출몰 · 18분',scav:14,raider:1,pmc:[2,2,2],limit:18*60,easy:0}};
 function genFactory(){
- const W=56,H=44,m=new Uint8Array(W*H).fill(1);R.W=W;R.H=H;R.map=m;R.rooms=[];
+ const W=64,H=48,m=new Uint8Array(W*H).fill(1);R.W=W;R.H=H;R.map=m;R.rooms=[];
  const id=(x,y)=>y*W+x,inb=(x,y)=>x>0&&y>0&&x<W-1&&y<H-1;
  const M2=new Uint8Array(W*H),MB=new Uint8Array(W*H),BM0=new Uint8Array(W*H),BM1=new Uint8Array(W*H);
  R.map2=M2;R.map3=null;R.mapB1=MB;R.layers={'-1':MB,0:m,1:M2};R.bldMap={0:BM0,1:BM1};
  R.blds=[];R.links=[];R.stairs=[];R.stairM=new Uint8Array(W*H);R.props=[];R.doors=[];R.mounts=[];
- R.geo={outer:null,roads:[],plazas:[],parks:[],blds:[],cars:[],b1Props:[]};
+ R.geo={outer:null,factory:1,roads:[],plazas:[],parks:[],blds:[],cars:[],b1Props:[]};
  const F=(x,y,w,h,v,arr)=>{const a=arr||m;for(let yy=y;yy<y+h;yy++)for(let xx=x;xx<x+w;xx++)if(inb(xx,yy))a[id(xx,yy)]=v};
  const addLink=(fz,tz,tx,ty,bx,by,kind,label)=>{R.links.push({fromZ:fz,toZ:tz,tx,ty,bx,by,x:tx,y:ty,kind:kind||'stair',label:label||''});R.stairM[id(tx,ty)]=1;R.stairM[id(bx,by)]=1};
  const addSwingDoor=(z,tx,ty,dw,dh,horiz,name,steel,key,sName)=>{
   const zz=z||0,M_=R.layers[zz];if(!M_)return;F(tx,ty,dw,dh,2,M_);
   R.doors.push({id:'d'+R.doors.length,name:name||'공장 문',s:sName||'문',key:key||null,locked:!!key,open:false,anim:0,z:zz,x:(tx+dw/2)*T,y:(ty+dh/2)*T,w:dw*T,h:dh*T,horiz:!!horiz,steel:!!steel});
  };
- // 1F 공장 내부 콘크리트 바닥 (x:2..53, y:2..41)
- F(2,2,52,40,2,m);F(2,2,52,40,1,BM0);
- // 구획 벽체: 서쪽 지게차 구역 / 북쪽 유리복도 / 남쪽 사무실 1F / 동쪽 게이트3 / 남서쪽 게이트0
- F(14,2,1,16,1,m);addSwingDoor(0,14,6,1,2,false,'지게차 통로 문',true);addSwingDoor(0,14,13,1,2,false,'서쪽 작업장 문',true);
- F(2,18,13,1,1,m);addSwingDoor(0,7,18,2,1,true,'서쪽 복도 문',true);
- F(14,10,25,1,1,m);F(20,10,3,1,2,m);F(31,10,3,1,2,m); // 유리 복도 개구부
- // 남쪽 사무실 1F (x:15..38, y:32..41)
- F(15,32,24,1,1,m);F(15,32,1,10,1,m);F(38,32,1,10,1,m);
- F(23,32,1,10,1,m);F(31,32,1,10,1,m);
- addSwingDoor(0,18,32,2,1,true,'탈의실 문',false);addSwingDoor(0,26,32,2,1,true,'샤워실 문',false);addSwingDoor(0,34,32,2,1,true,'보일러실 문',true);
- addSwingDoor(0,23,36,1,2,false,'내부 연결문',false);addSwingDoor(0,31,36,1,2,false,'사무실 복도문',false);
- // 동쪽 게이트 3 이중 철문 (x:41..53, y:14..26)
- F(41,14,1,13,1,m);F(41,14,13,1,1,m);F(41,26,13,1,1,m);F(46,14,1,13,1,m);
- addSwingDoor(0,41,19,1,2,false,'게이트 3 외문',true);addSwingDoor(0,46,19,1,2,false,'게이트 3 내문',true);
- // 남서쪽 게이트 0 (x:2..11, y:31..41)
- F(11,31,1,11,1,m);F(2,31,10,1,1,m);addSwingDoor(0,11,35,1,2,false,'게이트 0 철문',true);
- // 2F 사무실(x:15..38, y:32..40) + 중앙 캣워크(x:18..36, y:16..24)
- F(15,32,24,9,1,M2);F(16,33,22,7,2,M2);F(15,32,24,9,1,BM1);
- F(22,33,1,7,1,M2);F(31,33,1,7,1,M2);
- addSwingDoor(1,22,36,1,2,false,'사무실 2F 서쪽 문',false);
- addSwingDoor(1,31,36,1,2,false,'사무실 2F 금고방',true,'k_office','금고방');
- for(let xx=18;xx<=35;xx+=3)M2[id(xx,32)]=9; // 중앙 홀 조망 창문
- addLink(0,1,17,33,17,34,'stair','사무실 서쪽 계단');
- addLink(0,1,36,33,36,34,'stair','사무실 동쪽 계단');
- // 중앙 캣워크 2F
- F(18,16,18,8,1,M2);F(19,17,16,6,2,M2);F(18,16,18,8,1,BM1);
- for(let xx=20;xx<=33;xx+=2){M2[id(xx,16)]=9;M2[id(xx,23)]=9}
- addLink(0,1,19,20,20,20,'stair','중앙 캣워크 서');
- addLink(0,1,34,20,33,20,'stair','중앙 캣워크 동');
- // B1 지하 배관 터널
- F(10,17,36,7,1,MB);F(11,18,34,5,2,MB);
- F(23,9,8,24,1,MB);F(24,10,6,22,2,MB);
- addLink(0,-1,12,20,13,20,'stair','서쪽 지하 계단');
- addLink(0,-1,26,12,26,13,'stair','북쪽 지하 계단');
- addLink(0,-1,40,20,39,20,'stair','지하 창고 계단');
- // 실내 엄폐 프롭 (지게차·컨테이너·보일러·사일로)
- const addProp=(x,y,w,h,kind,z)=>R.props.push({x,y,w,h,kind:kind||'crate',z:z||0});
- for(const[px,py,pw,ph,kd]of[[5,6,3,2,'crate'],[9,10,3,2,'crate'],[4,13,2,3,'crate'],[19,5,2,2,'crate'],[27,6,3,2,'crate'],[19,13,3,2,'crate'],[26,14,3,3,'crate'],[33,13,2,3,'crate'],[21,26,3,2,'crate'],[29,26,3,2,'crate'],[36,22,2,3,'crate'],[42,6,3,2,'crate'],[47,8,3,3,'crate'],[43,32,3,2,'crate'],[48,35,3,3,'crate']])addProp(px,py,pw,ph,kd,0);
- for(const[px,py,pw,ph,kd]of[[17,19,2,2,'crate'],[31,19,2,2,'crate'],[25,24,2,2,'crate']])addProp(px,py,pw,ph,kd,-1);
+ // 1F 공장 내부 바닥 (x:2..61, y:2..45)
+ F(2,2,60,44,2,m);F(2,2,60,44,1,BM0);
+ // [북서] 지게차 구역 (x:2..15, y:2..18)
+ F(15,2,1,17,1,m);F(2,18,14,1,1,m);
+ addSwingDoor(0,15,5,1,2,false,'유리 복도 입구',true);
+ addSwingDoor(0,15,13,1,2,false,'지게차 작업장 문',true);
+ addSwingDoor(0,8,18,2,1,true,'서쪽 연결 통로',true);
+ // [북쪽 중앙] 유리 복도 (x:16..42, y:3..9) — 남쪽 벽에 창문/개구부
+ F(16,9,27,1,1,m);
+ for(let xx=19;xx<=39;xx+=4)m[id(xx,9)]=9;
+ F(27,9,3,1,2,m);F(37,9,2,1,2,m);
+ // [북동] 의무 텐트 구역 (x:43..61, y:2..16)
+ F(43,2,1,15,1,m);F(43,16,19,1,1,m);
+ addSwingDoor(0,43,6,1,2,false,'의무 구역 통로',true);
+ addSwingDoor(0,43,12,1,2,false,'중앙 홀 연결문',true);
+ addSwingDoor(0,51,16,2,1,true,'사무실 북쪽 통로',true);
+ // [남서] 게이트 3 이중 철문 (x:2..14, y:21..33)
+ F(14,21,1,13,1,m);F(2,21,13,1,1,m);F(2,33,13,1,1,m);F(9,21,1,13,1,m);
+ addSwingDoor(0,14,26,1,2,false,'게이트 3 외문',true);
+ addSwingDoor(0,9,26,1,2,false,'게이트 3 내문',true);
+ // [최남서] 게이트 0 (x:2..13, y:36..45)
+ F(13,36,1,10,1,m);F(2,36,12,1,1,m);
+ addSwingDoor(0,13,40,1,2,false,'게이트 0 철문',true);
+ // [동쪽] 사무실동 1F — 샤워실(북) · 탈의실(중) · 창고(남) (x:44..61, y:19..45)
+ F(44,19,1,27,1,m);F(44,19,18,1,1,m);
+ F(44,28,18,1,1,m);F(44,37,18,1,1,m);F(52,19,1,27,1,m);
+ addSwingDoor(0,44,22,1,2,false,'샤워실 서쪽 문',false);
+ addSwingDoor(0,44,32,1,2,false,'탈의실 중앙 문',false);
+ addSwingDoor(0,44,41,1,2,false,'사무실 남쪽 문',true);
+ addSwingDoor(0,52,23,1,2,false,'샤워실 내부 문',false);
+ addSwingDoor(0,52,32,1,2,false,'탈의실 복도 문',false);
+ addSwingDoor(0,52,41,1,2,false,'남쪽 계단실 문',false);
+ addSwingDoor(0,56,28,2,1,true,'동쪽 복도 북문',false);
+ addSwingDoor(0,56,37,2,1,true,'동쪽 복도 남문',false);
+ // [2F] 동쪽 사무실 2F 복도 & 금고방 (x:44..61, y:19..45)
+ F(44,19,18,27,1,M2);F(45,20,16,25,2,M2);F(44,19,18,27,1,BM1);
+ F(51,20,1,25,1,M2);F(45,27,16,1,1,M2);F(45,36,16,1,1,M2);
+ addSwingDoor(1,51,23,1,2,false,'사무실 2F 북방',false);
+ addSwingDoor(1,51,31,1,2,false,'사무실 2F 금고방',true,'k_office','금고방');
+ addSwingDoor(1,51,40,1,2,false,'사무실 2F 남방',false);
+ addSwingDoor(1,55,27,2,1,true,'2F 복도 북문',false);
+ addSwingDoor(1,55,36,2,1,true,'2F 복도 남문',false);
+ for(let yy=22;yy<=42;yy+=4)M2[id(44,yy)]=9; // 중앙 작업장 조망 창문
+ addLink(0,1,58,21,58,22,'stair','사무실 북쪽 계단');
+ addLink(0,1,58,43,58,42,'stair','사무실 남쪽 계단');
+ // [2F] 중앙 금속 캣워크 (x:19..41, y:15..33)
+ F(19,15,23,19,1,M2);F(20,16,21,17,2,M2);F(19,15,23,19,1,BM1);
+ // 중앙 캣워크 내부 빈 공간(홀 내려다보기)
+ F(23,19,15,11,0,M2);
+ for(let xx=21;xx<=39;xx+=3){M2[id(xx,15)]=9;M2[id(xx,33)]=9}
+ for(let yy=17;yy<=31;yy+=3){M2[id(19,yy)]=9;M2[id(41,yy)]=9}
+ addLink(0,1,20,24,21,24,'stair','캣워크 서쪽 계단');
+ addLink(0,1,40,24,39,24,'stair','캣워크 동쪽 계단');
+ // [B1] 지하 배관 터널 & Cellars (x:10..56, y:10..38)
+ F(10,20,44,6,1,MB);F(11,21,42,4,2,MB);
+ F(26,9,7,30,1,MB);F(27,10,5,28,2,MB);
+ F(46,9,10,16,1,MB);F(47,10,8,14,2,MB); // 북동 지하 창고(Cellars)
+ addLink(0,-1,12,22,13,22,'stair','서쪽 지하 계단');
+ addLink(0,-1,29,12,29,13,'stair','북쪽 지하 계단');
+ addLink(0,-1,29,35,29,34,'stair','남쪽 지하 계단');
+ addLink(0,-1,50,12,50,13,'stair','지하 창고 계단');
+ // 원작 고증 산업 프롭 배치
+ const addP=(x,y,w,h,kind,z,opt)=>R.props.push({x,y,w,h,kind,z:z||0,...(opt||{})});
+ // 북서 지게차 구역
+ addP(5,5,3,2,'forklift',0,{cover:1});addP(10,11,3,2,'forklift',0,{cover:1});
+ addP(4,12,2,3,'crate_stack',0,{cover:1});addP(9,4,3,2,'crate_stack',0,{cover:1});
+ // 중앙 작업장 (대형 금속 사일로 · 해상 컨테이너 · 보일러 기계 · 배관)
+ addP(22,14,4,4,'silo',0,{tall:1});addP(34,14,4,4,'silo',0,{tall:1});addP(28,28,4,4,'silo',0,{tall:1});
+ addP(18,22,2,5,'container',0,{tall:1,col:'#8e3028'});addP(38,21,2,5,'container',0,{tall:1,col:'#2c5478'});
+ addP(23,21,3,2,'machinery',0,{cover:1});addP(33,22,3,2,'machinery',0,{cover:1});
+ addP(22,36,4,2,'pipe',0,{cover:1});addP(33,37,4,2,'machinery',0,{cover:1});
+ addP(19,38,3,2,'crate_stack',0,{cover:1});addP(38,39,3,2,'crate_stack',0,{cover:1});
+ // 유리 복도 엄폐물
+ addP(21,5,2,2,'crate_stack',0,{cover:1});addP(32,6,2,2,'crate_stack',0,{cover:1});
+ // 북동 의무 텐트
+ addP(47,5,5,4,'medtent',0,{tall:1});addP(54,6,2,3,'medbed',0,{cover:1});addP(48,11,3,2,'sandbag',0,{cover:1});
+ // 동쪽 사무실 1F/2F 가구
+ addP(46,21,2,2,'shelf',0,{cover:1});addP(46,30,3,2,'bench',0,{cover:1});addP(46,39,3,2,'crate_stack',0,{cover:1});
+ addP(46,22,3,2,'desk',1,{cover:1});addP(46,30,3,2,'desk',1,{cover:1});addP(46,39,3,2,'shelf',1,{cover:1});
+ // 지하 배관
+ addP(18,22,4,1,'pipe',-1,{cover:1});addP(36,22,4,1,'pipe',-1,{cover:1});addP(28,24,2,3,'machinery',-1,{cover:1});
  // 구역 라벨
- R.zones=[['지게차 구역',8,10],['유리 복도',26,6],['중앙 작업장',27,21],['사무실 1F',27,36],['게이트 3',48,20],['게이트 0',6,36]];
- R.zones2=[['중앙 캣워크 2F',27,20],['사무실 2F · 금고방',27,36]];
- R.zonesB1=[['지하 배관 터널',27,20],['지하 창고(B1)',39,20]];
- // 스폰 후보 & 탈출구 4곳
- const spPool=[[5,4],[49,5],[5,24],[48,32],[20,6]];
+ R.zones=[['지게차 구역',8,10],['유리 복도',29,6],['의무 텐트',52,9],['중앙 작업장 · 사일로',29,24],['게이트 3',6,27],['게이트 0',7,41],['사무실 1F · 샤워실',52,32]];
+ R.zones2=[['중앙 캣워크 2F',30,24],['사무실 2F · 금고방',52,32]];
+ R.zonesB1=[['지하 배관 터널',29,23],['지하 창고(Cellars)',51,15]];
+ // 스폰 후보 (원작 주요 스폰: 지게차·유리복도·게이트0 근처·의무텐트·남쪽보일러)
+ const spPool=[[5,9],[20,6],[56,12],[18,41],[39,42]];
  const[sx,sy]=pick(spPool);
  R.spawn={x:(sx+.5)*T,y:(sy+.5)*T};
  R.exts=[
-  {n:'게이트 3',px:50.5*T,py:20*T},
-  {n:'게이트 0',px:6*T,py:37*T},
-  {n:'사무실 창문',px:27*T,py:39.5*T},
-  {n:'지하 창고 입구',px:40*T,py:23*T}
+  {n:'게이트 3',px:5.5*T,py:27*T},
+  {n:'게이트 0',px:6.5*T,py:41*T},
+  {n:'의무 텐트 게이트',px:58.5*T,py:9*T},
+  {n:'사무실 창문',px:59*T,py:32*T}
  ];
  // 루팅 상자 배치
  R.conts=[];
  const putC=(tx,ty,type,z)=>{const cf=CT[type],g=G(cf.gw,cf.gh,'cont');fill(g,LT[type],ri(cf.r[0],cf.r[1]));R.conts.push({x:(tx+.5)*T,y:(ty+.5)*T,z:z||0,type,name:cf.n,grid:g,searched:false,t:cf.t})};
- putC(27,36,'safe',1);putC(25,38,'weapon',1);putC(29,34,'file',1);putC(19,37,'jacket',1);putC(34,37,'med',1);
- putC(26,20,'weapon',1);putC(32,19,'crate',1);
- putC(6,8,'weapon',0);putC(10,14,'crate',0);putC(22,7,'crate',0);putC(34,7,'duffle',0);
- putC(18,22,'weapon',0);putC(34,27,'crate',0);putC(18,37,'jacket',0);putC(27,37,'med',0);
- putC(35,37,'duffle',0);putC(44,10,'weapon',0);putC(49,33,'crate',0);putC(6,27,'jacket',0);
- putC(16,20,'weapon',-1);putC(27,15,'med',-1);putC(36,20,'duffle',-1);putC(27,28,'crate',-1);
+ // 사무실 2F 금고방 & 복도
+ putC(48,32,'safe',1);putC(48,29,'file',1);putC(49,21,'jacket',1);putC(49,42,'weapon',1);putC(54,31,'jacket',1);
+ // 중앙 캣워크 2F
+ putC(21,17,'weapon',1);putC(39,31,'crate',1);
+ // 1F 주요 랜드마크
+ putC(6,15,'weapon',0);putC(12,6,'crate',0);putC(25,6,'duffle',0);putC(36,6,'crate',0);
+ putC(53,10,'med',0);putC(56,5,'med',0);putC(47,14,'weapon',0);
+ putC(27,22,'weapon',0);putC(31,34,'crate',0);putC(21,39,'duffle',0);
+ putC(48,25,'jacket',0);putC(48,34,'duffle',0);putC(48,43,'weapon',0);
+ // 지하 B1
+ putC(16,23,'weapon',-1);putC(29,18,'med',-1);putC(51,18,'weapon',-1);putC(42,23,'crate',-1);
  R.var=new Uint8Array(W*H);for(let i=0;i<W*H;i++)R.var[i]=Math.random()*256|0;
  buildGeo(R);
 }
@@ -936,6 +983,48 @@ function buildWorld(){
     }
     if(R.mineZone&&inCh(R.mineZone.x*TS,R.mineZone.y*TS-16,R.mineZone.w*TS,R.mineZone.h*TS+16)){const z=R.mineZone;g.fillStyle='rgba(150,24,24,.34)';g.fillRect(z.x*TS,z.y*TS,z.w*TS,z.h*TS);g.strokeStyle='rgba(230,200,60,.8)';g.lineWidth=2;g.setLineDash([6,5]);g.strokeRect(z.x*TS,z.y*TS,z.w*TS,z.h*TS);g.setLineDash([]);g.fillStyle='rgba(230,200,60,.9)';g.font='bold 9px sans-serif';g.textAlign='center';for(let i=0;i<4;i++)g.fillText('\u26A0',(z.x+1.5+i*3.2)*TS,(z.y-.4)*TS)}
     g.restore();
+   }else if(R.geo.factory){
+    // 타르코프 공장(Factory) 구역별 산업 바닥 재질 베이킹
+    for(let y=ty0;y<=ty1;y++)for(let x=tx0;x<=tx1;x++){
+     const v=M[id(x,y)];if(v!==2)continue;
+     const sx=x*TS,sy=y*TS,h=(x*73+y*137)&15;
+     // 구역별 바닥 재질 분기
+     if(x>=45&&x<=51&&y>=20&&y<=27){
+      // 샤워실: 청록/백색 체커보드 세라믹 타일
+      const ck=((x+y)&1);g.fillStyle=ck?'#5e7e7a':'#8ea29c';g.fillRect(sx,sy,TS,TS);
+      g.fillStyle='rgba(20,30,28,.22)';g.fillRect(sx,sy+TS-1,TS,1);g.fillRect(sx+TS-1,sy,1,TS);
+     }else if(x>=45&&y>=20){
+      // 사무실 1F 탈의실·복도: 낡은 녹회색 리놀륨
+      g.fillStyle=h<5?'#484d44':h<11?'#4e5449':'#444940';g.fillRect(sx,sy,TS,TS);
+      g.fillStyle='rgba(20,24,18,.22)';g.fillRect(sx,sy+TS-1,TS,1);
+     }else if(x>=16&&x<=42&&y>=3&&y<=8){
+      // 유리 복도: 어두운 철판 바닥 + 리벳
+      g.fillStyle=h<6?'#34393e':'#3a4046';g.fillRect(sx,sy,TS,TS);
+      g.fillStyle='#24282c';g.fillRect(sx,sy+TS-1,TS,1);g.fillRect(sx+TS-1,sy,1,TS);
+      g.fillStyle='#565e66';g.fillRect(sx+2,sy+2,1,1);g.fillRect(sx+TS-3,sy+TS-3,1,1);
+     }else if(x>=44&&y<=15){
+      // 북동 의무 텐트 구역: 군용 콘크리트 + 매트 톤
+      g.fillStyle=h<6?'#44493e':'#4b5044';g.fillRect(sx,sy,TS,TS);
+      g.fillStyle='rgba(18,22,16,.24)';g.fillRect(sx,sy+TS-1,TS,1);
+     }else{
+      // 메인 작업장·지게차·게이트: 거친 산업 콘크리트 슬래브 + 미세 균열/얼룩
+      g.fillStyle=h<4?'#444642':h<10?'#4b4d48':h<14?'#51534d':'#3f413d';g.fillRect(sx,sy,TS,TS);
+      if((x&1)===0){g.fillStyle='rgba(20,22,18,.26)';g.fillRect(sx,sy,1,TS)}
+      if((y&1)===0){g.fillStyle='rgba(20,22,18,.26)';g.fillRect(sx,sy,TS,1)}
+      if(h===2||h===13){g.fillStyle='rgba(22,20,18,.24)';g.fillRect(sx+3,sy+5,7,4)} // 기름때
+     }
+    }
+    // 안전 구역 노랑/검정 해저드 스트라이프 (게이트 3 · 게이트 0 · 의무 텐트 · 지게차 구역)
+    const haz=(hx,hy,hw,hh)=>{if(!inCh(hx,hy,hw,hh))return;g.fillStyle='#1e1c16';g.fillRect(hx,hy,hw,hh);g.fillStyle='#d4a22a';for(let i=0;i<hw;i+=8)g.fillRect(hx+i,hy,4,hh)};
+    haz(10*TS,25*TS,4*TS,4);haz(10*TS,29*TS,4*TS,4);haz(3*TS,39*TS,9*TS,4);haz(4*TS,16*TS,10*TS,3);haz(46*TS,13*TS,12*TS,3);
+    // 의무 텐트 바닥 적십자 마크
+    if(inCh(51*TS,8*TS,24,24)){g.fillStyle='rgba(195,52,44,.52)';g.fillRect(52*TS+5,9*TS+1,6,14);g.fillRect(52*TS+1,9*TS+5,14,6)}
+    // 중앙 작업장 바닥 배수구 철제 그레이팅
+    for(const[gx_,gy_]of[[26,18],[32,18],[26,25],[32,25]]){
+     if(!inCh(gx_*TS,gy_*TS,TS*2,TS))continue;
+     g.fillStyle='#242628';g.fillRect(gx_*TS,gy_*TS,TS*2,TS);
+     g.fillStyle='#4a4e52';for(let i=2;i<TS*2-2;i+=4)g.fillRect(gx_*TS+i,gy_*TS+2,2,TS-4);
+    }
    }
    const BM0=R.bldMap&&R.bldMap[0];
    for(let y=ty0;y<=ty1;y++)for(let x=tx0;x<=tx1;x++){
@@ -1355,6 +1444,42 @@ function drawProp25D(p,ox,oy){
   lx.fillStyle='#6e5634';lx.fillRect(sx+1,sy+1-h,pw-2,ph-2);
   lx.fillStyle='#8a6e44';lx.fillRect(sx+2,sy+1-h,pw-4,2);
   lx.fillStyle='#4a3820';lx.fillRect(sx+1,sy+Math.floor(ph/2)-h,pw-2,2);
+ }else if(k==='forklift'){
+  lx.fillStyle='#242628';lx.fillRect(sx+pw-10,sy+4,10,3);lx.fillRect(sx+pw-10,sy+ph-7,10,3); // 포크
+  lx.fillStyle='#966e14';lx.fillRect(sx+2,sy+2,pw-10,ph-4);
+  lx.fillStyle='#dca428';lx.fillRect(sx+2,sy+1-h,pw-10,ph-4);
+  lx.fillStyle='#f2c44a';lx.fillRect(sx+3,sy+1-h,pw-12,2);
+  lx.fillStyle='#202428';lx.fillRect(sx+8,sy+3-h,Math.max(8,pw-22),ph-8); // 운전석 케이지
+  lx.fillStyle='#141618';lx.fillRect(sx+3,sy+ph-3,6,3);lx.fillRect(sx+pw-16,sy+ph-3,6,3);
+ }else if(k==='silo'){
+  lx.fillStyle='#2c3034';lx.fillRect(sx+3,sy+4,pw-6,ph-4);
+  lx.fillStyle='#545c64';lx.fillRect(sx+3,sy+2-h,pw-6,ph-4);
+  lx.fillStyle='#78828c';lx.fillRect(sx+6,sy+2-h,Math.max(6,pw>>2),ph-6); // 원통 하이라이트
+  lx.fillStyle='#363c42';lx.fillRect(sx+3,sy+ph-6-h,pw-6,2);lx.fillRect(sx+3,sy+8-h,pw-6,2);
+  lx.fillStyle='#c85a32';lx.fillRect(sx+(pw>>1)-3,sy+4-h,6,3);
+ }else if(k==='container'){
+  const cc=p.col||'#8e3028';
+  lx.fillStyle=shade(cc,-.35);lx.fillRect(sx+1,sy+2,pw-2,ph-2);
+  lx.fillStyle=cc;lx.fillRect(sx+1,sy+1-h,pw-2,ph-2);
+  lx.fillStyle=shade(cc,.2);lx.fillRect(sx+2,sy+1-h,pw-4,2);
+  lx.fillStyle=shade(cc,-.22);for(let yy=4;yy<ph-3;yy+=5)lx.fillRect(sx+2,sy+yy-h,pw-4,2);
+ }else if(k==='machinery'){
+  lx.fillStyle='#2a2e32';lx.fillRect(sx+1,sy+2,pw-2,ph-2);
+  lx.fillStyle='#464e54';lx.fillRect(sx+1,sy+1-h,pw-2,ph-2);
+  lx.fillStyle='#68727a';lx.fillRect(sx+2,sy+1-h,pw-4,2);
+  lx.fillStyle='#d4a22a';lx.fillRect(sx+2,sy+ph-5-h,pw-4,2);
+  lx.fillStyle='#c0392b';lx.fillRect(sx+5,sy+4-h,3,3);lx.fillStyle='#8bc34a';lx.fillRect(sx+10,sy+4-h,3,3);
+ }else if(k==='medtent'){
+  lx.fillStyle='#2a3424';lx.fillRect(sx+2,sy+3,pw-4,ph-3);
+  lx.fillStyle='#46563c';lx.fillRect(sx+2,sy+1-h,pw-4,ph-3);
+  lx.fillStyle='#5c6e4e';lx.fillRect(sx+4,sy+2-h,pw-8,4);
+  lx.fillStyle='#e6e2d4';lx.fillRect(sx+(pw>>1)-6,sy+(ph>>1)-6-h,12,12);
+  lx.fillStyle='#c0392b';lx.fillRect(sx+(pw>>1)-2,sy+(ph>>1)-5-h,4,10);lx.fillRect(sx+(pw>>1)-5,sy+(ph>>1)-2-h,10,4);
+ }else if(k==='pipe'){
+  lx.fillStyle='#3a2c22';lx.fillRect(sx+1,sy+2,pw-2,ph-2);
+  lx.fillStyle='#6e4a34';lx.fillRect(sx+1,sy+1-h,pw-2,Math.max(4,ph-3));
+  lx.fillStyle='#926448';lx.fillRect(sx+1,sy+1-h,pw-2,2);
+  lx.fillStyle='#282a2c';for(let xx=6;xx<pw-4;xx+=12)lx.fillRect(sx+xx,sy+1-h,3,Math.max(4,ph-3));
  }else{
   // pillar
   lx.fillStyle='#3e4246';lx.fillRect(sx+2,sy+2,pw-4,ph-2);

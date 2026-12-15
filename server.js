@@ -459,7 +459,7 @@ function genMap(R) {
 }
 
 function genFactory(R) {
-  const W = 56, H = 44, m = new Uint8Array(W * H).fill(1); R.W = W; R.H = H; R.map = m; R.rooms = [];
+  const W = 64, H = 48, m = new Uint8Array(W * H).fill(1); R.W = W; R.H = H; R.map = m; R.rooms = [];
   const id = (x, y) => y * W + x, inb = (x, y) => x > 0 && y > 0 && x < W - 1 && y < H - 1;
   const M2 = new Uint8Array(W * H), MB = new Uint8Array(W * H), BM0 = new Uint8Array(W * H), BM1 = new Uint8Array(W * H);
   R.map2 = M2; R.map3 = null; R.mapB1 = MB; R.layers = { '-1': MB, 0: m, 1: M2 }; R.bldMap = { 0: BM0, 1: BM1 };
@@ -470,38 +470,35 @@ function genFactory(R) {
     const zz = z || 0, M_ = R.layers[zz]; if (!M_) return; F(tx, ty, dw, dh, 2, M_);
     R.doors.push({ id: 'd' + R.doors.length, name: name || '공장 문', key: key || null, locked: !!key, open: false, z: zz, x: (tx + dw / 2) * T, y: (ty + dh / 2) * T, w: dw * T, h: dh * T, horiz: !!horiz, steel: !!steel });
   };
-  F(2, 2, 52, 40, 2, m); F(2, 2, 52, 40, 1, BM0);
-  F(14, 2, 1, 16, 1, m); addSwingDoor(0, 14, 6, 1, 2, false, '지게차 통로 문', true); addSwingDoor(0, 14, 13, 1, 2, false, '서쪽 작업장 문', true);
-  F(2, 18, 13, 1, 1, m); addSwingDoor(0, 7, 18, 2, 1, true, '서쪽 복도 문', true);
-  F(14, 10, 25, 1, 1, m); F(20, 10, 3, 1, 2, m); F(31, 10, 3, 1, 2, m);
-  F(15, 32, 24, 1, 1, m); F(15, 32, 1, 10, 1, m); F(38, 32, 1, 10, 1, m);
-  F(23, 32, 1, 10, 1, m); F(31, 32, 1, 10, 1, m);
-  addSwingDoor(0, 18, 32, 2, 1, true, '탈의실 문', false); addSwingDoor(0, 26, 32, 2, 1, true, '샤워실 문', false); addSwingDoor(0, 34, 32, 2, 1, true, '보일러실 문', true);
-  addSwingDoor(0, 23, 36, 1, 2, false, '내부 연결문', false); addSwingDoor(0, 31, 36, 1, 2, false, '사무실 복도문', false);
-  F(41, 14, 1, 13, 1, m); F(41, 14, 13, 1, 1, m); F(41, 26, 13, 1, 1, m); F(46, 14, 1, 13, 1, m);
-  addSwingDoor(0, 41, 19, 1, 2, false, '게이트 3 외문', true); addSwingDoor(0, 46, 19, 1, 2, false, '게이트 3 내문', true);
-  F(11, 31, 1, 11, 1, m); F(2, 31, 10, 1, 1, m); addSwingDoor(0, 11, 35, 1, 2, false, '게이트 0 철문', true);
-  F(15, 32, 24, 9, 1, M2); F(16, 33, 22, 7, 2, M2); F(15, 32, 24, 9, 1, BM1);
-  F(22, 33, 1, 7, 1, M2); F(31, 33, 1, 7, 1, M2);
-  addSwingDoor(1, 22, 36, 1, 2, false, '사무실 2F 서쪽 문', false);
-  addSwingDoor(1, 31, 36, 1, 2, false, '사무실 2F 금고방', true, 'k_office');
-  for (let xx = 18; xx <= 35; xx += 3) M2[id(xx, 32)] = 9;
-  addLink(0, 1, 17, 33, 17, 34, 'stair', '사무실 서쪽 계단');
-  addLink(0, 1, 36, 33, 36, 34, 'stair', '사무실 동쪽 계단');
-  F(18, 16, 18, 8, 1, M2); F(19, 17, 16, 6, 2, M2); F(18, 16, 18, 8, 1, BM1);
-  for (let xx = 20; xx <= 33; xx += 2) { M2[id(xx, 16)] = 9; M2[id(xx, 23)] = 9; }
-  addLink(0, 1, 19, 20, 20, 20, 'stair', '중앙 캣워크 서');
-  addLink(0, 1, 34, 20, 33, 20, 'stair', '중앙 캣워크 동');
-  F(10, 17, 36, 7, 1, MB); F(11, 18, 34, 5, 2, MB);
-  F(23, 9, 8, 24, 1, MB); F(24, 10, 6, 22, 2, MB);
-  addLink(0, -1, 12, 20, 13, 20, 'stair', '서쪽 지하 계단');
-  addLink(0, -1, 26, 12, 26, 13, 'stair', '북쪽 지하 계단');
-  addLink(0, -1, 40, 20, 39, 20, 'stair', '지하 창고 계단');
-  for (const [px, py, pw, ph, kd] of [[5, 6, 3, 2, 'crate'], [9, 10, 3, 2, 'crate'], [4, 13, 2, 3, 'crate'], [19, 5, 2, 2, 'crate'], [27, 6, 3, 2, 'crate'], [19, 13, 3, 2, 'crate'], [26, 14, 3, 3, 'crate'], [33, 13, 2, 3, 'crate'], [21, 26, 3, 2, 'crate'], [29, 26, 3, 2, 'crate'], [36, 22, 2, 3, 'crate'], [42, 6, 3, 2, 'crate'], [47, 8, 3, 3, 'crate'], [43, 32, 3, 2, 'crate'], [48, 35, 3, 3, 'crate']]) R.props.push({ x: px, y: py, w: pw, h: ph, kind: kd, z: 0 });
-  for (const [px, py, pw, ph, kd] of [[17, 19, 2, 2, 'crate'], [31, 19, 2, 2, 'crate'], [25, 24, 2, 2, 'crate']]) R.props.push({ x: px, y: py, w: pw, h: ph, kind: kd, z: -1 });
-  const [sx, sy] = pick([[5, 4], [49, 5], [5, 24], [48, 32], [20, 6]]);
+  F(2, 2, 60, 44, 2, m); F(2, 2, 60, 44, 1, BM0);
+  F(15, 2, 1, 17, 1, m); F(2, 18, 14, 1, 1, m);
+  addSwingDoor(0, 15, 5, 1, 2, false, '유리 복도 입구', true); addSwingDoor(0, 15, 13, 1, 2, false, '지게차 작업장 문', true); addSwingDoor(0, 8, 18, 2, 1, true, '서쪽 연결 통로', true);
+  F(16, 9, 27, 1, 1, m); for (let xx = 19; xx <= 39; xx += 4) m[id(xx, 9)] = 9; F(27, 9, 3, 1, 2, m); F(37, 9, 2, 1, 2, m);
+  F(43, 2, 1, 15, 1, m); F(43, 16, 19, 1, 1, m);
+  addSwingDoor(0, 43, 6, 1, 2, false, '의무 구역 통로', true); addSwingDoor(0, 43, 12, 1, 2, false, '중앙 홀 연결문', true); addSwingDoor(0, 51, 16, 2, 1, true, '사무실 북쪽 통로', true);
+  F(14, 21, 1, 13, 1, m); F(2, 21, 13, 1, 1, m); F(2, 33, 13, 1, 1, m); F(9, 21, 1, 13, 1, m);
+  addSwingDoor(0, 14, 26, 1, 2, false, '게이트 3 외문', true); addSwingDoor(0, 9, 26, 1, 2, false, '게이트 3 내문', true);
+  F(13, 36, 1, 10, 1, m); F(2, 36, 12, 1, 1, m); addSwingDoor(0, 13, 40, 1, 2, false, '게이트 0 철문', true);
+  F(44, 19, 1, 27, 1, m); F(44, 19, 18, 1, 1, m); F(44, 28, 18, 1, 1, m); F(44, 37, 18, 1, 1, m); F(52, 19, 1, 27, 1, m);
+  addSwingDoor(0, 44, 22, 1, 2, false, '샤워실 서쪽 문', false); addSwingDoor(0, 44, 32, 1, 2, false, '탈의실 중앙 문', false); addSwingDoor(0, 44, 41, 1, 2, false, '사무실 남쪽 문', true);
+  addSwingDoor(0, 52, 23, 1, 2, false, '샤워실 내부 문', false); addSwingDoor(0, 52, 32, 1, 2, false, '탈의실 복도 문', false); addSwingDoor(0, 52, 41, 1, 2, false, '남쪽 계단실 문', false);
+  addSwingDoor(0, 56, 28, 2, 1, true, '동쪽 복도 북문', false); addSwingDoor(0, 56, 37, 2, 1, true, '동쪽 복도 남문', false);
+  F(44, 19, 18, 27, 1, M2); F(45, 20, 16, 25, 2, M2); F(44, 19, 18, 27, 1, BM1);
+  F(51, 20, 1, 25, 1, M2); F(45, 27, 16, 1, 1, M2); F(45, 36, 16, 1, 1, M2);
+  addSwingDoor(1, 51, 23, 1, 2, false, '사무실 2F 북방', false); addSwingDoor(1, 51, 31, 1, 2, false, '사무실 2F 금고방', true, 'k_office'); addSwingDoor(1, 51, 40, 1, 2, false, '사무실 2F 남방', false);
+  addSwingDoor(1, 55, 27, 2, 1, true, '2F 복도 북문', false); addSwingDoor(1, 55, 36, 2, 1, true, '2F 복도 남문', false);
+  for (let yy = 22; yy <= 42; yy += 4) M2[id(44, yy)] = 9;
+  addLink(0, 1, 58, 21, 58, 22, 'stair', '사무실 북쪽 계단'); addLink(0, 1, 58, 43, 58, 42, 'stair', '사무실 남쪽 계단');
+  F(19, 15, 23, 19, 1, M2); F(20, 16, 21, 17, 2, M2); F(19, 15, 23, 19, 1, BM1); F(23, 19, 15, 11, 0, M2);
+  for (let xx = 21; xx <= 39; xx += 3) { M2[id(xx, 15)] = 9; M2[id(xx, 33)] = 9; }
+  for (let yy = 17; yy <= 31; yy += 3) { M2[id(19, yy)] = 9; M2[id(41, yy)] = 9; }
+  addLink(0, 1, 20, 24, 21, 24, 'stair', '캣워크 서쪽 계단'); addLink(0, 1, 40, 24, 39, 24, 'stair', '캣워크 동쪽 계단');
+  F(10, 20, 44, 6, 1, MB); F(11, 21, 42, 4, 2, MB); F(26, 9, 7, 30, 1, MB); F(27, 10, 5, 28, 2, MB); F(46, 9, 10, 16, 1, MB); F(47, 10, 8, 14, 2, MB);
+  addLink(0, -1, 12, 22, 13, 22, 'stair', '서쪽 지하 계단'); addLink(0, -1, 29, 12, 29, 13, 'stair', '북쪽 지하 계단'); addLink(0, -1, 29, 35, 29, 34, 'stair', '남쪽 지하 계단'); addLink(0, -1, 50, 12, 50, 13, 'stair', '지하 창고 계단');
+  for (const [px, py, pw, ph, kd, z] of [[5, 5, 3, 2, 'forklift', 0], [10, 11, 3, 2, 'forklift', 0], [4, 12, 2, 3, 'crate_stack', 0], [9, 4, 3, 2, 'crate_stack', 0], [22, 14, 4, 4, 'silo', 0], [34, 14, 4, 4, 'silo', 0], [28, 28, 4, 4, 'silo', 0], [18, 22, 2, 5, 'container', 0], [38, 21, 2, 5, 'container', 0], [23, 21, 3, 2, 'machinery', 0], [33, 22, 3, 2, 'machinery', 0], [22, 36, 4, 2, 'pipe', 0], [33, 37, 4, 2, 'machinery', 0], [19, 38, 3, 2, 'crate_stack', 0], [38, 39, 3, 2, 'crate_stack', 0], [21, 5, 2, 2, 'crate_stack', 0], [32, 6, 2, 2, 'crate_stack', 0], [47, 5, 5, 4, 'medtent', 0], [54, 6, 2, 3, 'medbed', 0], [48, 11, 3, 2, 'sandbag', 0], [46, 21, 2, 2, 'shelf', 0], [46, 30, 3, 2, 'bench', 0], [46, 39, 3, 2, 'crate_stack', 0], [46, 22, 3, 2, 'desk', 1], [46, 30, 3, 2, 'desk', 1], [46, 39, 3, 2, 'shelf', 1], [18, 22, 4, 1, 'pipe', -1], [36, 22, 4, 1, 'pipe', -1], [28, 24, 2, 3, 'machinery', -1]]) R.props.push({ x: px, y: py, w: pw, h: ph, kind: kd, z });
+  const [sx, sy] = pick([[5, 9], [20, 6], [56, 12], [18, 41], [39, 42]]);
   R.spawn = { x: (sx + .5) * T, y: (sy + .5) * T };
-  R.exts = [{ n: '게이트 3', px: 50.5 * T, py: 20 * T }, { n: '게이트 0', px: 6 * T, py: 37 * T }, { n: '사무실 창문', px: 27 * T, py: 39.5 * T }, { n: '지하 창고 입구', px: 40 * T, py: 23 * T }];
+  R.exts = [{ n: '게이트 3', px: 5.5 * T, py: 27 * T }, { n: '게이트 0', px: 6.5 * T, py: 41 * T }, { n: '의무 텐트 게이트', px: 58.5 * T, py: 9 * T }, { n: '사무실 창문', px: 59 * T, py: 32 * T }];
 }
 
 function genGZ(R) {
